@@ -169,6 +169,16 @@ const colores = (s: Pinta, hue: number, sat = 70) =>
 // alguien mida el contraste sepa que no es un descuido.
 const tinta = () => "#fff";
 
+// EL ANCHO A PARTIR DEL CUAL LA CAJA DEJA DE SER UNA COLUMNA. Es el mismo 700
+// que usa la hoja de estilos para pasar la parrilla a una sola columna; con
+// dos números distintos había una franja de pantallas donde el alto se
+// calculaba como si la caja fuera ancha y la caja ya iba estrecha.
+const MOVIL  = 700;
+// En móvil la caja era CUADRADA, y a lo ancho de la pantalla eso son más de
+// 330 px para siete cápsulas que se apilan abajo: sobraba la mitad de aire y
+// empujaba la foto fuera de la pantalla. 250 deja sitio de sobra para las tres
+// filas que se forman y recupera 80 px para lo que viene debajo.
+const ALTO_MOVIL = 280;
 const DZ_H   = 64;
 const PILL_W = 140;
 const PILL_H = 42;
@@ -374,9 +384,15 @@ export default function SkillDrop() {
 
     const activePills = skills.filter(s => activeIds.includes(s.id));
     const colW = boxW / 3;
+    // Dónde nace cada cápsula: tres por fila, y las filas repartidas por el
+    // alto que haya. El salto entre filas era de 150 px fijos, que en una caja
+    // de 250 dejaba la tercera fila por debajo del suelo y las cápsulas
+    // entraban empotradas unas en otras.
+    const filas = Math.ceil(activePills.length / 3);
+    const saltoY = Math.min(150, (boxH - DZ_H) / (filas + 0.5));
     const pillBodies = activePills.map((skill, i) => {
       const x = colW * (i % 3) + colW / 2;
-      const y = 60 + Math.floor(i / 3) * 150;
+      const y = saltoY * 0.6 + Math.floor(i / 3) * saltoY;
       const body = Bodies.rectangle(x, y, PILL_W, PILL_H, {
         restitution: 0.4, friction: 0, frictionAir: 0.012,
         chamfer: { radius: PILL_H / 2 },
@@ -646,7 +662,7 @@ export default function SkillDrop() {
     let cleanup: (() => void) | undefined;
 
     const init = (w: number) => {
-      const h = window.innerWidth <= 768 ? w : Math.round(w * 0.65);
+      const h = window.innerWidth <= MOVIL ? ALTO_MOVIL : Math.round(w * 0.65);
       boxWRef.current = w;
       boxHRef.current = h;
       setBoxH(h);
