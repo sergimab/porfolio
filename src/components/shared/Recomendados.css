@@ -48,27 +48,41 @@
   padding-bottom: 12px;
   /* Cada tarjeta se ancla al borde al soltar, para que no se queden a medias. */
   scroll-snap-type: x proximity;
-  scrollbar-width: thin;
 }
 .rec-tira .rec-card {
   flex: 0 0 clamp(240px, 28%, 320px);
   scroll-snap-align: start;
 }
-/* La barra, del color del sitio y no la del sistema: la del sistema es azul o
-   gris de fábrica y aquí canta. */
-.rec-tira::-webkit-scrollbar {
-  height: 8px;
+/* LA BARRA, LA MISMA RECETA QUE LA DE «SOBRE MÍ». Antes era una barra con su
+   carril gris y su pastilla encima, pegada al borde de lado a lado, y sobre el
+   papel oscuro se leía como un listón de obra. Esta es la de la caja de texto de
+   la home: carril invisible y una pastilla fina y despegada.
+
+   El truco de que se vea delgada sin serlo: la pastilla ocupa los 10 px de la
+   barra, pero lleva 3 px de borde TRANSPARENTE y el fondo recortado al
+   contenido, así que se pinta solo el centro. Dándole 4 px de alto a secas, el
+   agarre para el ratón se quedaría en cuatro píxeles; así el blanco es grande y
+   lo que se ve, pequeño.
+
+   Y va del color de la categoría de la página, como el resto de filos del
+   sitio, con el verde de Iberdrola de reserva cuando no hay ninguna.
+
+   No lleva `scrollbar-width`: esa propiedad devuelve la barra del sistema y
+   anula todo esto. Las dos juntas no valen. */
+.rec-tira::-webkit-scrollbar,
+.rec-fila::-webkit-scrollbar {
+  height: 10px;
 }
-.rec-tira::-webkit-scrollbar-track {
-  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+.rec-tira::-webkit-scrollbar-track,
+.rec-fila::-webkit-scrollbar-track {
+  background: transparent;
+}
+.rec-tira::-webkit-scrollbar-thumb,
+.rec-fila::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
   border-radius: var(--r-pastilla);
-}
-.rec-tira::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--foreground) 34%, transparent);
-  border-radius: var(--r-pastilla);
-}
-.rec-tira::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--foreground) 55%, transparent);
+  background: hsl(var(--hero-hue, 142) 55% 45%);
+  background-clip: content-box;
 }
 
 /* ── La tarjeta ──────────────────────────────────────────────────────────────

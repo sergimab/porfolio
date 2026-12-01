@@ -7,11 +7,20 @@
 .header-time     { display: flex; }
 .header-divider  { display: block; }
 .header-toggles  { display: flex; align-items: center; gap: 20px; }
+/* EL SALUDO SE RETIRA ANTES QUE LO DEMÁS, a 900 y no a 700.
+   Dejó de ser un nombre corto: ahora una de las frases que teclea es «la
+   persona perfecta para tu proyecto», que mide 311 px. Medido a 760 de ancho,
+   el saludo acababa en el píxel 408 y el bloque de la derecha empezaba en el
+   410: dos píxeles de aire. No llegaba a desbordar la página, pero se tocaban.
+   Por encima de 900 sobra sitio de sobra, y por debajo el saludo es un adorno
+   del que se puede prescindir. */
+@media (max-width: 900px) {
+  .header-greeting { display: none; }
+}
 @media (max-width: 700px) {
   .header-time     { display: none; }
   .header-divider  { display: none; }
   .header-toggles  { gap: 8px; }
-  .header-greeting { display: none; }
 }
 
 /* Movimiento reducido: el cursor del saludo deja de parpadear y se queda a la

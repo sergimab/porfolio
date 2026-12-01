@@ -1,10 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import "./Header.css";
 
-const names = ["ergio", "harkastic"];
+// LO QUE SE ESCRIBE SOLO DESPUÉS DE «Hola, soy».
+//
+// Antes eran dos trozos sin la ese —"ergio" y "harkastic"— porque la S iba
+// fuera, fija, y así no se borraba al cambiar de palabra. Ya no vale: ahora hay
+// una frase que no empieza por ese, así que la primera letra entra en la lista
+// con las demás.
+//
+// Y van por idioma, que antes no hacía falta: un nombre propio es el mismo en
+// los dos, pero una frase no.
+const SALUDOS = {
+  es: ["Sergio", "Sergiosamente", "la persona perfecta para tu proyecto"],
+  en: ["Sergio", "Sergiosamente", "the right person for your project"],
+};
 
 const labels = {
   es: { dark: "Oscuro", light: "Claro" },
@@ -65,7 +77,10 @@ export default function Header() {
   // Inicia en null: así SSR y primer render del cliente coinciden (sin hora);
   // la hora real se pone tras montar, evitando el mismatch de hidratación.
   const [now, setNow] = useState<Date | null>(null);
-  const typedName = useTypewriter(names);
+  // Memorizado: el efecto del tecleo depende de la IDENTIDAD de la lista, y un
+  // array nuevo en cada render lo reiniciaría sin parar.
+  const saludos = useMemo(() => SALUDOS[lang], [lang]);
+  const typedName = useTypewriter(saludos);
 
   useEffect(() => {
     const stored = localStorage.getItem("theme") as "light" | "dark" | null;
@@ -119,9 +134,11 @@ export default function Header() {
 
   const textNode = (
     <span className="header-greeting" style={{ fontSize: "14px", color: "var(--foreground)" }}>
-      {lang === "es" ? "Hola, soy " : "Hi, it's "}
+      {/* En inglés era «Hi, it's», que con un nombre ya sonaba raro y con una
+          frase no se sostiene: «Hi, it's the right person» no lo dice nadie. */}
+      {lang === "es" ? "Hola, soy " : "Hi, I'm "}
       <span style={{ fontWeight: 500 }}>
-        S{typedName}
+        {typedName}
         <span className="header-caret" style={{ display:"inline-block", width:"1.5px", height:"0.9em", background:"var(--foreground)", marginLeft:"1px", verticalAlign:"text-bottom", animation:"blink 1s step-end infinite" }} aria-hidden="true" />
       </span>{" "}
       👋

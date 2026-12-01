@@ -140,6 +140,20 @@
     scroll-snap-type: x proximity;
     margin-top: 40px;
   }
+  /* La misma barra que la de los recomendados y la de «Sobre mí»: carril
+     invisible y pastilla fina del color de la categoría. */
+  .mar-fondos::-webkit-scrollbar {
+    height: 10px;
+  }
+  .mar-fondos::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .mar-fondos::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: var(--r-pastilla);
+    background: hsl(var(--hero-hue, 262) 55% 45%);
+    background-clip: content-box;
+  }
   /* EL SIGUIENTE ASOMA, que es lo único que avisa de que la fila se arrastra.
      Un fondo a todo el ancho se lee como una imagen y nadie va a probar a
      empujarla; con un dedo del de al lado a la vista, el gesto se entiende solo.
