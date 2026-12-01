@@ -39,7 +39,17 @@ function formatDateTime(date: Date, lang: Lang) {
   return { timeStr, dateStr };
 }
 
-function useTypewriter(words: string[], typingSpeed = 80, deletingSpeed = 50, pauseMs = 10000) {
+// LOS TIEMPOS DEL TECLEO, en milisegundos: lo que tarda cada letra en
+// aparecer, lo que tarda en borrarse y lo que la frase se queda quieta.
+//
+// Estaban en 80 / 50 / 10000, y con tres frases eso daba un ciclo de 37
+// segundos: quien entraba veía una, y para ver las otras dos tenía que quedarse
+// más de medio minuto mirando la cabecera. La pausa era casi todo.
+//
+// Con 45 / 25 / 3500 el ciclo baja a 14 segundos y las tres se ven sin esperar.
+// La pausa no se puede recortar mucho más: la frase larga son siete palabras y
+// por debajo de tres segundos no da tiempo a leerla antes de que se borre.
+function useTypewriter(words: string[], typingSpeed = 45, deletingSpeed = 25, pauseMs = 3500) {
   const [displayed, setDisplayed] = useState("");
   const [wordIndex, setWordIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
