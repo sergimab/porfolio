@@ -974,6 +974,7 @@ export default function SkillDrop() {
       {selectedPanel in projects && (
         <BounceCards
           items={projects[selectedPanel]}
+          categoria={selectedPanel}
           lang={lang}
           hue={skills.find(s => s.id === selectedPanel)?.hue ?? 0}
         />

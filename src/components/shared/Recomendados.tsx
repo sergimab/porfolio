@@ -4,7 +4,7 @@ import Link from "next/link";
 import DropcapTitle from "./DropcapTitle";
 import MeshGradient from "./MeshGradient";
 import { useLang } from "./useLang";
-import { buscarProyecto } from "./proyectos";
+import { buscarProyecto, rutaDe } from "./proyectos";
 import { paletaLegible, degradadoLegible, paletaClara, degradadoClaro, CAPSULE_DRIFT_SIZE, drift } from "./organico";
 import "./Recomendados.css";
 
@@ -26,6 +26,10 @@ import "./Recomendados.css";
 // UI/UX, que es la categoría de la página donde se enseña.
 const MUESTRA = {
   id: "muestra",
+  // La muestra no enlaza a ningún sitio —se pinta como un <span>—, pero lleva
+  // categoría y nombre para tener la misma forma que un proyecto de verdad.
+  categoria: "",
+  slug: "",
   title: "Nombre del proyecto",
   titleEn: "Project name",
   cover: "",
@@ -128,7 +132,7 @@ export default function Recomendados({
           return muestra ? (
             <span key={p.id} className="rec-card" style={tono}>{dentro}</span>
           ) : (
-            <Link key={p.id} href={`/proyecto/${p.id}`} className="rec-card" style={tono}>{dentro}</Link>
+            <Link key={p.id} href={rutaDe(p.categoria, p.slug)} className="rec-card" style={tono}>{dentro}</Link>
           );
         })}
       </div>

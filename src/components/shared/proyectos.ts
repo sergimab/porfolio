@@ -42,51 +42,108 @@ export const CATEGORIAS: Categoria[] = [
   { id: "editorial",  label: "Editorial",       labelEn: "Editorial",       color: "rgba(220,38,38,0.13)",  border: "rgba(220,38,38,0.6)",   hue: 1   },
 ];
 
-export type Proyecto = { id: string; title: string; titleEn: string; cover?: string };
+// EL NOMBRE DEL PROYECTO EN LA DIRECCIÓN.
+//
+// `id` sigue siendo la clave interna —m1, b3, u2— porque la usan la tabla de
+// páginas, los recomendados y el color de cada categoría. Pero no sirve para
+// una dirección: /proyecto/u2 no le dice nada a quien lo lee ni a Google.
+//
+// `slug` es ese mismo proyecto escrito para una persona. Va escrito a mano y no
+// deducido del título, y a propósito: deducirlo significaría que cambiar una
+// palabra del título rompe un enlace que alguien ya tiene guardado.
+//
+// Solo tiene que ser único DENTRO de su categoría, así que «el-arte-del-miedo»
+// puede estar en motion, en branding y en uiux sin chocar: cada uno vive en una
+// carpeta distinta.
+export type Proyecto = { id: string; slug: string; title: string; titleEn: string; cover?: string };
 
 export const PROYECTOS: Record<string, Proyecto[]> = {
   motion: [
-    { id: "m1", title: "Motion Yelmo Cines", titleEn: "Yelmo Cines motion", cover: "/covers/motion-yelmo.webp" },
-    { id: "m2", title: "Motion El Arte del Miedo", titleEn: "The Art of Fear motion", cover: "/covers/el-arte-del-miedo-motion.webp" },
+    { id: "m1", slug: "yelmo-cines", title: "Motion Yelmo Cines", titleEn: "Yelmo Cines motion", cover: "/covers/motion-yelmo.webp" },
+    { id: "m2", slug: "el-arte-del-miedo", title: "Motion El Arte del Miedo", titleEn: "The Art of Fear motion", cover: "/covers/el-arte-del-miedo-motion.webp" },
   ],
   branding: [
-    { id: "b1", title: "Espacio vacío", titleEn: "Empty space", cover: "/covers/espacio-vacio.webp" },
-    { id: "b2", title: "Rebranding Yelmo Cines", titleEn: "Yelmo Cines rebranding", cover: "/covers/rebranding-yelmo.webp" },
-    { id: "b3", title: "El Arte del Miedo", titleEn: "The Art of Fear", cover: "/covers/el-arte-del-miedo-branding.webp" },
-    { id: "b4", title: "Rebranding Sala Equis", titleEn: "Sala Equis rebranding", cover: "/covers/rebranding-sala-equis.webp" },
+    { id: "b1", slug: "espacio-vacio", title: "Espacio vacío", titleEn: "Empty space", cover: "/covers/espacio-vacio.webp" },
+    { id: "b2", slug: "yelmo-cines", title: "Rebranding Yelmo Cines", titleEn: "Yelmo Cines rebranding", cover: "/covers/rebranding-yelmo.webp" },
+    { id: "b3", slug: "el-arte-del-miedo", title: "El Arte del Miedo", titleEn: "The Art of Fear", cover: "/covers/el-arte-del-miedo-branding.webp" },
+    { id: "b4", slug: "sala-equis", title: "Rebranding Sala Equis", titleEn: "Sala Equis rebranding", cover: "/covers/rebranding-sala-equis.webp" },
   ],
   fotografia: [
-    { id: "f1", title: "Afiche Orquesta Tokio", titleEn: "Orquesta Tokio poster", cover: "/covers/orquesta-tokio.webp" },
-    { id: "f2", title: "Galería Orquesta Tokio", titleEn: "Orquesta Tokio gallery", cover: "/covers/orquesta-tokio-fotos.webp" },
+    { id: "f1", slug: "afiche-orquesta-tokio", title: "Afiche Orquesta Tokio", titleEn: "Orquesta Tokio poster", cover: "/covers/orquesta-tokio.webp" },
+    { id: "f2", slug: "galeria-orquesta-tokio", title: "Galería Orquesta Tokio", titleEn: "Orquesta Tokio gallery", cover: "/covers/orquesta-tokio-fotos.webp" },
   ],
   iberdrola: [
-    { id: "i2", title: "Sistema de diseño", titleEn: "Design system" },
-    { id: "i5", title: "Sistema de ilustraciones", titleEn: "Illustration system", cover: "/covers/sistema-ilustraciones.svg" },
-    { id: "i1", title: "Infografías", titleEn: "Infographics", cover: "/covers/infografias.webp" },
-    { id: "i3", title: "Newsletters", titleEn: "Newsletters", cover: "/covers/newsletters.webp" },
-    { id: "i4", title: "Iconografía", titleEn: "Iconography", cover: "/covers/iberdrola-iconografia.svg" },
+    { id: "i2", slug: "sistema-de-diseno", title: "Sistema de diseño", titleEn: "Design system" },
+    { id: "i5", slug: "sistema-de-ilustraciones", title: "Sistema de ilustraciones", titleEn: "Illustration system", cover: "/covers/sistema-ilustraciones.svg" },
+    { id: "i1", slug: "infografias", title: "Infografías", titleEn: "Infographics", cover: "/covers/infografias.webp" },
+    { id: "i3", slug: "newsletters", title: "Newsletters", titleEn: "Newsletters", cover: "/covers/newsletters.webp" },
+    { id: "i4", slug: "iconografia", title: "Iconografía", titleEn: "Iconography", cover: "/covers/iberdrola-iconografia.svg" },
   ],
   uiux: [
-    { id: "u1", title: "Web de Elysium", titleEn: "Elysium website", cover: "/covers/elysium-web.webp" },
-    { id: "u2", title: "App Espacio vacío", titleEn: "Empty space app", cover: "/covers/espacio-vacio-app.webp" },
-    { id: "u3", title: "App El Arte del Miedo", titleEn: "The Art of Fear app", cover: "/covers/el-arte-del-miedo-app.webp" },
-    { id: "u4", title: "Web Porfolio", titleEn: "Portfolio website", cover: "/covers/sistema-porfolio.webp" },
+    { id: "u1", slug: "web-de-elysium", title: "Web de Elysium", titleEn: "Elysium website", cover: "/covers/elysium-web.webp" },
+    { id: "u2", slug: "espacio-vacio", title: "App Espacio vacío", titleEn: "Empty space app", cover: "/covers/espacio-vacio-app.webp" },
+    { id: "u3", slug: "el-arte-del-miedo", title: "App El Arte del Miedo", titleEn: "The Art of Fear app", cover: "/covers/el-arte-del-miedo-app.webp" },
+    { id: "u4", slug: "web-porfolio", title: "Web Porfolio", titleEn: "Portfolio website", cover: "/covers/sistema-porfolio.webp" },
   ],
   "3d": [
-    { id: "d1", title: "Elysium", titleEn: "Elysium", cover: "/covers/elysium-3D.webp" },
-    { id: "d2", title: "Mareas", titleEn: "Tides", cover: "/covers/mareas-3D.webp" },
+    { id: "d1", slug: "elysium", title: "Elysium", titleEn: "Elysium", cover: "/covers/elysium-3D.webp" },
+    { id: "d2", slug: "mareas", title: "Mareas", titleEn: "Tides", cover: "/covers/mareas-3D.webp" },
   ],
   editorial: [
-    { id: "e1", title: "Disco Elysium", titleEn: "Disco Elysium", cover: "/covers/elysium-editorial.webp" },
+    { id: "e1", slug: "disco-elysium", title: "Disco Elysium", titleEn: "Disco Elysium", cover: "/covers/elysium-editorial.webp" },
   ],
 };
 
 /** Un proyecto con el tono de su categoría, buscado por su id. Devuelve null si
  *  el id no existe, que es mejor que reventar la página por una errata. */
-export function buscarProyecto(id: string): (Proyecto & { hue: number; claro?: boolean }) | null {
+export function buscarProyecto(
+  id: string
+): (Proyecto & { categoria: string; hue: number; claro?: boolean }) | null {
   for (const cat of CATEGORIAS) {
     const p = PROYECTOS[cat.id]?.find(x => x.id === id);
-    if (p) return { ...p, hue: cat.hue, claro: cat.claro };
+    // La categoría viaja con el proyecto porque es la mitad de su dirección.
+    if (p) return { ...p, categoria: cat.id, hue: cat.hue, claro: cat.claro };
+  }
+  return null;
+}
+
+/** La dirección pública de un proyecto: /categoria/nombre.
+ *
+ *  Un solo sitio donde se decide cómo se escribe, para que los tres lugares que
+ *  pintan tarjetas no puedan discrepar. */
+export function rutaDe(categoria: string, slug: string): string {
+  return `/${categoria}/${slug}`;
+}
+
+/** El mismo dato buscado al revés: de la dirección al proyecto. Es lo que
+ *  necesita la página para saber qué pintar. Devuelve null si no existe, que es
+ *  lo que convierte una dirección inventada en un 404 limpio. */
+export function buscarPorRuta(
+  categoria: string,
+  slug: string
+): (Proyecto & { categoria: string; hue: number; claro?: boolean }) | null {
+  const cat = CATEGORIAS.find((c) => c.id === categoria);
+  if (!cat) return null;
+  const p = PROYECTOS[categoria]?.find((x) => x.slug === slug);
+  if (!p) return null;
+  return { ...p, categoria, hue: cat.hue, claro: cat.claro };
+}
+
+/** Todas las direcciones, para que Next las genere por adelantado y de paso
+ *  para comprobar de una pasada que no hay dos iguales. */
+export function todasLasRutas(): { categoria: string; slug: string }[] {
+  const fuera: { categoria: string; slug: string }[] = [];
+  for (const cat of CATEGORIAS) {
+    for (const p of PROYECTOS[cat.id] ?? []) fuera.push({ categoria: cat.id, slug: p.slug });
+  }
+  return fuera;
+}
+
+/** De la clave interna a la dirección, para redirigir los enlaces viejos. */
+export function rutaDeId(id: string): string | null {
+  for (const cat of CATEGORIAS) {
+    const p = PROYECTOS[cat.id]?.find((x) => x.id === id);
+    if (p) return rutaDe(cat.id, p.slug);
   }
   return null;
 }

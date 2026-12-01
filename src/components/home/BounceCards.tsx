@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { rutaDe } from "@/components/shared/proyectos";
 import { gsap } from "gsap";
 import { organicGradient, paletaLegible, degradadoLegible, CAPSULE_DRIFT_SIZE, drift } from "@/components/shared/organico";
 import MeshGradient from "@/components/shared/MeshGradient";
@@ -13,6 +14,10 @@ import "./BounceCards.css";
 
 type Item = {
   id: string;
+  /** El nombre con el que el proyecto aparece en su dirección. Falta en las
+   *  tarjetas de muestra del sistema de diseño, que no enlazan a ningún
+   *  sitio. */
+  slug?: string;
   title: string;
   titleEn: string;
   cover?: string;
@@ -49,6 +54,7 @@ function fanTransforms(n: number): string[] {
 
 export default function BounceCards({
   items,
+  categoria,
   lang,
   hue,
   animationDelay = 0.35,
@@ -58,6 +64,10 @@ export default function BounceCards({
   muestra = false,
 }: {
   items: Item[];
+  /** La categoría de la parrilla, que es la mitad de la dirección de cada
+   *  proyecto: /uiux/espacio-vacio. Sin ella no se puede enlazar, y es justo
+   *  el caso de las parrillas de muestra, que no enlazan. */
+  categoria?: string;
   lang: "es" | "en";
   hue: number;
   animationDelay?: number;
@@ -70,6 +80,13 @@ export default function BounceCards({
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const transformStyles = fanTransforms(items.length);
+
+  // La dirección de una tarjeta. Si falta la categoría o el nombre, la tarjeta
+  // no es un proyecto de verdad —es una muestra del sistema de diseño— y no se
+  // enlaza; por eso aquí no hay dirección de reserva que pudiera llevar a un
+  // 404 silencioso.
+  const destino = (item: Item) =>
+    categoria && item.slug ? rutaDe(categoria, item.slug) : null;
   const [isMobile, setIsMobile] = useState(false);
 
   // En móvil se muestra un grid normal (2 columnas), no el abanico.
@@ -248,7 +265,7 @@ export default function BounceCards({
           ) : (
             <Link
               key={item.id}
-              href={`/proyecto/${item.id}`}
+              href={destino(item) ?? "#"}
               className="bc-card"
               style={{
                 transform: `rotate(${MOBILE_ANGLE_POOL[idx % MOBILE_ANGLE_POOL.length]}deg) translateY(${MOBILE_OFFSET_POOL[idx % MOBILE_OFFSET_POOL.length]}px)`,
@@ -284,7 +301,7 @@ export default function BounceCards({
           ) : (
             <Link
               key={item.id}
-              href={`/proyecto/${item.id}`}
+              href={destino(item) ?? "#"}
               className={`bc-card bc-card-${idx}`}
               style={{ transform: transformStyles[idx] }}
               onMouseEnter={() => pushSiblings(idx)}
