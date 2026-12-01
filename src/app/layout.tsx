@@ -15,9 +15,49 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// LA DIRECCIÓN DEL SITIO, en un solo sitio y configurable.
+//
+// Hace falta para una cosa concreta: la imagen que se enseña al pegar el enlace
+// en WhatsApp, LinkedIn o Twitter tiene que ir con dirección ABSOLUTA. Es lo
+// único de todo el proyecto que necesita saber dónde está publicada la web.
+//
+// Por eso no va escrita a fuego. El orden es: lo que diga la variable de entorno
+// NEXT_PUBLIC_SITIO —que es donde se pone el dominio propio cuando se compre—,
+// y si no la hay, la dirección que Vercel da a cada despliegue. Así funciona
+// ahora en vercel.app y seguirá funcionando con el dominio sin tocar código.
+const SITIO =
+  process.env.NEXT_PUBLIC_SITIO ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3005");
+
+const TITULO = "Sergio Martín Barahona · Diseñador gráfico";
+const DESCRIPCION =
+  "Portfolio de Sergio Martín Barahona, diseñador gráfico formado en la ESD Madrid. Branding, motion graphics, UI/UX, 3D, editorial y fotografía.";
+
 export const metadata: Metadata = {
-  title: "Portfolio",
-  description: "Portfolio personal",
+  metadataBase: new URL(SITIO),
+  // Con plantilla: la home queda en el nombre a secas y cada proyecto puede
+  // poner el suyo delante sin repetirlo.
+  title: { default: TITULO, template: "%s · Sergio Martín Barahona" },
+  description: DESCRIPCION,
+  authors: [{ name: "Sergio Martín Barahona" }],
+  creator: "Sergio Martín Barahona",
+  keywords: [
+    "diseño gráfico", "portfolio", "branding", "motion graphics",
+    "UI/UX", "3D", "editorial", "ESD Madrid", "Sharkastic",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "es_ES",
+    siteName: "Sergio Martín Barahona",
+    title: TITULO,
+    description: DESCRIPCION,
+    url: "/",
+  },
+  twitter: { card: "summary_large_image", title: TITULO, description: DESCRIPCION },
+  // Que Google pueda indexarlo y enseñar la miniatura grande.
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({
