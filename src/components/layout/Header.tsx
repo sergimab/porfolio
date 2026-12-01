@@ -135,8 +135,8 @@ export default function Header() {
       background: "transparent", flexShrink: 0,
     }}>
       <img
-        src={theme === "dark" ? "/marca/sharkastic-logo-light.svg" : "/marca/sharkastic-logo-dark.svg"}
-        alt="logo"
+        src={theme === "dark" ? "/marca/logo-claro.svg" : "/marca/logo-oscuro.svg"}
+        alt="Sergio Martín Barahona"
         style={{ width: "34px", height: "34px" }}
       />
     </Link>

@@ -58,7 +58,7 @@ export default function Footer() {
       boxSizing: "border-box",
     }}>
       <span style={{ fontSize: "11px", color: "var(--muted)" }}>
-        © {year} Sharkastic
+        © {year} Sergio Martín Barahona
       </span>
 
       {/* El hueco baja de 16 a 8 porque cada icono se lleva ahora 4 px de

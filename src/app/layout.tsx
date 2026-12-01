@@ -45,7 +45,7 @@ export const metadata: Metadata = {
   creator: "Sergio Martín Barahona",
   keywords: [
     "diseño gráfico", "portfolio", "branding", "motion graphics",
-    "UI/UX", "3D", "editorial", "Sharkastic",
+    "UI/UX", "3D", "editorial", "Sergiosamente",
   ],
   openGraph: {
     type: "website",

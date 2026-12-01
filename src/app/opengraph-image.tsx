@@ -34,7 +34,7 @@ const APAGADO = "#6d6962";
 export default async function Portada() {
   // El logo, leído del disco y empotrado. No se puede pedir por su ruta: esto
   // se dibuja en el servidor, donde no hay un sitio desde el que pedirla.
-  const logo = readFileSync(join(process.cwd(), "public/marca/sharkastic-logo.svg"));
+  const logo = readFileSync(join(process.cwd(), "public/marca/logo.svg"));
   const logoSrc = `data:image/svg+xml;base64,${logo.toString("base64")}`;
 
   return new ImageResponse(
