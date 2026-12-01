@@ -33,7 +33,7 @@ const SITIO =
 
 const TITULO = "Sergio Martín Barahona · Diseñador gráfico";
 const DESCRIPCION =
-  "Portfolio de Sergio Martín Barahona, diseñador gráfico formado en la ESD Madrid. Branding, motion graphics, UI/UX, 3D, editorial y fotografía.";
+  "Portfolio de Sergio Martín Barahona, diseñador gráfico. Branding, motion graphics, UI/UX, 3D, editorial y fotografía.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITIO),
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
   creator: "Sergio Martín Barahona",
   keywords: [
     "diseño gráfico", "portfolio", "branding", "motion graphics",
-    "UI/UX", "3D", "editorial", "ESD Madrid", "Sharkastic",
+    "UI/UX", "3D", "editorial", "Sharkastic",
   ],
   openGraph: {
     type: "website",

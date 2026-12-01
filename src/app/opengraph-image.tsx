@@ -11,6 +11,16 @@ import { ImageResponse } from "next/og";
 //
 // Las medidas son las que piden las redes: 1200 × 630. Por debajo de eso
 // algunas la recortan y otras la descartan y enseñan el enlace pelado.
+//
+// PERO HAY UNA TRAMPA, y es la razón de que esto esté centrado y no alineado a
+// la izquierda, que se vería mejor: WhatsApp no enseña la tarjeta entera. La
+// recorta en CUADRADO tirando del centro, así que de 1200 de ancho solo se ven
+// los 630 del medio. Con el logo arriba a la izquierda y el nombre pegado al
+// borde, lo que llegaba era «o Martín Barahona» y ningún logo.
+//
+// Por eso todo va centrado y dentro de una franja estrecha —LA ZONA SEGURA—,
+// la que sobrevive al recorte. En las redes que sí enseñan la tarjeta entera se
+// ve igual de bien, solo que con más aire a los lados.
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "Sergio Martín Barahona, diseñador gráfico";
@@ -35,41 +45,56 @@ export default async function Portada() {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "space-between",
+          alignItems: "center",
+          justifyContent: "center",
           background: PAPEL,
           color: TINTA,
-          padding: "72px 80px",
+          padding: "60px",
           // El tipo de letra no se puede traer de la hoja de estilos, así que se
           // pide la familia por nombre y el que dibuja esto elige. Da igual: lo
           // que lleva la identidad aquí es el logo y el papel, no la letra.
           fontFamily: "Helvetica, Arial, sans-serif",
         }}
       >
-        {/* Arriba, el logo solo. Grande, porque en el móvil esta tarjeta se ve
-            del tamaño de un sello y es lo único que se reconoce de un vistazo. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={logoSrc} alt="" width={132} height={132} />
+        {/* La zona segura: 560 de ancho, que es lo que cabe en el recorte
+            cuadrado de WhatsApp con un poco de margen. Nada se sale de aquí. */}
+        <div
+          style={{
+            width: 560,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            textAlign: "center",
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={logoSrc} alt="" width={124} height={124} />
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-          <div style={{ fontSize: 76, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.05 }}>
-            Sergio Martín Barahona
+          {/* El nombre en dos líneas. De una sola no cabe en la zona segura sin
+              bajarlo a un cuerpo al que ya no se le da importancia. */}
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              marginTop: 34,
+              fontSize: 62,
+              fontWeight: 700,
+              letterSpacing: "-0.02em",
+              lineHeight: 1.08,
+            }}
+          >
+            <span>Sergio Martín</span>
+            <span>Barahona</span>
           </div>
-          <div style={{ fontSize: 34, color: APAGADO, letterSpacing: "0.01em" }}>
+
+          <div style={{ marginTop: 16, fontSize: 30, color: APAGADO, letterSpacing: "0.01em" }}>
             Diseñador gráfico
           </div>
-        </div>
 
-        {/* Abajo, el filete y las categorías: es lo que dice de qué va el sitio
-            sin tener que abrirlo. */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-          <div style={{ width: "100%", height: 1, background: "#d9d4c5" }} />
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <div style={{ fontSize: 25, color: APAGADO, letterSpacing: "0.02em" }}>
-              Branding · Motion · UI/UX · 3D · Editorial · Fotografía
-            </div>
-            <div style={{ fontSize: 25, color: APAGADO, letterSpacing: "0.08em", textTransform: "uppercase" }}>
-              Sharkastic
-            </div>
+          <div style={{ width: 160, height: 1, background: "#d9d4c5", marginTop: 38 }} />
+
+          <div style={{ marginTop: 24, fontSize: 20, color: APAGADO, letterSpacing: "0.02em" }}>
+            Branding · Motion · UI/UX · 3D · Editorial · Fotografía
           </div>
         </div>
       </div>
