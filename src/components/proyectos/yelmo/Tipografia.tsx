@@ -11,9 +11,19 @@ import "./Tipografia.css";
 // precisamente cómo dibuja cada letra. Dosis viene de Google y la sirve Next con
 // el resto del sitio; Somatic Rounded no está en Google, así que va desde
 // /fonts.
+// SIN LISTA DE PESOS, y esto rompía el despliegue.
+//
+// Dosis es VARIABLE en Google: un solo archivo cubre todo su rango, así que
+// pedirle cuatro pesos sueltos no añade nada y obliga a Next a escribir doce
+// bloques `@font-face` —cuatro pesos por tres alfabetos—. Turbopack se atraganta
+// con eso al compilar en Vercel y cae con doce errores iguales, uno por bloque:
+// «next/font/google queries have exactly one entry».
+//
+// Quitándola queda un archivo por alfabeto, se descarga menos y los pesos
+// siguen saliendo igual, porque el eje variable los cubre todos. Es lo mismo que
+// ya hacía Raleway en El Arte del Miedo, con su porqué escrito en fuente.ts.
 const dosis = Dosis({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "700"],
   variable: "--ym-dosis",
   display: "swap",
 });
