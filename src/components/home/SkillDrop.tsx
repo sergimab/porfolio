@@ -198,7 +198,9 @@ export default function SkillDrop() {
   const [falling, setFalling]     = useState(false);
   const [lang, setLang]           = useState<"es"|"en">("es");
   const [theme, setTheme]         = useState<"light"|"dark">("light");
-  const [selectedPanel, setSelectedPanel] = useState<string>("contacto");
+  // El panel con el que se abre la home. «Sobre mí» y no contacto: quien llega
+  // por primera vez no viene a escribir, viene a saber quién eres.
+  const [selectedPanel, setSelectedPanel] = useState<string>("about");
   // Dos maneras de elegir categoría: las cápsulas que se arrastran, y un menú
   // vertical corriente. Lo segundo no es un modo «de repuesto»: arrastrar pide
   // ratón, pulso y ver la pantalla, y hay quien no tiene las tres cosas. La
