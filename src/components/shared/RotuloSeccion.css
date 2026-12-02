@@ -25,14 +25,25 @@
      Estaba fijo en el 45 %, y medido da 6,4:1 sobre el papel oscuro pero
      2,3:1 sobre el claro: el mismo verde que se lee de sobra en oscuro
      desaparecía en claro. Un color de categoría no se puede elegir una vez;
-     sobre papel claro tiene que bajar y sobre papel oscuro, subir. */
+     sobre papel claro tiene que bajar y sobre papel oscuro, subir.
+
+     SIN CATEGORÍA, TINTA. Donde no hay `--hero-hue` —la home, que no cuelga de
+     ninguna— antes caía al verde de Iberdrola por ser el valor de reserva, y
+     ahí ese verde no significa nada. El de reserva pasa a ser el hilo de
+     siempre del sitio: casi negro sobre papel claro y casi blanco sobre
+     oscuro, como el resto de las cajas. */
   --rotulo-luz: 34%;
-  --rotulo-trazo: hsl(var(--hero-hue, 142) 62% var(--rotulo-luz));
+  --rotulo-trazo: var(--foreground);
   font-size: 15px;
   font-weight: 500;
   letter-spacing: 0.01em;
 }
 
+/* Y cuando la página SÍ dice de qué categoría es, el hilo se tiñe. */
+.rotulo-seccion[style*="--hero-hue"],
+[style*="--hero-hue"] .rotulo-seccion {
+  --rotulo-trazo: hsl(var(--hero-hue) 62% var(--rotulo-luz));
+}
 [data-theme="dark"] .rotulo-seccion {
   --rotulo-luz: 62%;
 }

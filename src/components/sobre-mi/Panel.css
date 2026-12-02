@@ -403,7 +403,7 @@
    entera, como una lámina, en vez de recolocarse y perder el dibujo. */
 .sm-archivo {
   position: relative;
-  aspect-ratio: 1024 / 2950;
+  aspect-ratio: 1024 / 6300;
   margin-top: 26px;
 }
 /* La caja de fuera es la que APARECE: sube y se aclara al llegar a ella. El
@@ -444,10 +444,18 @@
 }
 /* Y con aire por dentro: un recorte pegado al filo de su caja parece cortado
    aunque no lo esté. */
-.sm-pieza.es-fondo-negro > img,
 .sm-pieza.es-fondo-papel > img {
   object-fit: contain;
   padding: 7%;
+  box-sizing: border-box;
+}
+/* Menos por abajo en el de fondo negro: ahí lo recortado es una mano que
+   sostiene un móvil, y una mano que entra desde fuera del cuadro tiene que
+   nacer del filo. Con aire por debajo parecía flotando. */
+.sm-pieza.es-fondo-negro > img {
+  object-fit: contain;
+  object-position: center bottom;
+  padding: 8% 8% 0;
   box-sizing: border-box;
 }
 
@@ -561,7 +569,7 @@
   .sm-herramientas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   /* El lienzo se hace más alto al estrecharse, que es lo que impide que las
      piezas se amontonen cuando todo encoge a la vez. */
-  .sm-archivo { aspect-ratio: 860 / 3080; }
+  .sm-archivo { aspect-ratio: 860 / 5300; }
 }
 
 @media (max-width: 600px) {

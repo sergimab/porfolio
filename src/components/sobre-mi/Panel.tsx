@@ -105,22 +105,26 @@ type Muro = {
 };
 
 const PARED: Muro[] = [
-  { ruta: "/motion/yelmo-cines", video: "/proyectos/yelmo-motion/cartel-vertical.mp4", formato: "720 / 1280", izq: 4, alto: 0, ancho: 26 },
-  { ruta: "/motion/el-arte-del-miedo", foto: "/archivo/arte-del-miedo-marco.webp", formato: "1100 / 1069", izq: 48, alto: 3, ancho: 34 },
-  { ruta: "/branding/espacio-vacio", foto: "/archivo/espacio-vacio-movil.webp", formato: "661 / 900", fondo: "negro", izq: 6, alto: 19, ancho: 28 },
-  { ruta: "/branding/yelmo-cines", video: "/archivo/yelmo-brand.mp4", formato: "900 / 506", izq: 54, alto: 22, ancho: 38 },
-  { ruta: "/branding/el-arte-del-miedo", foto: "/archivo/arte-del-miedo-cartel.webp", formato: "839 / 1100", izq: 30, alto: 34, ancho: 28 },
-  { ruta: "/branding/sala-equis", bucle: [1, 2, 3, 4, 5].map(n => `/archivo/equix-${n}.webp`), formato: "1100 / 880", izq: 66, alto: 36, ancho: 30 },
-  { ruta: "/fotografia/afiche-orquesta-tokio", foto: "/archivo/tokio-cabaret.webp", formato: "1100 / 764", izq: 4, alto: 48, ancho: 32 },
-  { ruta: "/fotografia/galeria-orquesta-tokio", foto: "/covers/orquesta-tokio-fotos.webp", formato: "1000 / 800", izq: 40, alto: 50, ancho: 32 },
-  { ruta: "/iberdrola/sistema-de-ilustraciones", foto: "/covers/sistema-ilustraciones.svg", formato: "1 / 1", fondo: "papel", izq: 76, alto: 52, ancho: 22 },
-  { ruta: "/iberdrola/infografias", foto: "/covers/infografias.webp", formato: "1 / 1", fondo: "papel", izq: 6, alto: 58, ancho: 24 },
-  { ruta: "/iberdrola/iconografia", foto: "/covers/iberdrola-iconografia.svg", formato: "1 / 1", fondo: "papel", izq: 40, alto: 64, ancho: 22 },
-  { ruta: "/uiux/web-de-elysium", foto: "/archivo/elysium-simbolos.webp", formato: "1200 / 675", izq: 62, alto: 66, ancho: 34 },
-  { ruta: "/uiux/espacio-vacio", foto: "/archivo/espacio-vacio-app.webp", formato: "817 / 1100", izq: 8, alto: 70, ancho: 26 },
-  { ruta: "/uiux/el-arte-del-miedo", foto: "/covers/el-arte-del-miedo-app.webp", formato: "1000 / 800", izq: 36, alto: 78, ancho: 32 },
-  { ruta: "/3d/elysium", foto: "/covers/elysium-3D.webp", formato: "1000 / 800", izq: 4, alto: 86, ancho: 30 },
-  { ruta: "/editorial/disco-elysium", foto: "/covers/elysium-editorial.webp", formato: "1000 / 800", izq: 62, alto: 88, ancho: 32 },
+  { ruta: "/motion/yelmo-cines", video: "/proyectos/yelmo-motion/cartel-vertical.mp4", formato: "720 / 1280", izq: 2, alto: 0.0, ancho: 34 },
+  { ruta: "/motion/el-arte-del-miedo", foto: "/archivo/arte-del-miedo-marco.webp", formato: "1100 / 1069", izq: 48, alto: 2.0, ancho: 44 },
+  // El vídeo de marca viene apaisado y aquí se pide de pie: `cover` recorta
+  // por los lados, que en esta pieza es donde menos pasa nada.
+  { ruta: "/branding/yelmo-cines", video: "/archivo/yelmo-brand.mp4", formato: "4 / 5", izq: 58, alto: 15.3, ancho: 36 },
+  { ruta: "/branding/espacio-vacio", foto: "/archivo/espacio-vacio-movil.webp", formato: "661 / 900", fondo: "negro", izq: 4, alto: 17.3, ancho: 36 },
+  { ruta: "/branding/el-arte-del-miedo", foto: "/archivo/arte-del-miedo-cartel.webp", formato: "839 / 1100", izq: 36, alto: 30.0, ancho: 36 },
+  { ruta: "/branding/sala-equis", bucle: [1, 2, 3, 4, 5].map(n => `/archivo/equix-${n}.webp`), formato: "1100 / 880", izq: 2, alto: 34.7, ancho: 32 },
+  { ruta: "/fotografia/afiche-orquesta-tokio", foto: "/archivo/tokio-cabaret.webp", formato: "1100 / 764", izq: 56, alto: 42.7, ancho: 42 },
+  { ruta: "/fotografia/galeria-orquesta-tokio", foto: "/covers/orquesta-tokio-fotos.webp", formato: "1000 / 800", izq: 6, alto: 46.7, ancho: 42 },
+  { ruta: "/iberdrola/sistema-de-ilustraciones", foto: "/covers/sistema-ilustraciones.svg", formato: "1 / 1", fondo: "papel", izq: 62, alto: 52.7, ancho: 30 },
+  { ruta: "/iberdrola/infografias", foto: "/covers/infografias.webp", formato: "1 / 1", fondo: "papel", izq: 8, alto: 58.0, ancho: 30 },
+  { ruta: "/iberdrola/iconografia", foto: "/covers/iberdrola-iconografia.svg", formato: "1 / 1", fondo: "papel", izq: 46, alto: 63.3, ancho: 28 },
+  // La web de Elysium, con los símbolos en movimiento de su propia página.
+  { ruta: "/uiux/web-de-elysium", video: "/proyectos/elysium/simbolos-home-video.mp4", formato: "16 / 9", izq: 4, alto: 69.3, ancho: 44 },
+  { ruta: "/uiux/espacio-vacio", foto: "/archivo/espacio-vacio-app.webp", formato: "817 / 1100", izq: 58, alto: 72.0, ancho: 34 },
+  { ruta: "/uiux/el-arte-del-miedo", foto: "/covers/el-arte-del-miedo-app.webp", formato: "1000 / 800", izq: 6, alto: 80.0, ancho: 42 },
+  // Y el proyecto de Elysium, con su cabecera recortada en cuadrado.
+  { ruta: "/3d/elysium", video: "/proyectos/elysium/logo.mp4", formato: "1 / 1", izq: 56, alto: 85.3, ancho: 38 },
+  { ruta: "/editorial/disco-elysium", foto: "/covers/elysium-editorial.webp", formato: "1000 / 800", izq: 8, alto: 93.3, ancho: 42 },
 ];
 
 // El nombre de cada pieza sale de la lista de proyectos, no se escribe aquí:
