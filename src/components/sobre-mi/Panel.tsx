@@ -160,8 +160,8 @@ export default function PanelSobreMi({
             saber qué sale de trabajar conmigo. */}
         <p className="sm-resumen-texto">
           <LangText
-            es="Hago identidad, movimiento y producto, para particulares y para empresas como Iberdrola. Lo que me importa es que una pieza se entienda a la primera: que el color, la letra y el ritmo estén ahí por algo y no porque quedaban bien."
-            en="I do identity, motion and product, for individuals and for companies like Iberdrola. What I care about is that a piece lands first time: that the colour, the type and the pacing are there for a reason and not because they looked nice."
+            es="Diseño marcas que se reconocen, piezas que se mueven y productos que se usan. Trabajo para particulares y para empresas como Iberdrola, y a todos les llevo la misma manía. Que nada esté puesto porque sí. El color, la letra y el ritmo se ganan el sitio, o se van fuera."
+            en="I design brands that get recognised, pieces that move and products that get used. I work for individuals and for companies like Iberdrola, and they all get the same obsession. Nothing sits there just because. The colour, the type and the pacing earn their place, or they go."
           />
         </p>
         <Link href="/mas-sobre-mi" className="sm-boton">
