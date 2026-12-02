@@ -113,28 +113,27 @@ type Muro = {
 };
 
 const PARED: Muro[] = [
-  { ruta: "/motion/yelmo-cines", video: "/proyectos/yelmo-motion/cartel-vertical.mp4", formato: "720 / 1280", izq: 2, alto: 0.0, ancho: 34 },
+  { ruta: "/motion/yelmo-cines", video: "/proyectos/yelmo-motion/cartel-vertical.mp4", formato: "720 / 1280", izq: 2, alto: 0, ancho: 34 },
   // El escaneo de una obra, el mismo clip que enseña la app funcionando en su
   // página. Ya estaba en el sitio, así que no pesa nada nuevo.
-  { ruta: "/motion/el-arte-del-miedo", video: "/proyectos/el-arte-del-miedo-motion/ejemplo-01.mp4", formato: "400 / 700", izq: 54, alto: 2.3, ancho: 30 },
+  { ruta: "/motion/el-arte-del-miedo", video: "/proyectos/el-arte-del-miedo-motion/ejemplo-01.mp4", formato: "400 / 700", izq: 54, alto: 0, ancho: 30 },
   // El vídeo de marca viene apaisado y aquí se pide de pie: `cover` recorta
   // por los lados, que en esta pieza es donde menos pasa nada.
-  { ruta: "/branding/yelmo-cines", video: "/archivo/yelmo-brand.mp4", formato: "4 / 5", izq: 58, alto: 17.5, ancho: 36 },
-  { ruta: "/branding/espacio-vacio", foto: "/archivo/espacio-vacio-movil.webp", formato: "661 / 900", fondo: "negro", encaje: "pie", izq: 4, alto: 19.8, ancho: 36 },
-  { ruta: "/branding/el-arte-del-miedo", foto: "/archivo/arte-del-miedo-cartel.webp", formato: "839 / 1100", izq: 36, alto: 34.4, ancho: 36 },
-  { ruta: "/branding/sala-equis", bucle: [1, 2, 3, 4, 5].map(n => `/archivo/equix-${n}.webp`), formato: "1100 / 880", izq: 2, alto: 39.7, ancho: 32 },
-  { ruta: "/fotografia/afiche-orquesta-tokio", foto: "/archivo/tokio-cabaret.webp", formato: "1100 / 764", izq: 56, alto: 48.9, ancho: 42 },
-  { ruta: "/fotografia/galeria-orquesta-tokio", foto: "/covers/orquesta-tokio-fotos.webp", formato: "1000 / 800", izq: 6, alto: 53.5, ancho: 42 },
-  { ruta: "/iberdrola/sistema-de-ilustraciones", foto: "/covers/sistema-ilustraciones.svg", formato: "1 / 1", fondo: "papel", izq: 62, alto: 60.4, ancho: 30 },
-  { ruta: "/iberdrola/infografias", foto: "/covers/infografias.webp", formato: "1 / 1", fondo: "papel", izq: 8, alto: 66.4, ancho: 30 },
-  { ruta: "/iberdrola/iconografia", foto: "/covers/iberdrola-iconografia.svg", formato: "1 / 1", fondo: "negro", izq: 46, alto: 72.5, ancho: 28 },
+  { ruta: "/branding/yelmo-cines", video: "/archivo/yelmo-brand.mp4", formato: "4 / 5", izq: 58, alto: 14.9, ancho: 36 },
+  { ruta: "/branding/espacio-vacio", foto: "/archivo/espacio-vacio-movil.webp", formato: "661 / 900", fondo: "negro", encaje: "pie", izq: 4, alto: 28, ancho: 36 },
+  { ruta: "/branding/el-arte-del-miedo", foto: "/archivo/arte-del-miedo-cartel.webp", formato: "839 / 1100", izq: 36, alto: 41.9, ancho: 36 },
+  { ruta: "/branding/sala-equis", bucle: [1, 2, 3, 4, 5].map(n => `/archivo/equix-${n}.webp`), formato: "1100 / 880", izq: 2, alto: 55.4, ancho: 32 },
+  { ruta: "/fotografia/afiche-orquesta-tokio", foto: "/archivo/tokio-cabaret.webp", formato: "1100 / 764", izq: 56, alto: 55.4, ancho: 42 },
+  { ruta: "/fotografia/galeria-orquesta-tokio", foto: "/covers/orquesta-tokio-fotos.webp", formato: "1000 / 800", izq: 6, alto: 63.2, ancho: 42 },
+  { ruta: "/iberdrola/sistema-de-ilustraciones", foto: "/covers/sistema-ilustraciones.svg", formato: "1 / 1", fondo: "papel", izq: 62, alto: 64.2, ancho: 30 },
+  { ruta: "/iberdrola/infografias", foto: "/covers/infografias.webp", formato: "1 / 1", fondo: "papel", izq: 8, alto: 73.2, ancho: 30 },
+  { ruta: "/iberdrola/iconografia", foto: "/covers/iberdrola-iconografia.svg", formato: "1 / 1", fondo: "negro", izq: 46, alto: 73.2, ancho: 28 },
   // La web de Elysium, con los símbolos en movimiento de su propia página.
-  { ruta: "/uiux/web-de-elysium", video: "/proyectos/elysium/simbolos-home-video.mp4", formato: "16 / 9", izq: 4, alto: 79.4, ancho: 44 },
-  { ruta: "/uiux/espacio-vacio", foto: "/archivo/espacio-vacio-app.webp", formato: "817 / 1100", izq: 58, alto: 82.5, ancho: 34 },
-  { ruta: "/uiux/el-arte-del-miedo", foto: "/covers/el-arte-del-miedo-app.webp", formato: "1000 / 800", izq: 6, alto: 91.6, ancho: 42 },
+  { ruta: "/uiux/web-de-elysium", video: "/proyectos/elysium/simbolos-home-video.mp4", formato: "16 / 9", izq: 4, alto: 82.1, ancho: 44 },
+  { ruta: "/uiux/espacio-vacio", foto: "/archivo/espacio-vacio-app.webp", formato: "817 / 1100", izq: 58, alto: 81.6, ancho: 34 },
+  { ruta: "/uiux/el-arte-del-miedo", foto: "/covers/el-arte-del-miedo-app.webp", formato: "1000 / 800", izq: 6, alto: 89.7, ancho: 42 },
   // Y el proyecto de Elysium, con su cabecera recortada en cuadrado.
-  { ruta: "/3d/elysium", video: "/proyectos/elysium/logo.mp4", formato: "1 / 1", zoom: 1.06, izq: 4, alto: 12.1, ancho: 38 },
-];
+  { ruta: "/3d/elysium", video: "/proyectos/elysium/logo.mp4", formato: "1 / 1", zoom: 1.06, izq: 4, alto: 16.9, ancho: 38 },];
 
 // El nombre de cada pieza sale de la lista de proyectos, no se escribe aquí:
 // si un día se renombra un trabajo, el texto alternativo se entera.
@@ -153,13 +152,13 @@ const PARED: Muro[] = [
 // todo en tanto por ciento del lienzo, como las piezas.
 const ADORNOS_PARED: { n: number; izq: number; alto: number; ancho: number; vueltas: number }[] = [
   // La naranja, arriba del todo y pegada al escaneo de Fobia Scan.
-  { n: 6, izq: 85, alto: 3.0, ancho: 14, vueltas: -0.7 },
-  { n: 3, izq: 43, alto: 12.8, ancho: 15, vueltas: 0.6 },
-  { n: 5, izq: 41, alto: 26.3, ancho: 14, vueltas: 0.7 },
-  { n: 1, izq: 73, alto: 43.3, ancho: 16, vueltas: 0.9 },
-  { n: 7, izq: 2, alto: 60.4, ancho: 17, vueltas: -0.8 },
-  { n: 2, izq: 77, alto: 71.9, ancho: 15, vueltas: 1.0 },
-  { n: 8, izq: 2, alto: 86.2, ancho: 16, vueltas: -1.1 },
+  { n: 6, izq: 85, alto: 2.0, ancho: 14, vueltas: -0.7 },
+  { n: 7, izq: 37, alto: 0.6, ancho: 16, vueltas: -0.8 },
+  { n: 3, izq: 43, alto: 27.3, ancho: 15, vueltas: 0.6 },
+  { n: 5, izq: 43, alto: 33.6, ancho: 14, vueltas: 0.7 },
+  { n: 1, izq: 1, alto: 50.3, ancho: 16, vueltas: 0.9 },
+  { n: 2, izq: 77, alto: 72.6, ancho: 15, vueltas: 1.0 },
+  { n: 8, izq: 49, alto: 94.2, ancho: 15, vueltas: -1.1 },
 ];
 
 const TITULOS: Record<string, string> = Object.fromEntries(
