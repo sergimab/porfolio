@@ -127,10 +127,11 @@
    que para eso está el saludo. */
 .sm-nombre {
   position: absolute;
-  /* Arriba del todo: la foto le pisa la mitad de abajo y lo que queda a la
-     vista es la línea de arriba de las letras, que es justo lo que hace que la
-     foto parezca estar DELANTE de algo. Centrado, se lo tragaba entero. */
-  top: 0;
+  /* Más arriba todavía que el filo de la sección: la foto le pisa casi todo y
+     lo que queda a la vista es la línea de arriba de las letras, que es justo
+     lo que hace que la foto parezca estar DELANTE de algo. Centrado, se lo
+     tragaba entero. */
+  top: -5%;
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
@@ -652,9 +653,12 @@
     padding-top: 24px;
     gap: 18px;
   }
-  /* Arriba también aquí: con la foto a casi todo el ancho, el nombre a media
-     altura quedaba detrás del cuerpo y no se leía ni una letra. */
-  .sm-nombre { top: 2%; font-size: clamp(44px, 16vw, 96px); }
+  /* Arriba también aquí, y a un cuerpo que QUEPA. Iba a 16vw y a 375 px de
+     pantalla la palabra medía más que el ancho, así que se cortaba por los dos
+     lados: con el nombre a medias no se lee ni se adivina. */
+  /* No a cero: la cabecera flota por encima y a cero el nombre se le metía
+     por debajo. A este alto asoma entero antes de que empiece la foto. */
+  .sm-nombre { top: 5%; font-size: clamp(26px, 10.2vw, 70px); }
   .sm-foto { width: 86%; }
   .sm-saludo {
     position: static;
@@ -694,12 +698,13 @@
   /* Las fichas sí se quedan torcidas: son pequeñas y es justo lo que las
      salva de parecer una rejilla de iconos. */
 
-  /* Las figuras estorban más de lo que adornan cuando la foto ocupa casi todo
-     el ancho: las de abajo caerían sobre el cuerpo, así que se quedan las dos
-     de arriba, que es donde hay hombro detrás del que esconderse. */
-  .sm-adorno-3, .sm-adorno-4 { display: none; }
-  .sm-adorno-1 { top: 16%; left: 2%;  width: 26%; }
-  .sm-adorno-2 { top: 11%; right: 0%; width: 29%; }
+  /* Las cuatro figuras también aquí, solo que más pequeñas y arrimadas a los
+     filos: con la foto a casi todo el ancho, el sitio que queda está en los
+     cuatro bordes y no alrededor del cuerpo. */
+  .sm-adorno-1 { top: 15%;    left: 0;     width: 24%; }
+  .sm-adorno-2 { top: 14%;    right: 0;    width: 27%; }
+  .sm-adorno-3 { bottom: 14%; left: 1%;    width: 23%; }
+  .sm-adorno-4 { bottom: 20%; right: 1%;   width: 22%; }
 
   .sm-conectar { padding: 40px 18px 44px; }
 }
