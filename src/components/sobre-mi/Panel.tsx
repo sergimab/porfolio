@@ -37,7 +37,11 @@ const DETRAS = [
   { n: 6, vueltas: -0.5, clase: "sm-adorno-2" },
 ];
 const DELANTE = [
-  { n: 1, vueltas: 0.8, clase: "sm-adorno-3" },
+  // La 2 y no la 1: la 1 es un bultito redondo y la 3, que va detrás, es otro
+  // bultito redondo. Juntas en la misma pantalla parecían la misma figura
+  // pintada de dos colores. La 2 es una cruz de cuatro pétalos y se distingue
+  // de lejos. El rosa se queda, que ese sí hacía falta.
+  { n: 2, color: "#db2777", vueltas: 0.8, clase: "sm-adorno-3" },
   { n: 8, vueltas: -1.0, clase: "sm-adorno-4" },
 ];
 
@@ -52,13 +56,13 @@ const DELANTE = [
 // `desliz` es cuánto se mueve cada una al bajar, en píxeles de punta a punta.
 // Van alternando de signo para que la rejilla se descoloque sola en vez de
 // subir en bloque.
-const SERVICIOS: { id: string; desliz: number }[] = [
-  { id: "branding", desliz: 46 },
-  { id: "motion", desliz: -34 },
-  { id: "uiux", desliz: 58 },
-  { id: "3d", desliz: -50 },
-  { id: "editorial", desliz: 38 },
-  { id: "fotografia", desliz: -42 },
+const SERVICIOS: { id: string; figura: number; desliz: number; giro: number }[] = [
+  { id: "branding",   figura: 2,  desliz: 46,  giro: -2.2 },
+  { id: "motion",     figura: 6,  desliz: -34, giro: 1.6 },
+  { id: "uiux",       figura: 9,  desliz: 58,  giro: -1.2 },
+  { id: "3d",         figura: 3,  desliz: -50, giro: 2.4 },
+  { id: "editorial",  figura: 10, desliz: 38,  giro: -1.8 },
+  { id: "fotografia", figura: 5,  desliz: -42, giro: 1.2 },
 ];
 
 // El archivo visual: las portadas de todos los proyectos, en el orden en que
@@ -84,6 +88,12 @@ const FIGURAS_DEL_ARCHIVO: Record<number, { n: number; vueltas: number }> = {
 // corta de números y no uno por pieza: lo que se busca es que no haya dos
 // vecinas iguales, no llevar la cuenta de diecinueve.
 const VAIVEN = [34, -26, 48, -40, 22];
+
+// Las proporciones del archivo. Una rueda de cinco formatos para que la pared
+// no sea una cuadrícula de cuadrados: hay piezas cuadradas, verticales,
+// apaisadas y alguna muy alta. Lo que ordena la pared no es la retícula, es
+// que todas tengan el mismo ancho de columna y alturas distintas.
+const FORMATOS = ["1 / 1", "4 / 5", "16 / 11", "3 / 4", "5 / 4", "1 / 1", "9 / 13"];
 
 export default function PanelSobreMi({
   onCategoria,
@@ -122,7 +132,7 @@ export default function PanelSobreMi({
         />
 
         {DELANTE.map(a => (
-          <FiguraGirando key={a.clase} n={a.n} vueltas={a.vueltas} className={`${a.clase} es-delante`} />
+          <FiguraGirando key={a.clase} n={a.n} color={a.color} vueltas={a.vueltas} className={`${a.clase} es-delante`} />
         ))}
 
         <div className="sm-saludo">
@@ -131,9 +141,10 @@ export default function PanelSobreMi({
           </p>
           <p className="sm-yo">Sergio</p>
           <p className="sm-lema">
-            <LangText es="Diseño para que te miren." en="I design to get you noticed." />
-            <br />
-            <LangText es="Y lo cuento para que te elijan." en="And I tell it so you get chosen." />
+            <LangText
+              es="Diseñador gráfico. Me gano la vida fijándome en lo que nadie mira."
+              en="Graphic designer. I make a living noticing what nobody looks at."
+            />
           </p>
         </div>
       </section>
@@ -149,8 +160,8 @@ export default function PanelSobreMi({
             saber qué sale de trabajar conmigo. */}
         <p className="sm-resumen-texto">
           <LangText
-            es="Combino el diseño gráfico con el movimiento y el diseño de producto para entregar piezas visualmente sólidas y alineadas con lo que cada marca necesita decir. Mi trabajo se apoya en la claridad, la coherencia y la estructura, para que cada solución sea tan cuidada como eficaz."
-            en="I combine graphic design with motion and product design to deliver work that is visually strong and aligned with what each brand needs to say. My work rests on clarity, consistency and structure, so that every solution is as carefully made as it is effective."
+            es="Hago identidad, movimiento y producto, para particulares y para empresas como Iberdrola. Lo que me importa es que una pieza se entienda a la primera: que el color, la letra y el ritmo estén ahí por algo y no porque quedaban bien."
+            en="I do identity, motion and product, for individuals and for companies like Iberdrola. What I care about is that a piece lands first time: that the colour, the type and the pacing are there for a reason and not because they looked nice."
           />
         </p>
         <Link href="/mas-sobre-mi" className="sm-boton">
@@ -176,23 +187,40 @@ export default function PanelSobreMi({
                 className="sm-servicio"
                 data-revelar
                 data-paralaje={s.desliz}
-                // El retraso escalonado hace que entren en cascada y no las seis
-                // de golpe. Va en el estilo porque es un número por tarjeta.
-                style={{ ["--sm-retraso" as string]: `${i * 70}ms` }}
+                style={{
+                  // El retraso escalonado hace que entren en cascada y no las
+                  // seis de golpe; el giro es lo que las descoloca.
+                  ["--sm-retraso" as string]: `${i * 70}ms`,
+                  ["--sm-rot" as string]: `${s.giro}deg`,
+                  ["--sm-tono" as string]: tono,
+                  ["--sm-tono-claro" as string]: `hsl(${(cat.hue + 28) % 360} 78% 62%)`,
+                }}
                 onClick={() => onCategoria?.(s.id)}
               >
-                {/* El degradado es el fondo de la tarjeta, y se mueve de verdad:
-                    es el mismo lienzo que llevan las tarjetas de proyecto, así
-                    que las dos familias se reconocen como de la misma casa. */}
-                <MeshGradient
-                  colores={[tono, `hsl(${(cat.hue + 38) % 360} 72% 62%)`, `hsl(${(cat.hue + 330) % 360} 65% 48%)`]}
-                  velocidadReposo={0.05}
-                  velocidadHover={0.4}
-                  suavizado={0.5}
-                  escala={1.1}
-                  selectorEscucha=".sm-servicio"
-                />
-                <span className="sm-servicio-nombre">
+                {/* El disco: un degradado de verdad, en movimiento, con la
+                    figura troquelada encima del color del cartón. Troquelada
+                    de mentira —es la figura pintada del color del fondo—, que
+                    da lo mismo a la vista y cuesta una regla en vez de tres
+                    máscaras compuestas. */}
+                <span className="sm-servicio-disco">
+                  <MeshGradient
+                    colores={[tono, `hsl(${(cat.hue + 38) % 360} 72% 62%)`, `hsl(${(cat.hue + 330) % 360} 65% 48%)`]}
+                    velocidadReposo={0.05}
+                    velocidadHover={0.4}
+                    suavizado={0.5}
+                    escala={1.1}
+                    selectorEscucha=".sm-servicio"
+                  />
+                  <FiguraGirando
+                    n={s.figura}
+                    color="var(--sm-carton)"
+                    vueltas={0.5}
+                    className="sm-servicio-hueco"
+                  />
+                </span>
+
+                {/* La banda del nombre, abajo y a sangre. */}
+                <span className="sm-servicio-banda">
                   <LangText es={cat.label} en={cat.labelEn} />
                 </span>
               </button>
@@ -202,8 +230,19 @@ export default function PanelSobreMi({
       </section>
 
       {/* ── Qué he hecho ─────────────────────────────────────────────────── */}
-      <section className="sm-seccion" data-revelar>
-        <RotuloSeccion es="Archivo visual" en="Visual archive" />
+      {/* El único tramo sin su pastilla de rótulo: aquí el título ES la pieza
+          grande del fondo, y ponerlo dos veces sería escribir «Archivo visual»
+          dos veces en la misma pantalla. */}
+      <section className="sm-seccion sm-seccion-archivo" data-revelar>
+        <h2 className="sm-archivo-titular" aria-hidden="true">
+          <LangText es="Archivo" en="Visual" />
+          <br />
+          <LangText es="visual" en="archive" />
+        </h2>
+        <span className="sm-solo-lectores">
+          <LangText es="Archivo visual" en="Visual archive" />
+        </span>
+
         <div className="sm-archivo">
           {ARCHIVO.map((pieza, i) => {
             const figura = FIGURAS_DEL_ARCHIVO[i];
@@ -214,7 +253,10 @@ export default function PanelSobreMi({
                 className="sm-pieza"
                 data-revelar
                 data-paralaje={VAIVEN[i % VAIVEN.length]}
-                style={{ ["--sm-retraso" as string]: `${(i % 4) * 80}ms` }}
+                style={{
+                  ["--sm-retraso" as string]: `${(i % 4) * 80}ms`,
+                  ["--sm-formato" as string]: FORMATOS[i % FORMATOS.length],
+                }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={pieza.cover} alt={pieza.titulo} loading="lazy" />
@@ -237,7 +279,15 @@ export default function PanelSobreMi({
               className="sm-herramienta"
               data-revelar
               data-paralaje={VAIVEN[(i + 2) % VAIVEN.length]}
-              style={{ ["--sm-retraso" as string]: `${(i % 5) * 60}ms`, ["--brand" as string]: t.brand }}
+              style={{
+                ["--sm-retraso" as string]: `${(i % 5) * 60}ms`,
+                ["--brand" as string]: t.brand,
+                // El giro va aquí y no en el CSS porque es un número por
+                // herramienta: la rueda de siete ángulos no casa con la de
+                // cinco columnas, y ese desajuste es justo lo que hace que no
+                // se vea el patrón.
+                ["--sm-rot" as string]: `${[-9, 6, -4, 11, -7, 4, -12][i % 7]}deg`,
+              }}
             >
               <span className="sm-herramienta-icono">{t.node}</span>
               <span className="sm-herramienta-nombre">{t.name}</span>

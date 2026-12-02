@@ -20,12 +20,17 @@ import { FIGURAS } from "./figuras";
 // de la página en lo que menos importa.
 export default function FiguraGirando({
   n,
+  color,
   vueltas = 1,
   className,
   style,
 }: {
   /** Cuál de las figuras. El número es el del archivo. */
   n: number;
+  /** Otro color del que el que trae la figura en la lista. Sirve para que la
+   *  forma y el color se puedan elegir por separado: en la portada hacía falta
+   *  una figura distinta pero conservando el rosa. */
+  color?: string;
   /** Cuántas vueltas da al cruzar la pantalla de abajo arriba. En negativo gira al revés. */
   vueltas?: number;
   className?: string;
@@ -79,7 +84,7 @@ export default function FiguraGirando({
       aria-hidden="true"
       style={{
         aspectRatio: `${f.w} / ${f.h}`,
-        background: f.color,
+        background: color ?? f.color,
         WebkitMaskImage: `url(/sobre-mi/recursos/recurso-${f.n}.svg)`,
         maskImage: `url(/sobre-mi/recursos/recurso-${f.n}.svg)`,
         ["--fg-reposo" as string]: `${f.giro ?? 0}deg`,
