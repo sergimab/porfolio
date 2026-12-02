@@ -13,6 +13,16 @@ import { CATEGORIAS, PROYECTOS } from "@/components/shared/proyectos";
 import "./SkillDrop.css";
 
 const skills = CATEGORIAS;
+
+// EL PANEL AL QUE SE VUELVE, y el que se abre al llegar. «Sobre mí» y no
+// contacto: quien entra por primera vez no viene a escribir, viene a saber
+// quién eres.
+//
+// Está en una constante y no escrito en los dos sitios porque son dos: el que
+// se abre al cargar y el que se recupera al quitar una cápsula de la zona. Al
+// cambiarlo la primera vez solo se cambió uno, y quitar una cápsula seguía
+// dejando a la vista el formulario de contacto.
+const PANEL_DE_CASA = "about";
 const projects = PROYECTOS;
 
 
@@ -193,9 +203,7 @@ export default function SkillDrop() {
   const [falling, setFalling]     = useState(false);
   const [lang, setLang]           = useState<"es"|"en">("es");
   const [theme, setTheme]         = useState<"light"|"dark">("light");
-  // El panel con el que se abre la home. «Sobre mí» y no contacto: quien llega
-  // por primera vez no viene a escribir, viene a saber quién eres.
-  const [selectedPanel, setSelectedPanel] = useState<string>("about");
+  const [selectedPanel, setSelectedPanel] = useState<string>(PANEL_DE_CASA);
   // Dos maneras de elegir categoría: las cápsulas que se arrastran, y un menú
   // vertical corriente. Lo segundo no es un modo «de repuesto»: arrastrar pide
   // ratón, pulso y ver la pantalla, y hay quien no tiene las tres cosas. La
@@ -962,7 +970,7 @@ export default function SkillDrop() {
                 </div>
                 {!falling && (
                   // En absoluto para no desplazar la cápsula del centro
-                  <button onClick={() => { setSelectedPanel("contacto"); handleReset(); }} style={{ position:"absolute", left:"calc(100% + 10px)", background:"none", border:"none", cursor:"pointer", color:"var(--muted)", fontSize:"20px", lineHeight:1, padding:0 }} aria-label="Quitar">×</button>
+                  <button onClick={() => { setSelectedPanel(PANEL_DE_CASA); handleReset(); }} style={{ position:"absolute", left:"calc(100% + 10px)", background:"none", border:"none", cursor:"pointer", color:"var(--muted)", fontSize:"20px", lineHeight:1, padding:0 }} aria-label="Quitar">×</button>
                 )}
               </div>
             ) : (
