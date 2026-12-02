@@ -75,7 +75,12 @@ export default function FiguraGirando({
       // Para moverse y para crecer, el cero está en MEDIA PANTALLA y no abajo:
       // así la figura está en su sitio y a su tamaño justo cuando se la está
       // mirando, y se descoloca al entrar y al salir, no solo al salir.
-      const centrado = avance - 0.5;
+      //
+      // Y ACOTADO entre −0,5 y 0,5, que es lo que vale mientras la figura está
+      // en pantalla. Fuera de ella el avance se dispara —en una pared de seis
+      // mil píxeles, una figura del final va por el ocho— y sin el tope salía
+      // con un tamaño del 4 % y pegaba un salto al entrar.
+      const centrado = Math.max(-0.5, Math.min(0.5, avance - 0.5));
       if (acercar) {
         // Hacia dónde está el centro de la pantalla desde ella. No se le pasa
         // como dato porque ella ya sabe dónde está.

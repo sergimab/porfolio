@@ -131,17 +131,28 @@ const PARED: Muro[] = [
 
 // El nombre de cada pieza sale de la lista de proyectos, no se escribe aquí:
 // si un día se renombra un trabajo, el texto alternativo se entera.
-// Sobre qué piezas se pega una figura girando. Van salteadas y por ruta y no
-// por posición: una encima de cada imagen sería un estampado, y apuntando al
-// número de orden cambiaban de sitio solas cada vez que se quitaba una pieza.
-const FIGURAS_DEL_ARCHIVO: Record<string, { n: number; vueltas: number }> = {
-  "/branding/espacio-vacio": { n: 7, vueltas: 0.7 },
-  "/branding/sala-equis": { n: 2, vueltas: -0.8 },
-  "/fotografia/galeria-orquesta-tokio": { n: 10, vueltas: 0.9 },
-  "/iberdrola/infografias": { n: 1, vueltas: 0.5 },
-  "/uiux/espacio-vacio": { n: 5, vueltas: -0.6 },
-  "/editorial/disco-elysium": { n: 6, vueltas: -1.1 },
-};
+// LAS FIGURAS DE LA PARED, en los huecos y no pegadas a las piezas.
+//
+// Antes se colgaban de la esquina de algunas piezas, medio dentro y medio
+// fuera. Funcionaba, pero las ponía donde ya había algo que mirar y dejaba
+// vacíos los huecos de verdad, que en una pared tan suelta son la mitad del
+// dibujo.
+//
+// Los sitios salen de MEDIR la pared: se recorre el lienzo buscando cuadrados
+// libres y se coge el más holgado de cada franja. Puestos a ojo, el día que
+// una pieza cambie de alto la figura se le queda encima.
+//
+// `izq` y `alto` son la esquina del hueco y `ancho` lo que ocupa la figura,
+// todo en tanto por ciento del lienzo, como las piezas.
+const ADORNOS_PARED: { n: number; izq: number; alto: number; ancho: number; vueltas: number }[] = [
+  { n: 6, izq: 45, alto: 11.6, ancho: 18, vueltas: -0.7 },
+  { n: 3, izq: 46, alto: 23.6, ancho: 15, vueltas: 0.6 },
+  { n: 1, izq: 77, alto: 38.2, ancho: 16, vueltas: 0.9 },
+  { n: 7, izq: 3, alto: 53.2, ancho: 18, vueltas: -0.8 },
+  { n: 2, izq: 79, alto: 63.3, ancho: 15, vueltas: 1.0 },
+  { n: 8, izq: 3, alto: 75.8, ancho: 17, vueltas: -1.1 },
+  { n: 5, izq: 3, alto: 88.2, ancho: 16, vueltas: 0.7 },
+];
 
 const TITULOS: Record<string, string> = Object.fromEntries(
   CATEGORIAS.flatMap(cat =>
@@ -388,7 +399,6 @@ export default function PanelSobreMi({
 
         <div className="sm-archivo">
           {PARED.map((pieza, i) => {
-            const figura = FIGURAS_DEL_ARCHIVO[pieza.ruta];
             const titulo = TITULOS[pieza.ruta] ?? "";
             return (
               // DOS CAJAS Y NO UNA. La de fuera es la que aparece —sube y se
@@ -426,19 +436,24 @@ export default function PanelSobreMi({
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img src={pieza.foto} alt={titulo} loading="lazy" />
                   )}
-                  {figura ? (
-                    <FiguraGirando
-                      n={figura.n}
-                      vueltas={figura.vueltas}
-                      acercar={60}
-                      escala={0.3}
-                      className="sm-pieza-figura"
-                    />
-                  ) : null}
                 </Link>
               </div>
             );
           })}
+
+          {/* Las figuras, sueltas en los huecos. Sin enlace y sin nombre: son
+              el aire de la pared, no una pieza más. */}
+          {ADORNOS_PARED.map(a => (
+            <FiguraGirando
+              key={`${a.n}-${a.alto}`}
+              n={a.n}
+              vueltas={a.vueltas}
+              acercar={70}
+              escala={0.35}
+              className="sm-archivo-figura"
+              style={{ left: `${a.izq}%`, top: `${a.alto}%`, width: `${a.ancho}%` }}
+            />
+          ))}
         </div>
       </section>
 

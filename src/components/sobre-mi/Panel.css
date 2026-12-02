@@ -527,13 +527,11 @@
 }
 .sm-pieza:hover { filter: brightness(1.06) saturate(1.1); }
 .sm-pieza:focus-visible { outline: var(--foco); outline-offset: var(--foco-hueco); }
-/* La figura asoma por la esquina, medio fuera: dentro del todo parecería
-   parte de la portada, y lo que se quiere es que parezca pegada encima. */
-.sm-pieza-figura {
+/* Las figuras de la pared, cada una en su hueco. El sitio y el tamaño los pone
+   el componente, que los tiene medidos: se recorre el lienzo buscando
+   cuadrados libres y se coge el más holgado de cada franja. */
+.sm-archivo-figura {
   position: absolute;
-  width: 52%;
-  right: -16%;
-  bottom: -18%;
   z-index: 2;
 }
 
@@ -666,7 +664,10 @@
   /* Y en dos columnas, una sí y otra no van descolgadas, como en ancho. */
   .sm-pieza-caja:nth-child(2n) { --sm-base: 26px; }
   .sm-herramientas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  .sm-pieza-figura { width: 38%; right: 0; bottom: -10%; }
+  /* En el móvil la pared se desarma en dos columnas, así que los huecos
+     medidos para la composición de escritorio ya no existen: las figuras
+     sobran. */
+  .sm-archivo-figura { display: none; }
   /* Las fichas sí se quedan torcidas: son pequeñas y es justo lo que las
      salva de parecer una rejilla de iconos. */
 
