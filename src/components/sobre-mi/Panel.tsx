@@ -125,8 +125,8 @@ const PARED: Muro[] = [
   { ruta: "/branding/sala-equis", bucle: [1, 2, 3, 4, 5].map(n => `/archivo/equix-${n}.webp`), formato: "1100 / 880", izq: 2, alto: 39.7, ancho: 32 },
   { ruta: "/fotografia/afiche-orquesta-tokio", foto: "/archivo/tokio-cabaret.webp", formato: "1100 / 764", izq: 56, alto: 48.9, ancho: 42 },
   { ruta: "/fotografia/galeria-orquesta-tokio", foto: "/covers/orquesta-tokio-fotos.webp", formato: "1000 / 800", izq: 6, alto: 53.5, ancho: 42 },
-  { ruta: "/iberdrola/sistema-de-ilustraciones", foto: "/covers/sistema-ilustraciones.svg", formato: "1 / 1", izq: 62, alto: 60.4, ancho: 30 },
-  { ruta: "/iberdrola/infografias", foto: "/covers/infografias.webp", formato: "1 / 1", izq: 8, alto: 66.4, ancho: 30 },
+  { ruta: "/iberdrola/sistema-de-ilustraciones", foto: "/covers/sistema-ilustraciones.svg", formato: "1 / 1", fondo: "papel", izq: 62, alto: 60.4, ancho: 30 },
+  { ruta: "/iberdrola/infografias", foto: "/covers/infografias.webp", formato: "1 / 1", fondo: "papel", izq: 8, alto: 66.4, ancho: 30 },
   { ruta: "/iberdrola/iconografia", foto: "/covers/iberdrola-iconografia.svg", formato: "1 / 1", fondo: "negro", izq: 46, alto: 72.5, ancho: 28 },
   // La web de Elysium, con los símbolos en movimiento de su propia página.
   { ruta: "/uiux/web-de-elysium", video: "/proyectos/elysium/simbolos-home-video.mp4", formato: "16 / 9", izq: 4, alto: 79.4, ancho: 44 },

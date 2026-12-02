@@ -461,12 +461,34 @@
 }
 /* Y la de dentro la que se DESLIZA con el scroll. Dos cajas porque las dos
    cosas escriben en `transform` y una sola no puede llevar las dos. */
+/* El ángulo de la pieza, declarado con `@property` para que PUEDA pasar de un
+   valor a otro: una variable normal salta de golpe y el giro del ratón se
+   vería como un tirón. Lo lee la misma regla que mueve las piezas al bajar,
+   así que el giro y el deslizamiento se suman solos. */
+@property --sm-rot {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
 .sm-pieza {
   position: relative;
   display: block;
   border-radius: var(--r-pieza);
-  transition: filter 0.2s;
+  transition: filter 0.2s, --sm-rot 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* AL PASAR POR ENCIMA, la pieza se tuerce un poco. Los ángulos van en una
+   rueda de cuatro y alternando el signo: con todas girando al mismo lado la
+   pared parecería una persiana, y lo que se busca es que cada una responda
+   como una lámina suelta.
+   El giro se lo queda `--sm-rot`, que es la misma variable que usan las
+   tarjetas de oficio: así el deslizamiento del scroll sigue mandando y las
+   dos cosas se componen en vez de pisarse. */
+.sm-pieza-caja:nth-child(4n + 1) .sm-pieza:hover { --sm-rot: 2.4deg; }
+.sm-pieza-caja:nth-child(4n + 2) .sm-pieza:hover { --sm-rot: -3deg; }
+.sm-pieza-caja:nth-child(4n + 3) .sm-pieza:hover { --sm-rot: 1.8deg; }
+.sm-pieza-caja:nth-child(4n + 4) .sm-pieza:hover { --sm-rot: -2.2deg; }
 /* Lo que se enseña, sea una foto, un vídeo o un bucle: todo ocupa la casilla
    y todo lleva la proporción de su archivo, así que `cover` no recorta nada.
    El único que sí recorta un poco es el bucle de Equix, donde una de las
