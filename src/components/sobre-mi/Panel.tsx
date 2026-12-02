@@ -32,17 +32,21 @@ import "./Panel.css";
 //
 // Las vueltas son distintas y de signo contrario entre vecinas: con el mismo
 // giro parecerían una sola pieza repetida dando vueltas a la vez.
+// `acercar` y `escala` son lo que hace que la portada se mueva y no solo gire:
+// al bajar, las cuatro se arriman al centro —cada una desde su lado, que lo
+// averiguan solas— y dos crecen mientras las otras dos encogen. Si todas
+// hicieran lo mismo sería un zoom; haciendo lo contrario, es profundidad.
 const DETRAS = [
-  { n: 3, vueltas: 0.6, clase: "sm-adorno-1" },
-  { n: 6, vueltas: -0.5, clase: "sm-adorno-2" },
+  { n: 3, vueltas: 0.6, clase: "sm-adorno-1", acercar: 90, escala: -0.3 },
+  { n: 6, vueltas: -0.5, clase: "sm-adorno-2", acercar: 120, escala: 0.34 },
 ];
 const DELANTE = [
   // La 2 y no la 1: la 1 es un bultito redondo y la 3, que va detrás, es otro
   // bultito redondo. Juntas en la misma pantalla parecían la misma figura
   // pintada de dos colores. La 2 es una cruz de cuatro pétalos y se distingue
   // de lejos. El rosa se queda, que ese sí hacía falta.
-  { n: 2, color: "#db2777", vueltas: 0.8, clase: "sm-adorno-3" },
-  { n: 8, vueltas: -1.0, clase: "sm-adorno-4" },
+  { n: 2, color: "#db2777", vueltas: 0.8, clase: "sm-adorno-3", acercar: 110, escala: 0.28 },
+  { n: 8, vueltas: -1.0, clase: "sm-adorno-4", acercar: 80, escala: -0.26 },
 ];
 
 // Lo que puedo hacer por ti. Son las categorías del portfolio menos Iberdrola,
@@ -95,18 +99,43 @@ const VAIVEN = [34, -26, 48, -40, 22];
 // no sea una cuadrícula de cuadrados: hay piezas cuadradas, verticales,
 // apaisadas y alguna muy alta. Lo que ordena la pared no es la retícula, es
 // que todas tengan el mismo ancho de columna y alturas distintas.
-const FORMATOS = ["1 / 1", "4 / 5", "16 / 11", "3 / 4", "5 / 4", "1 / 1", "9 / 13"];
-
-// Y lo que las saca de la columna: cuánto ocupa cada pieza de su carril y
-// hacia qué lado se arrima. Una rueda de cinco, que no casa con las tres
-// columnas ni con los siete formatos. De esos tres números primos entre sí
-// sale que no haya dos piezas iguales a la vista en ningún momento.
-const CARRILES = [
-  { ancho: "100%", lado: "0%" },
-  { ancho: "84%", lado: "16%" },
-  { ancho: "94%", lado: "0%" },
-  { ancho: "80%", lado: "10%" },
-  { ancho: "100%", lado: "0%" },
+// DÓNDE VA CADA PIEZA DE LA PARED.
+//
+// Colocadas a mano, una por una, y no repartidas por una regla. Lo que se
+// busca aquí es que NO se vea una retícula, y cualquier rejilla —por mucho
+// que se le metan formatos y sangrados distintos— acaba enseñando la columna.
+// Una lista escrita a mano es más larga de leer, pero es la única manera de
+// decidir que esta pieza respira y esa otra se solapa con su vecina.
+//
+// Las tres medidas van en TANTO POR CIENTO del lienzo, no en píxeles: el
+// lienzo tiene una proporción fija, así que toda la composición encoge entera
+// y en estrecho se ve lo mismo, solo que más pequeño. Con píxeles, al
+// estrecharse se habría abierto por las costuras.
+//
+//   izq  = dónde empieza, de 0 a 100
+//   alto = a qué altura, de 0 a 100
+//   ancho = cuánto ocupa
+//   formato = la proporción de la imagen, que le da su altura
+const PARED: { izq: number; alto: number; ancho: number; formato: string }[] = [
+  { izq: 6,  alto: 0,    ancho: 26, formato: "1 / 1" },
+  { izq: 72, alto: 0.8,  ancho: 24, formato: "4 / 5" },
+  { izq: 46, alto: 5.6,  ancho: 20, formato: "16 / 11" },
+  { izq: 20, alto: 13.2, ancho: 22, formato: "3 / 4" },
+  { izq: 52, alto: 15.2, ancho: 26, formato: "5 / 4" },
+  { izq: 4,  alto: 26.2, ancho: 24, formato: "1 / 1" },
+  { izq: 34, alto: 26.4, ancho: 20, formato: "9 / 13" },
+  { izq: 66, alto: 28,   ancho: 26, formato: "4 / 5" },
+  { izq: 10, alto: 39.4, ancho: 28, formato: "16 / 11" },
+  { izq: 50, alto: 42.4, ancho: 22, formato: "1 / 1" },
+  { izq: 76, alto: 43.6, ancho: 20, formato: "3 / 4" },
+  { izq: 6,  alto: 48.8, ancho: 22, formato: "5 / 4" },
+  { izq: 32, alto: 51.6, ancho: 26, formato: "4 / 5" },
+  { izq: 62, alto: 55.2, ancho: 24, formato: "1 / 1" },
+  { izq: 4,  alto: 63.2, ancho: 26, formato: "9 / 13" },
+  { izq: 44, alto: 67.2, ancho: 22, formato: "16 / 11" },
+  { izq: 72, alto: 68.8, ancho: 24, formato: "4 / 5" },
+  { izq: 18, alto: 79.8, ancho: 24, formato: "1 / 1" },
+  { izq: 48, alto: 83.5, ancho: 28, formato: "5 / 4" },
 ];
 
 export default function PanelSobreMi({
@@ -133,7 +162,14 @@ export default function PanelSobreMi({
         </h1>
 
         {DETRAS.map(a => (
-          <FiguraGirando key={a.clase} n={a.n} vueltas={a.vueltas} className={`${a.clase} es-detras`} />
+          <FiguraGirando
+            key={a.clase}
+            n={a.n}
+            vueltas={a.vueltas}
+            acercar={a.acercar}
+            escala={a.escala}
+            className={`${a.clase} es-detras`}
+          />
         ))}
 
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -146,7 +182,15 @@ export default function PanelSobreMi({
         />
 
         {DELANTE.map(a => (
-          <FiguraGirando key={a.clase} n={a.n} color={a.color} vueltas={a.vueltas} className={`${a.clase} es-delante`} />
+          <FiguraGirando
+            key={a.clase}
+            n={a.n}
+            color={a.color}
+            vueltas={a.vueltas}
+            acercar={a.acercar}
+            escala={a.escala}
+            className={`${a.clase} es-delante`}
+          />
         ))}
 
         <div className="sm-saludo">
@@ -174,8 +218,8 @@ export default function PanelSobreMi({
             saber qué sale de trabajar conmigo. */}
         <p className="sm-resumen-texto">
           <LangText
-            es="Diseño marcas que se reconocen, piezas que se mueven y productos que se usan. Trabajo para particulares y para empresas como Iberdrola, y a todos les llevo la misma manía. Que nada esté puesto porque sí. El color, la letra y el ritmo se ganan el sitio, o se van fuera."
-            en="I design brands that get recognised, pieces that move and products that get used. I work for individuals and for companies like Iberdrola, and they all get the same obsession. Nothing sits there just because. The colour, the type and the pacing earn their place, or they go."
+            es="Diseño marcas que se reconocen, piezas que se mueven y productos que se usan. Empiezo por la idea y la aprieto hasta que aguanta sin que haya que explicarla. Después vienen el color, la letra y el ritmo, y cada uno se gana el sitio o se va fuera."
+            en="I design brands that get recognised, pieces that move and products that get used. I start from the idea and press it until it holds up without having to be explained. Then come the colour, the type and the pacing, and each one earns its place or it goes."
           />
         </p>
         <Link href="/mas-sobre-mi" className="sm-boton">
@@ -250,7 +294,7 @@ export default function PanelSobreMi({
         <div className="sm-archivo">
           {ARCHIVO.map((pieza, i) => {
             const figura = FIGURAS_DEL_ARCHIVO[i];
-            const carril = CARRILES[i % CARRILES.length];
+            const sitio = PARED[i % PARED.length];
             return (
               // DOS CAJAS Y NO UNA. La de fuera es la que aparece —sube y se
               // aclara— y la de dentro la que se desliza con el scroll. Si
@@ -262,21 +306,28 @@ export default function PanelSobreMi({
                 className="sm-pieza-caja"
                 data-revelar
                 style={{
+                  left: `${sitio.izq}%`,
+                  top: `${sitio.alto}%`,
+                  width: `${sitio.ancho}%`,
                   ["--sm-retraso" as string]: `${(i % 3) * 110}ms`,
-                  ["--sm-ancho" as string]: carril.ancho,
-                  ["--sm-lado" as string]: carril.lado,
                 }}
               >
                 <Link
                   href={pieza.ruta}
                   className="sm-pieza"
                   data-paralaje={VAIVEN[i % VAIVEN.length]}
-                  style={{ ["--sm-formato" as string]: FORMATOS[i % FORMATOS.length] }}
+                  style={{ ["--sm-formato" as string]: sitio.formato }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={pieza.cover} alt={pieza.titulo} loading="lazy" />
                   {figura ? (
-                    <FiguraGirando n={figura.n} vueltas={figura.vueltas} className="sm-pieza-figura" />
+                    <FiguraGirando
+                      n={figura.n}
+                      vueltas={figura.vueltas}
+                      acercar={60}
+                      escala={0.3}
+                      className="sm-pieza-figura"
+                    />
                   ) : null}
                 </Link>
               </div>

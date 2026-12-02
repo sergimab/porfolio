@@ -22,6 +22,8 @@ export default function FiguraGirando({
   n,
   color,
   vueltas = 1,
+  acercar = 0,
+  escala = 0,
   className,
   style,
 }: {
@@ -33,6 +35,13 @@ export default function FiguraGirando({
   color?: string;
   /** Cuántas vueltas da al cruzar la pantalla de abajo arriba. En negativo gira al revés. */
   vueltas?: number;
+  /** Cuántos píxeles se arrima al centro de la pantalla al bajar. El lado no
+   *  hay que decírselo: lo saca de dónde está ella, así que la de la izquierda
+   *  va hacia la derecha y la de la derecha hacia la izquierda. */
+  acercar?: number;
+  /** Cuánto crece o encoge, en tanto por uno. 0,3 la deja un tercio más
+   *  grande al final del recorrido; -0,3, un tercio más pequeña. */
+  escala?: number;
   className?: string;
   style?: React.CSSProperties;
 }) {
@@ -45,6 +54,13 @@ export default function FiguraGirando({
     // inclinación de reposo. El adorno sigue estando; lo que no hay es baile.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    // En estrecho, la figura solo GIRA. Arrimarse al centro y crecer son
+    // movimientos pensados para una pantalla ancha, donde sobra sitio a los
+    // lados; a 375 px lo que hacen es salirse por el borde y abrir barra
+    // horizontal. Es la misma frontera que usa el deslizamiento de las
+    // rejillas, para que todo el movimiento de la página se apague a la vez.
+    const estrecho = window.matchMedia("(max-width: 700px)").matches;
+
     let raf = 0;
     let pendiente = false;
 
@@ -54,6 +70,21 @@ export default function FiguraGirando({
       // 0 cuando la figura entra por abajo, 1 cuando sale por arriba.
       const avance = 1 - (r.top + r.height / 2) / window.innerHeight;
       el.style.setProperty("--fg-giro", `${avance * vueltas * 360}deg`);
+
+      if (estrecho || (!acercar && !escala)) return;
+      // Para moverse y para crecer, el cero está en MEDIA PANTALLA y no abajo:
+      // así la figura está en su sitio y a su tamaño justo cuando se la está
+      // mirando, y se descoloca al entrar y al salir, no solo al salir.
+      const centrado = avance - 0.5;
+      if (acercar) {
+        // Hacia dónde está el centro de la pantalla desde ella. No se le pasa
+        // como dato porque ella ya sabe dónde está.
+        const hacia = Math.sign(window.innerWidth / 2 - (r.left + r.width / 2)) || 1;
+        el.style.setProperty("--fg-x", `${(centrado * acercar * hacia).toFixed(1)}px`);
+      }
+      if (escala) {
+        el.style.setProperty("--fg-escala", `${(1 + centrado * escala).toFixed(3)}`);
+      }
     };
 
     const alMover = () => {
@@ -73,7 +104,7 @@ export default function FiguraGirando({
       window.removeEventListener("scroll", alMover);
       window.removeEventListener("resize", alMover);
     };
-  }, [vueltas]);
+  }, [vueltas, acercar, escala]);
 
   const f = FIGURAS.find(x => x.n === n) ?? FIGURAS[0];
 
