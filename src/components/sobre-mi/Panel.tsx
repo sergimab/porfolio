@@ -142,8 +142,8 @@ export default function PanelSobreMi({
           <p className="sm-yo">Sergio</p>
           <p className="sm-lema">
             <LangText
-              es="Diseñador gráfico. Me gano la vida fijándome en lo que nadie mira."
-              en="Graphic designer. I make a living noticing what nobody looks at."
+              es="Me gano la vida fijándome en lo que nadie mira."
+              en="I make a living noticing what nobody looks at."
             />
           </p>
         </div>
