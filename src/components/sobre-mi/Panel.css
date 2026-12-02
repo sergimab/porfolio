@@ -403,7 +403,7 @@
    entera, como una lámina, en vez de recolocarse y perder el dibujo. */
 .sm-archivo {
   position: relative;
-  aspect-ratio: 1024 / 2620;
+  aspect-ratio: 1024 / 2950;
   margin-top: 26px;
 }
 /* La caja de fuera es la que APARECE: sube y se aclara al llegar a ella. El
@@ -419,12 +419,55 @@
   border-radius: var(--r-pieza);
   transition: filter 0.2s;
 }
-.sm-pieza img {
+/* Lo que se enseña, sea una foto, un vídeo o un bucle: todo ocupa la casilla
+   y todo lleva la proporción de su archivo, así que `cover` no recorta nada.
+   El único que sí recorta un poco es el bucle de Equix, donde una de las
+   cinco viene más apaisada que las otras cuatro: en una pieza que se turna,
+   la casilla tiene que ser una sola. */
+.sm-pieza > img,
+.sm-pieza > video,
+.sm-pieza > .sm-bucle {
   width: 100%;
   aspect-ratio: var(--sm-formato, 1 / 1);
   object-fit: cover;
   border-radius: var(--r-pieza);
   display: block;
+}
+
+/* EL FONDO, para lo que viene recortado. Sin él, un dibujo sin fondo flota
+   sobre el papel y en tema oscuro se le va la mitad del trazo. */
+.sm-pieza.es-fondo-negro { background: #0d0c0b; }
+.sm-pieza.es-fondo-papel { background: #fff; }
+.sm-pieza.es-fondo-negro,
+.sm-pieza.es-fondo-papel {
+  border-radius: var(--r-pieza);
+}
+/* Y con aire por dentro: un recorte pegado al filo de su caja parece cortado
+   aunque no lo esté. */
+.sm-pieza.es-fondo-negro > img,
+.sm-pieza.es-fondo-papel > img {
+  object-fit: contain;
+  padding: 7%;
+  box-sizing: border-box;
+}
+
+/* El bucle: las fotos apiladas, turnándose con un fundido. */
+.sm-bucle {
+  position: relative;
+  overflow: hidden;
+}
+.sm-bucle img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.sm-bucle img[data-visible] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .sm-bucle img { transition: none; }
 }
 .sm-pieza:hover { filter: brightness(1.06) saturate(1.1); }
 .sm-pieza:focus-visible { outline: var(--foco); outline-offset: var(--foco-hueco); }
@@ -518,7 +561,7 @@
   .sm-herramientas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   /* El lienzo se hace más alto al estrecharse, que es lo que impide que las
      piezas se amontonen cuando todo encoge a la vez. */
-  .sm-archivo { aspect-ratio: 860 / 2720; }
+  .sm-archivo { aspect-ratio: 860 / 3080; }
 }
 
 @media (max-width: 600px) {

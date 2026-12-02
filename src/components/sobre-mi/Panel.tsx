@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import LangText from "@/components/shared/LangText";
 import RotuloSeccion from "@/components/shared/RotuloSeccion";
 import MarcoHormigas from "@/components/shared/MarcoHormigas";
@@ -69,66 +69,80 @@ const SERVICIOS: { id: string; figura: number; desliz: number; giro: number }[] 
   { id: "fotografia", figura: 5,  desliz: -70, giro: 1.2 },
 ];
 
-// LAS PIEZAS DE LA PARED QUE NO USAN LA PORTADA DEL PROYECTO.
+// LA PARED, pieza a pieza.
 //
-// La portada está pensada para la TARJETA: apaisada en 5:4, con el nombre
-// legible en pequeño. En una pared de imágenes sueltas, donde cada pieza se
-// mira por sí misma, hay trabajos que se enseñan mejor con otra toma, y casi
-// siempre en vertical.
+// Es una lista escrita a mano y no la de proyectos filtrada, y por tres
+// razones que antes se resolvían a parches:
 //
-// Por eso aquí la imagen va con SU proporción y no con la que le tocaría por
-// sitio en la composición: recortar un cartel para que entre en un hueco es
-// deshacer el encuadre que alguien eligió.
+//  · NO ESTÁN TODOS. Hay trabajos que en una pared no aportan y aquí
+//    sencillamente no figuran.
+//  · LA IMAGEN NO ES LA PORTADA. La portada está pensada para la TARJETA:
+//    apaisada en 5:4 y con el nombre legible en pequeño. En una pared, donde
+//    cada pieza se mira sola, muchos se enseñan mejor con otra toma, con un
+//    vídeo o con varias fotos turnándose.
+//  · CADA UNA CON SU PROPORCIÓN. El formato es el del archivo, no el que le
+//    tocaría por su hueco: recortar un cartel para que entre en una casilla es
+//    deshacer el encuadre que alguien eligió.
 //
-// Solo cambia en la pared. La portada del proyecto se queda como está, que es
-// la que sale en las parrillas de categoría.
-const MURO: Record<string, { archivo: string; formato: string }> = {
-  "/uiux/espacio-vacio": { archivo: "espacio-vacio-app", formato: "817 / 1100" },
-  "/branding/yelmo-cines": { archivo: "yelmo-menu", formato: "770 / 1100" },
-  "/motion/yelmo-cines": { archivo: "yelmo-sirenita", formato: "618 / 1100" },
-  "/branding/el-arte-del-miedo": { archivo: "arte-del-miedo-cartel", formato: "839 / 1100" },
-  "/motion/el-arte-del-miedo": { archivo: "arte-del-miedo-marco", formato: "1100 / 1069" },
-  // La luz entre lamas estaba en motion por una suposición mía y ahí va el
-  // marco, así que se queda en la tercera cara del mismo proyecto. Si va a
-  // otro sitio, se cambia la línea.
-  "/uiux/el-arte-del-miedo": { archivo: "arte-del-miedo-luz", formato: "1100 / 961" },
-  "/fotografia/afiche-orquesta-tokio": { archivo: "tokio-cabaret", formato: "1100 / 764" },
+// `izq`, `alto` y `ancho` van en tanto por ciento del lienzo, que tiene una
+// proporción fija: así la composición encoge entera, como una lámina, en vez
+// de recolocarse y perder el dibujo. Las alturas se afinan MIDIENDO los
+// solapes en el navegador, porque mover una pieza empuja a las de debajo y con
+// dieciséis no hay manera de llevarlo en la cabeza.
+type Muro = {
+  ruta: string;
+  /** Una imagen, un vídeo en bucle o varias fotos turnándose. Una de las tres. */
+  foto?: string;
+  video?: string;
+  bucle?: string[];
+  formato: string;
+  /** Lo que viene recortado necesita algo detrás: sobre el papel del sitio
+   *  flota, y en tema oscuro desaparece la mitad del dibujo. */
+  fondo?: "negro" | "papel";
+  izq: number;
+  alto: number;
+  ancho: number;
 };
 
-// El archivo visual: las portadas de todos los proyectos, en el orden en que
-// están los proyectos. Sin títulos a propósito; esto es una pared de imágenes,
-// no un índice, y para eso ya están las cápsulas de arriba.
-const ARCHIVO = CATEGORIAS.flatMap(cat =>
-  (PROYECTOS[cat.id] ?? [])
-    .filter(p => p.cover)
-    .map(p => {
-      const ruta = rutaDe(cat.id, p.slug);
-      const propia = MURO[ruta];
-      return {
-        clave: `${cat.id}-${p.slug}`,
-        ruta,
-        cover: propia ? `/archivo/${propia.archivo}.webp` : p.cover!,
-        formato: propia?.formato,
-        titulo: p.title,
-      };
-    })
+const PARED: Muro[] = [
+  { ruta: "/motion/yelmo-cines", video: "/proyectos/yelmo-motion/cartel-vertical.mp4", formato: "720 / 1280", izq: 4, alto: 0, ancho: 26 },
+  { ruta: "/motion/el-arte-del-miedo", foto: "/archivo/arte-del-miedo-marco.webp", formato: "1100 / 1069", izq: 48, alto: 3, ancho: 34 },
+  { ruta: "/branding/espacio-vacio", foto: "/archivo/espacio-vacio-movil.webp", formato: "661 / 900", fondo: "negro", izq: 6, alto: 19, ancho: 28 },
+  { ruta: "/branding/yelmo-cines", video: "/archivo/yelmo-brand.mp4", formato: "900 / 506", izq: 54, alto: 22, ancho: 38 },
+  { ruta: "/branding/el-arte-del-miedo", foto: "/archivo/arte-del-miedo-cartel.webp", formato: "839 / 1100", izq: 30, alto: 34, ancho: 28 },
+  { ruta: "/branding/sala-equis", bucle: [1, 2, 3, 4, 5].map(n => `/archivo/equix-${n}.webp`), formato: "1100 / 880", izq: 66, alto: 36, ancho: 30 },
+  { ruta: "/fotografia/afiche-orquesta-tokio", foto: "/archivo/tokio-cabaret.webp", formato: "1100 / 764", izq: 4, alto: 48, ancho: 32 },
+  { ruta: "/fotografia/galeria-orquesta-tokio", foto: "/covers/orquesta-tokio-fotos.webp", formato: "1000 / 800", izq: 40, alto: 50, ancho: 32 },
+  { ruta: "/iberdrola/sistema-de-ilustraciones", foto: "/covers/sistema-ilustraciones.svg", formato: "1 / 1", fondo: "papel", izq: 76, alto: 52, ancho: 22 },
+  { ruta: "/iberdrola/infografias", foto: "/covers/infografias.webp", formato: "1 / 1", fondo: "papel", izq: 6, alto: 58, ancho: 24 },
+  { ruta: "/iberdrola/iconografia", foto: "/covers/iberdrola-iconografia.svg", formato: "1 / 1", fondo: "papel", izq: 40, alto: 64, ancho: 22 },
+  { ruta: "/uiux/web-de-elysium", foto: "/archivo/elysium-simbolos.webp", formato: "1200 / 675", izq: 62, alto: 66, ancho: 34 },
+  { ruta: "/uiux/espacio-vacio", foto: "/archivo/espacio-vacio-app.webp", formato: "817 / 1100", izq: 8, alto: 70, ancho: 26 },
+  { ruta: "/uiux/el-arte-del-miedo", foto: "/covers/el-arte-del-miedo-app.webp", formato: "1000 / 800", izq: 36, alto: 78, ancho: 32 },
+  { ruta: "/3d/elysium", foto: "/covers/elysium-3D.webp", formato: "1000 / 800", izq: 4, alto: 86, ancho: 30 },
+  { ruta: "/editorial/disco-elysium", foto: "/covers/elysium-editorial.webp", formato: "1000 / 800", izq: 62, alto: 88, ancho: 32 },
+];
+
+// El nombre de cada pieza sale de la lista de proyectos, no se escribe aquí:
+// si un día se renombra un trabajo, el texto alternativo se entera.
+// Sobre qué piezas se pega una figura girando. Van salteadas y por ruta y no
+// por posición: una encima de cada imagen sería un estampado, y apuntando al
+// número de orden cambiaban de sitio solas cada vez que se quitaba una pieza.
+const FIGURAS_DEL_ARCHIVO: Record<string, { n: number; vueltas: number }> = {
+  "/branding/espacio-vacio": { n: 7, vueltas: 0.7 },
+  "/branding/sala-equis": { n: 2, vueltas: -0.8 },
+  "/fotografia/galeria-orquesta-tokio": { n: 10, vueltas: 0.9 },
+  "/iberdrola/infografias": { n: 1, vueltas: 0.5 },
+  "/uiux/espacio-vacio": { n: 5, vueltas: -0.6 },
+  "/editorial/disco-elysium": { n: 6, vueltas: -1.1 },
+};
+
+const TITULOS: Record<string, string> = Object.fromEntries(
+  CATEGORIAS.flatMap(cat =>
+    (PROYECTOS[cat.id] ?? []).map(p => [rutaDe(cat.id, p.slug), p.title] as const)
+  )
 );
 
-// Sobre qué piezas del archivo se pone una figura girando. Van salteadas: una
-// encima de cada imagen sería un estampado, y lo que se busca es que parezca
-// que alguna se ha quedado ahí pegada.
-const FIGURAS_DEL_ARCHIVO: Record<number, { n: number; vueltas: number }> = {
-  2: { n: 7, vueltas: 0.7 },
-  5: { n: 2, vueltas: -0.8 },
-  9: { n: 10, vueltas: 0.9 },
-  12: { n: 1, vueltas: 0.5 },
-  14: { n: 5, vueltas: -0.6 },
-  17: { n: 6, vueltas: -1.1 },
-};
-
-// Cuánto se mueve cada pieza del archivo y cada herramienta. Es una rueda
-// corta de números y no uno por pieza: lo que se busca es que no haya dos
-// vecinas iguales, no llevar la cuenta de diecinueve.
 // Cuánto se mueve cada pieza de la pared al bajar. Son números grandes a
 // propósito: con la pared tan suelta y tan separada, un vaivén de treinta
 // píxeles no se ve. En negativo va al revés que la página.
@@ -170,47 +184,41 @@ const HERRAMIENTAS: { nombre: string; archivo: string; plato?: boolean }[] = [
 // no sea una cuadrícula de cuadrados: hay piezas cuadradas, verticales,
 // apaisadas y alguna muy alta. Lo que ordena la pared no es la retícula, es
 // que todas tengan el mismo ancho de columna y alturas distintas.
-// DÓNDE VA CADA PIEZA DE LA PARED.
+// VARIAS FOTOS TURNÁNDOSE EN UNA PIEZA, para los trabajos que son una serie y
+// no una imagen. Se pintan todas y solo cambia cuál se ve: cambiando el `src`
+// de una sola, la primera vuelta iría a tirones, porque cada archivo llegaría
+// cuando le tocase.
 //
-// Colocadas a mano, una por una, y no repartidas por una regla. Lo que se
-// busca aquí es que NO se vea una retícula, y cualquier rejilla —por mucho
-// que se le metan formatos y sangrados distintos— acaba enseñando la columna.
-// Una lista escrita a mano es más larga de leer, pero es la única manera de
-// decidir que esta pieza respira y esa otra se solapa con su vecina.
-//
-// Las tres medidas van en TANTO POR CIENTO del lienzo, no en píxeles: el
-// lienzo tiene una proporción fija, así que toda la composición encoge entera
-// y en estrecho se ve lo mismo, solo que más pequeño. Con píxeles, al
-// estrecharse se habría abierto por las costuras.
-//
-// Las alturas se afinaron MIDIENDO los solapes en el navegador, no a ojo: con
-// diecinueve piezas de siete formatos distintos, mover una de sitio empuja a
-// las de debajo y no hay manera de llevarlo en la cabeza.
-//
-//   izq  = dónde empieza, de 0 a 100
-//   alto = a qué altura, de 0 a 100
-//   ancho = cuánto ocupa
-//   formato = la proporción de la imagen, que le da su altura
-const PARED: { izq: number; alto: number; ancho: number; formato: string }[] = [
-  { izq: 6,  alto: 0,    ancho: 26, formato: "1 / 1" },
-  { izq: 72, alto: 0.8,  ancho: 24, formato: "4 / 5" },
-  { izq: 46, alto: 5.6,  ancho: 20, formato: "16 / 11" },
-  { izq: 20, alto: 20.1, ancho: 22, formato: "3 / 4" },
-  { izq: 52, alto: 15.2, ancho: 26, formato: "5 / 4" },
-  { izq: 4,  alto: 34, ancho: 24, formato: "1 / 1" },
-  { izq: 34, alto: 36.2, ancho: 20, formato: "9 / 13" },
-  { izq: 66, alto: 30.3,   ancho: 26, formato: "4 / 5" },
-  { izq: 10, alto: 45, ancho: 28, formato: "16 / 11" },
-  { izq: 50, alto: 47.2, ancho: 22, formato: "1 / 1" },
-  { izq: 76, alto: 44.9, ancho: 20, formato: "3 / 4" },
-  { izq: 6,  alto: 53.9, ancho: 22, formato: "5 / 4" },
-  { izq: 32, alto: 56.4, ancho: 26, formato: "4 / 5" },
-  { izq: 62, alto: 57.5, ancho: 24, formato: "1 / 1" },
-  { izq: 4,  alto: 63.2, ancho: 26, formato: "9 / 13" },
-  { izq: 44, alto: 71, ancho: 22, formato: "16 / 11" },
-  { izq: 72, alto: 72, ancho: 24, formato: "4 / 5" },
-  { izq: 18, alto: 82.4, ancho: 24, formato: "1 / 1" },
-  { izq: 48, alto: 87.7, ancho: 28, formato: "5 / 4" },];
+// Con fundido y despacio, al revés que los retratos de la carta: allí son tres
+// gestos de la misma cara y el corte seco se lee como movimiento; aquí son
+// cinco sitios distintos y el corte sería un parpadeo.
+function BucleDeFotos({ fotos, titulo }: { fotos: string[]; titulo: string }) {
+  const [actual, setActual] = useState(0);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => setActual(i => (i + 1) % fotos.length), 2600);
+    return () => clearInterval(id);
+  }, [fotos.length]);
+
+  return (
+    <span className="sm-bucle">
+      {fotos.map((f, i) => (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img
+          key={f}
+          src={f}
+          /* Solo la primera se nombra: son el mismo trabajo y leer cinco veces
+             la misma descripción no añade nada. */
+          alt={i === 0 ? titulo : ""}
+          aria-hidden={i === 0 ? undefined : true}
+          loading="lazy"
+          data-visible={i === actual ? "" : undefined}
+        />
+      ))}
+    </span>
+  );
+}
 
 export default function PanelSobreMi({
   onCategoria,
@@ -373,9 +381,9 @@ export default function PanelSobreMi({
         <RotuloSeccion es="Archivo visual" en="Visual archive" />
 
         <div className="sm-archivo">
-          {ARCHIVO.map((pieza, i) => {
-            const figura = FIGURAS_DEL_ARCHIVO[i];
-            const sitio = PARED[i % PARED.length];
+          {PARED.map((pieza, i) => {
+            const figura = FIGURAS_DEL_ARCHIVO[pieza.ruta];
+            const titulo = TITULOS[pieza.ruta] ?? "";
             return (
               // DOS CAJAS Y NO UNA. La de fuera es la que aparece —sube y se
               // aclara— y la de dentro la que se desliza con el scroll. Si
@@ -383,26 +391,35 @@ export default function PanelSobreMi({
               // última en llegar borraría a la otra: fue el fallo que dejó
               // las rejillas quietas la primera vez.
               <div
-                key={pieza.clave}
+                key={pieza.ruta}
                 className="sm-pieza-caja"
                 data-revelar
                 style={{
-                  left: `${sitio.izq}%`,
-                  top: `${sitio.alto}%`,
-                  width: `${sitio.ancho}%`,
+                  left: `${pieza.izq}%`,
+                  top: `${pieza.alto}%`,
+                  width: `${pieza.ancho}%`,
                   ["--sm-retraso" as string]: `${(i % 3) * 110}ms`,
                 }}
               >
                 <Link
                   href={pieza.ruta}
-                  className="sm-pieza"
+                  className={`sm-pieza${pieza.fondo ? ` es-fondo-${pieza.fondo}` : ""}`}
                   data-paralaje={VAIVEN[i % VAIVEN.length]}
-                  // La proporción es la de la imagen cuando la trae; si no, la
-                  // que le toca por su sitio en la composición.
-                  style={{ ["--sm-formato" as string]: pieza.formato ?? sitio.formato }}
+                  style={{ ["--sm-formato" as string]: pieza.formato }}
+                  aria-label={titulo}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={pieza.cover} alt={pieza.titulo} loading="lazy" />
+                  {pieza.video ? (
+                    // Mudo, en bucle y sin controles: en una pared esto es una
+                    // imagen que se mueve, no algo que se ponga y se quite. Y
+                    // `playsInline` porque sin él iOS lo abre a pantalla
+                    // completa en cuanto arranca.
+                    <video src={pieza.video} muted loop autoPlay playsInline aria-hidden="true" />
+                  ) : pieza.bucle ? (
+                    <BucleDeFotos fotos={pieza.bucle} titulo={titulo} />
+                  ) : (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img src={pieza.foto} alt={titulo} loading="lazy" />
+                  )}
                   {figura ? (
                     <FiguraGirando
                       n={figura.n}
