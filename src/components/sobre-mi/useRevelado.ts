@@ -72,9 +72,9 @@ export function useParalaje(ref: React.RefObject<HTMLElement | null>) {
     const raiz = ref.current;
     if (!raiz) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // En el móvil no: con una columna, mover las tarjetas en vertical solo
-    // descuadra el ritmo de lectura, y encima es donde menos sobra la batería.
-    if (window.matchMedia("(max-width: 700px)").matches) return;
+    // También en el móvil. Lo tuvo apagado una temporada —con una columna el
+    // movimiento solo descuadraba el ritmo de lectura—, pero desde que las
+    // rejillas van de dos en dos allí también hay parejas que descolgar.
 
     const piezas = Array.from(raiz.querySelectorAll<HTMLElement>("[data-paralaje]"));
     if (!piezas.length) return;

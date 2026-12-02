@@ -36,9 +36,16 @@ export default function MarcoRecortado({
     if (!el || !caja) return;
 
     const medir = () => {
-      const c = caja.getBoundingClientRect();
-      const W = c.width;
-      const H = c.height;
+      // CON `offsetWidth` Y NO CON `getBoundingClientRect`, y esto importa.
+      //
+      // En pantallas grandes el sitio se agranda con `zoom` (ver globals.css).
+      // El rectángulo que devuelve el navegador viene YA agrandado, en píxeles
+      // de pantalla, mientras que el dibujo de este SVG se mide en píxeles de
+      // maquetación, que es lo que `offsetWidth` da. Mezclando los dos, el
+      // camino salía un 12 % o un 50 % más grande que su caja y el hilo se iba
+      // por fuera: justo a partir de 1600 px de ancho.
+      const W = caja.offsetWidth;
+      const H = caja.offsetHeight;
       if (!W || !H) return;
 
       // Medio píxel de margen: el hilo se pinta centrado en su trazo, así que
@@ -64,13 +71,16 @@ export default function MarcoRecortado({
         return;
       }
 
-      const f = d.getBoundingClientRect();
       // El hueco llega hasta la mitad del aire que la foto deja a su derecha y
       // por debajo: así el hilo no va pegado a la foto ni pegado al texto, cae
       // por el medio.
+      //
+      // `offsetLeft` y `offsetTop` cuentan desde el antepasado colocado, que
+      // aquí es la propia caja: es `position: relative` porque el marco se
+      // apoya en ella. Y van en píxeles de maquetación, como el ancho.
       const estilo = getComputedStyle(d);
-      const nx = f.right - c.left + parseFloat(estilo.marginRight) / 2;
-      const ny = f.bottom - c.top + parseFloat(estilo.marginBottom) / 2;
+      const nx = d.offsetLeft + d.offsetWidth + parseFloat(estilo.marginRight) / 2;
+      const ny = d.offsetTop + d.offsetHeight + parseFloat(estilo.marginBottom) / 2;
 
       // Si el mordisco se come la caja entera no queda silueta que dibujar.
       if (nx > W - 3 * R || ny > H - 3 * R) {

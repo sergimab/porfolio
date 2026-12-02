@@ -290,13 +290,19 @@ export default function PanelSobreMi({
                 }}
                 onClick={() => onCategoria?.(s.id)}
               >
-                {/* El disco: un degradado de verdad, en movimiento, con la
-                    figura troquelada encima del color del cartón. Troquelada
-                    de mentira —es la figura pintada del color del fondo—, que
-                    da lo mismo a la vista y cuesta una regla en vez de tres
-                    máscaras compuestas. */}
-                <span className="sm-servicio-disco">
-                  <MeshGradient
+                {/* EL CARTÓN, con sus cuatro esquinas redondeadas y la banda
+                    de color asomando por debajo. La banda no es una pieza: es
+                    el fondo de la tarjeta entera, y el cartón la tapa menos
+                    por abajo. Así el color se ve en las dos esquinas de abajo
+                    y el cartón parece una lámina puesta encima. */}
+                <span className="sm-servicio-carton">
+                  {/* El disco: un degradado de verdad, en movimiento, con la
+                      figura troquelada encima del color del cartón.
+                      Troquelada de mentira —es la figura pintada del color
+                      del fondo—, que da lo mismo a la vista y cuesta una
+                      regla en vez de tres máscaras compuestas. */}
+                  <span className="sm-servicio-disco">
+                    <MeshGradient
                     colores={[tono, `hsl(${(cat.hue + 38) % 360} 72% 62%)`, `hsl(${(cat.hue + 330) % 360} 65% 48%)`]}
                     velocidadReposo={0.05}
                     velocidadHover={0.4}
@@ -304,12 +310,13 @@ export default function PanelSobreMi({
                     escala={1.1}
                     selectorEscucha=".sm-servicio"
                   />
-                  <FiguraGirando
-                    n={s.figura}
-                    color="var(--sm-carton)"
-                    vueltas={0.5}
-                    className="sm-servicio-hueco"
-                  />
+                    <FiguraGirando
+                      n={s.figura}
+                      color="var(--sm-carton)"
+                      vueltas={0.5}
+                      className="sm-servicio-hueco"
+                    />
+                  </span>
                 </span>
 
                 {/* La banda del nombre, abajo y a sangre. */}

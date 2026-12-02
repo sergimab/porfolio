@@ -27,7 +27,10 @@
      en un cuadrado había que recortarlos por arriba y por abajo justo donde
      está la cara. */
   width: 42%;
-  aspect-ratio: 4 / 5;
+  /* La proporción del archivo, ni un pelo más ni menos: 975 × 1200. Con un
+     4:5 redondeado se recortaba una franja de la cara por arriba o por abajo
+     según el retrato. */
+  aspect-ratio: 975 / 1200;
   /* Y un hueco ancho a su derecha: el texto que la rodea cae ahí, y con los
      24 de antes el renglón arrancaba casi pegado a la foto. */
   margin-right: 38px;

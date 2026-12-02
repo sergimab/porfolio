@@ -323,7 +323,10 @@
   padding: 0;
   border: 0;
   border-radius: var(--r-caja);
-  background: var(--sm-carton);
+  /* El fondo de la tarjeta es LA BANDA, no el cartón: el cartón va encima,
+     tapándola menos por abajo. Por eso el color asoma en las dos esquinas de
+     abajo y la lámina negra parece puesta sobre él. */
+  background: linear-gradient(100deg, var(--sm-tono), var(--sm-tono-claro));
   color: #fff;
   font-family: inherit;
   text-align: left;
@@ -334,6 +337,14 @@
 }
 .sm-servicio:hover { box-shadow: 0 18px 40px rgba(28, 26, 22, 0.28); }
 .sm-servicio:focus-visible { outline: var(--foco); outline-offset: 3px; }
+
+/* El cartón: la lámina negra, con sus cuatro esquinas redondeadas. */
+.sm-servicio-carton {
+  display: block;
+  flex: 1;
+  background: var(--sm-carton);
+  border-radius: var(--r-caja);
+}
 
 /* El disco. Cuadrado por fuera y redondo por dentro: el degradado llena el
    cuadrado y el círculo lo recorta, así el shader no tiene que saber nada. */
@@ -358,15 +369,14 @@
 }
 
 /* La banda, a sangre por los tres lados. */
+/* La banda es solo el rótulo: el color ya lo pone el fondo de la tarjeta. */
 .sm-servicio-banda {
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 74px;
   padding: 14px 16px;
-  margin-top: auto;
   text-align: center;
-  background: linear-gradient(100deg, var(--sm-tono), var(--sm-tono-claro));
   font-size: clamp(15px, 1.5vw, 19px);
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -532,21 +542,21 @@
     text-align: center;
   }
 
-  .sm-servicios { grid-template-columns: 1fr; }
-  /* Con una sola columna, descolocar es ruido: lo único que hace es abrir
-     huecos distintos entre tarjeta y tarjeta. */
-  .sobremi-portada [data-paralaje] { --sm-base: 0px; }
-  /* Y sin giro: con una columna, una tarjeta torcida es una tarjeta torcida,
-     no una baraja echada sobre la mesa. */
-  .sm-servicio { --sm-torcer: 0; }
-  /* En el móvil la pared se desarma y las piezas se ponen en fila. La
-     composición por coordenadas dejaría cada imagen del tamaño de un sello:
-     un cuarto de 375 px son 94. Aquí manda poder ver lo que hay. */
+  /* DOS Y DOS, no una debajo de otra. A una por fila la tarjeta se iba a los
+     340 px de ancho y el disco con su figura se veía como un globo; de dos en
+     dos vuelven a leerse como una baraja. */
+  .sm-servicios { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .sm-servicio:nth-child(2n + 1) { --sm-base: 0px; }
+  .sm-servicio:nth-child(2n + 2) { --sm-base: 26px; }
+  /* En el móvil la pared se desarma: la composición por coordenadas dejaría
+     cada imagen del tamaño de un sello. Pasa a dos columnas, que es lo que
+     deja ver la pieza y seguir teniendo pared. */
   .sm-archivo {
     aspect-ratio: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 40px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 12px;
+    align-items: start;
   }
   .sm-pieza-caja {
     position: static !important;
@@ -554,10 +564,10 @@
     top: auto !important;
     width: 100% !important;
   }
-  /* Y la figura, casi dentro. Con la pieza a todo el ancho, lo que asomaba por
-     la derecha se salía de la pantalla y abría barra horizontal. */
-  .sm-pieza-figura { width: 38%; right: 0; bottom: -10%; }
+  /* Y en dos columnas, una sí y otra no van descolgadas, como en ancho. */
+  .sm-pieza-caja:nth-child(2n) { --sm-base: 26px; }
   .sm-herramientas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .sm-pieza-figura { width: 38%; right: 0; bottom: -10%; }
   /* Las fichas sí se quedan torcidas: son pequeñas y es justo lo que las
      salva de parecer una rejilla de iconos. */
 
