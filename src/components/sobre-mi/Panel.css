@@ -403,7 +403,7 @@
    entera, como una lámina, en vez de recolocarse y perder el dibujo. */
 .sm-archivo {
   position: relative;
-  aspect-ratio: 1024 / 2500;
+  aspect-ratio: 1024 / 2620;
   margin-top: 26px;
 }
 /* La caja de fuera es la que APARECE: sube y se aclara al llegar a ella. El
@@ -518,7 +518,7 @@
   .sm-herramientas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   /* El lienzo se hace más alto al estrecharse, que es lo que impide que las
      piezas se amontonen cuando todo encoge a la vez. */
-  .sm-archivo { aspect-ratio: 860 / 2600; }
+  .sm-archivo { aspect-ratio: 860 / 2720; }
 }
 
 @media (max-width: 600px) {

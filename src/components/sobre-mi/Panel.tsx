@@ -69,13 +69,46 @@ const SERVICIOS: { id: string; figura: number; desliz: number; giro: number }[] 
   { id: "fotografia", figura: 5,  desliz: -70, giro: 1.2 },
 ];
 
+// LAS PIEZAS DE LA PARED QUE NO USAN LA PORTADA DEL PROYECTO.
+//
+// La portada está pensada para la TARJETA: apaisada en 5:4, con el nombre
+// legible en pequeño. En una pared de imágenes sueltas, donde cada pieza se
+// mira por sí misma, hay trabajos que se enseñan mejor con otra toma, y casi
+// siempre en vertical.
+//
+// Por eso aquí la imagen va con SU proporción y no con la que le tocaría por
+// sitio en la composición: recortar un cartel para que entre en un hueco es
+// deshacer el encuadre que alguien eligió.
+//
+// Solo cambia en la pared. La portada del proyecto se queda como está, que es
+// la que sale en las parrillas de categoría.
+const MURO: Record<string, { archivo: string; formato: string }> = {
+  "/uiux/espacio-vacio": { archivo: "espacio-vacio-app", formato: "817 / 1100" },
+  "/branding/espacio-vacio": { archivo: "espacio-vacio-marco", formato: "1100 / 1069" },
+  "/branding/yelmo-cines": { archivo: "yelmo-menu", formato: "770 / 1100" },
+  "/motion/yelmo-cines": { archivo: "yelmo-sirenita", formato: "618 / 1100" },
+  "/branding/el-arte-del-miedo": { archivo: "arte-del-miedo-cartel", formato: "839 / 1100" },
+  "/motion/el-arte-del-miedo": { archivo: "arte-del-miedo-luz", formato: "1100 / 961" },
+  "/fotografia/afiche-orquesta-tokio": { archivo: "tokio-cabaret", formato: "1100 / 764" },
+};
+
 // El archivo visual: las portadas de todos los proyectos, en el orden en que
 // están los proyectos. Sin títulos a propósito; esto es una pared de imágenes,
 // no un índice, y para eso ya están las cápsulas de arriba.
 const ARCHIVO = CATEGORIAS.flatMap(cat =>
   (PROYECTOS[cat.id] ?? [])
     .filter(p => p.cover)
-    .map(p => ({ clave: `${cat.id}-${p.slug}`, ruta: rutaDe(cat.id, p.slug), cover: p.cover!, titulo: p.title }))
+    .map(p => {
+      const ruta = rutaDe(cat.id, p.slug);
+      const propia = MURO[ruta];
+      return {
+        clave: `${cat.id}-${p.slug}`,
+        ruta,
+        cover: propia ? `/archivo/${propia.archivo}.webp` : p.cover!,
+        formato: propia?.formato,
+        titulo: p.title,
+      };
+    })
 );
 
 // Sobre qué piezas del archivo se pone una figura girando. Van salteadas: una
@@ -147,6 +180,10 @@ const HERRAMIENTAS: { nombre: string; archivo: string; plato?: boolean }[] = [
 // y en estrecho se ve lo mismo, solo que más pequeño. Con píxeles, al
 // estrecharse se habría abierto por las costuras.
 //
+// Las alturas se afinaron MIDIENDO los solapes en el navegador, no a ojo: con
+// diecinueve piezas de siete formatos distintos, mover una de sitio empuja a
+// las de debajo y no hay manera de llevarlo en la cabeza.
+//
 //   izq  = dónde empieza, de 0 a 100
 //   alto = a qué altura, de 0 a 100
 //   ancho = cuánto ocupa
@@ -155,23 +192,22 @@ const PARED: { izq: number; alto: number; ancho: number; formato: string }[] = [
   { izq: 6,  alto: 0,    ancho: 26, formato: "1 / 1" },
   { izq: 72, alto: 0.8,  ancho: 24, formato: "4 / 5" },
   { izq: 46, alto: 5.6,  ancho: 20, formato: "16 / 11" },
-  { izq: 20, alto: 13.2, ancho: 22, formato: "3 / 4" },
+  { izq: 20, alto: 20.1, ancho: 22, formato: "3 / 4" },
   { izq: 52, alto: 15.2, ancho: 26, formato: "5 / 4" },
-  { izq: 4,  alto: 26.2, ancho: 24, formato: "1 / 1" },
-  { izq: 34, alto: 26.4, ancho: 20, formato: "9 / 13" },
-  { izq: 66, alto: 28,   ancho: 26, formato: "4 / 5" },
-  { izq: 10, alto: 39.4, ancho: 28, formato: "16 / 11" },
-  { izq: 50, alto: 42.4, ancho: 22, formato: "1 / 1" },
-  { izq: 76, alto: 43.6, ancho: 20, formato: "3 / 4" },
-  { izq: 6,  alto: 48.8, ancho: 22, formato: "5 / 4" },
-  { izq: 32, alto: 51.6, ancho: 26, formato: "4 / 5" },
-  { izq: 62, alto: 55.2, ancho: 24, formato: "1 / 1" },
+  { izq: 4,  alto: 34, ancho: 24, formato: "1 / 1" },
+  { izq: 34, alto: 36.2, ancho: 20, formato: "9 / 13" },
+  { izq: 66, alto: 30.3,   ancho: 26, formato: "4 / 5" },
+  { izq: 10, alto: 45, ancho: 28, formato: "16 / 11" },
+  { izq: 50, alto: 47.2, ancho: 22, formato: "1 / 1" },
+  { izq: 76, alto: 44.9, ancho: 20, formato: "3 / 4" },
+  { izq: 6,  alto: 53.9, ancho: 22, formato: "5 / 4" },
+  { izq: 32, alto: 56.4, ancho: 26, formato: "4 / 5" },
+  { izq: 62, alto: 57.5, ancho: 24, formato: "1 / 1" },
   { izq: 4,  alto: 63.2, ancho: 26, formato: "9 / 13" },
-  { izq: 44, alto: 67.2, ancho: 22, formato: "16 / 11" },
-  { izq: 72, alto: 68.8, ancho: 24, formato: "4 / 5" },
-  { izq: 18, alto: 79.8, ancho: 24, formato: "1 / 1" },
-  { izq: 48, alto: 83.5, ancho: 28, formato: "5 / 4" },
-];
+  { izq: 44, alto: 71, ancho: 22, formato: "16 / 11" },
+  { izq: 72, alto: 72, ancho: 24, formato: "4 / 5" },
+  { izq: 18, alto: 82.4, ancho: 24, formato: "1 / 1" },
+  { izq: 48, alto: 87.7, ancho: 28, formato: "5 / 4" },];
 
 export default function PanelSobreMi({
   onCategoria,
@@ -358,7 +394,9 @@ export default function PanelSobreMi({
                   href={pieza.ruta}
                   className="sm-pieza"
                   data-paralaje={VAIVEN[i % VAIVEN.length]}
-                  style={{ ["--sm-formato" as string]: sitio.formato }}
+                  // La proporción es la de la imagen cuando la trae; si no, la
+                  // que le toca por su sitio en la composición.
+                  style={{ ["--sm-formato" as string]: pieza.formato ?? sitio.formato }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={pieza.cover} alt={pieza.titulo} loading="lazy" />
