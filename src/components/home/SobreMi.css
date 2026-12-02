@@ -18,9 +18,11 @@
 .sobremi-foto {
   float: left;
   /* Poco menos de la mitad, y el hueco a la derecha es el mismo que separa
-     las cajas del sitio. */
-  width: 46%;
-  aspect-ratio: 1 / 1;
+     las cajas del sitio. Vertical y no cuadrada: los retratos vienen en 4:5 y
+     en un cuadrado había que recortarlos por arriba y por abajo justo donde
+     está la cara. */
+  width: 42%;
+  aspect-ratio: 4 / 5;
   margin: 0 24px 20px 0;
   position: relative;
   cursor: pointer;
@@ -132,72 +134,42 @@
    y no `contain`— porque vienen en vertical y la caja es cuadrada: con
    `contain` quedaban dos franjas de papel a los lados y la cara diminuta.
    El encuadre tira hacia arriba, que es donde está la cara. */
+/* Los retratos, a sangre en su cuadro. Llenan la caja y vienen ya en su
+   proporción, así que `cover` no recorta nada. */
 .sobremi-capa.es-retrato {
-  /* Metido por dentro del cuadro y no a sangre. Antes la capa de delante era
-     un recorte mío sin fondo y las figuras se veían POR DETRÁS, entre la calle
-     y yo; con un retrato opaco a sangre desaparecían del todo. Dejándole un
-     margen al retrato, las figuras vuelven a verse alrededor, que es lo que
-     hacía que la foto no fuera solo una foto. */
-  top: 7%;
-  left: 7%;
-  width: 86%;
-  height: 86%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  object-position: center 22%;
-  border-radius: var(--r-pieza);
-  /* Apilados y turnándose con un fundido. Opacidad y no `visibility` como las
-     figuras: entre dos caras casi iguales un corte seco se ve como un salto,
-     y un fundido se lee como un gesto. */
-  opacity: 0;
-  transition: opacity 0.9s ease;
-}
-.sobremi-capa.es-retrato.es-visible {
-  opacity: 1;
-}
-@media (prefers-reduced-motion: reduce) {
-  .sobremi-capa.es-retrato { transition: none; }
-}
-
-/* Las figuras de colores, entre las dos capas de la foto.
-   El alto lo pone cada una desde el componente —se calcula para que todas
-   ocupen lo mismo, ver allí—; aquí solo va dónde caen. */
-.sobremi-capa.es-recurso {
-  /* En el centro exacto de la foto. Ya no hace falta subirlas para que no se
-     salgan por abajo: a este tamaño ninguna es más alta que la foto, así que
-     centradas caben de sobra a lo alto y solo asoman por los lados. */
-  left: 50%;
-  top: 50%;
-  /* El ancho sale de la proporción del dibujo, que la pone cada figura. */
-  width: auto;
-  max-width: none;
-  /* El archivo recorta y el color lo pone la página: así una misma figura puede
-     salir de cualquier color sin duplicar el archivo. `contain` para que el
-     recorte se ajuste a la casilla sin deformarse. */
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  -webkit-mask-size: contain;
-  mask-repeat: no-repeat;
-  mask-position: center;
-  mask-size: contain;
-  /* Traslación del propio ancho y alto: el punto de referencia es su CENTRO, y
-     así las nueve quedan cuadradas entre sí por mucho que cambien sus medidas.
-     El giro va después, para que sea sobre su propio centro y no arrastre la
-     figura fuera de sitio; lo pone cada una y por defecto es cero. */
-  transform: translate(-50%, -50%) rotate(var(--sm-giro, 0deg));
-  /* Sin desvanecido: el cambio es seco, de una figura a la siguiente. Con
-     `visibility` y no con `opacity` porque una capa transparente sigue estando
-     ahí —y aquí hay diez apiladas—; oculta del todo, el navegador no la pinta. */
+  border-radius: var(--r-caja);
+  /* Apilados y turnándose con el cambio SECO. Sin fundido a propósito: tres
+     fotos del mismo encuadre cambiando de golpe se leen como una persona
+     moviéndose; con un fundido de por medio, como un pase de diapositivas. */
   visibility: hidden;
 }
-.sobremi-capa.es-recurso.es-visible {
+.sobremi-capa.es-retrato.es-visible {
   visibility: visible;
 }
 
-/* El texto, en su propia caja. La caja es SOLO para el texto: la foto va suelta
-   al lado, que ya tiene su propio marco redondeado y meterla dentro sería
-   enmarcar dos veces lo mismo.
-   Ancho de lectura corto: en una línea muy larga el ojo se pierde al volver al
-   principio del renglón. */
+/* Los retratos, a sangre en su cuadro. Llenan la caja y vienen ya en su
+   proporción, así que `cover` no recorta nada. */
+.sobremi-capa.es-retrato {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--r-caja);
+  /* Apilados y turnándose con el cambio SECO. Sin fundido a propósito: tres
+     fotos del mismo encuadre cambiando de golpe se leen como una persona
+     moviéndose; con un fundido de por medio, como un pase de diapositivas. */
+  visibility: hidden;
+}
+.sobremi-capa.es-retrato.es-visible {
+  visibility: visible;
+}
+
+/* La caja. Lleva dentro la foto y el texto, y el hilo lo pone el marco
+   recortado, que le abre el hueco a la foto. */
 .sobremi-texto {
   position: relative;
   padding: 24px;

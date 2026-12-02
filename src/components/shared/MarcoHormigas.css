@@ -15,7 +15,10 @@
   pointer-events: none;
   overflow: visible;
 }
-.marco-hormigas rect {
+/* `rect` para el marco normal y `path` para el recortado: el mismo hilo y el
+   mismo paso de hormiga en los dos. */
+.marco-hormigas rect,
+.marco-hormigas path {
   width: calc(100% - 1px);
   height: calc(100% - 1px);
   fill: none;
@@ -30,7 +33,10 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .marco-hormigas rect {
+  /* `rect` para el marco normal y `path` para el recortado: el mismo hilo y el
+   mismo paso de hormiga en los dos. */
+.marco-hormigas rect,
+.marco-hormigas path {
     animation: none;
   }
 }

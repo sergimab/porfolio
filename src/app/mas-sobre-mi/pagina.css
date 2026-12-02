@@ -17,6 +17,12 @@
   overflow-x: clip;
 }
 
+/* La cápsula de volver, con el mismo aire que en las páginas de proyecto. */
+.mas-sobre-mi .project-back {
+  display: block;
+  margin-bottom: 20px;
+}
+
 @media (min-width: 1200px) {
   .mas-sobre-mi { padding-left: 100px; padding-right: 100px; }
 }

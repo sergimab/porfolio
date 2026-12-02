@@ -3,6 +3,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import BackToTop from "@/components/layout/BackToTop";
 import SobreMi from "@/components/home/SobreMi";
+import BackCapsule from "@/components/shared/BackCapsule";
 import "../page.css";
 import "@/components/home/SkillDrop.css";
 import "./pagina.css";
@@ -28,6 +29,19 @@ export default function PaginaMasSobreMi() {
       <Header />
 
       <main className="mas-sobre-mi">
+        {/* El camino de vuelta, como en cualquier página de proyecto. Dice
+            «Volver» y no el nombre de una categoría porque esta página no
+            cuelga de ninguna, y va en tinta por lo mismo: pintarla de un color
+            prometería una sección a la que la flecha no lleva.
+
+            Y sin `hover-trail-target`, que es lo que en las páginas de
+            proyecto tiñe el fondo animado del color de la categoría. Aquí no
+            hay color de categoría que llevarle, así que el fondo se queda
+            como está en el resto del sitio. */}
+        <span className="project-back">
+          <BackCapsule category="uiux" href="/" rotulo="Volver" neutra />
+        </span>
+
         <SobreMi />
       </main>
 

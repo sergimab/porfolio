@@ -63,3 +63,15 @@
 .back-capsule:focus-visible .back-capsule-chev {
   transform: translateX(-3px);
 }
+
+/* LA CÁPSULA NEUTRA, para las páginas que no cuelgan de ninguna categoría.
+   Sin degradado y en tinta: el mismo hilo que el resto de las cajas del sitio,
+   y al pasar por encima se rellena, como los botones. */
+.back-capsule[data-neutra] {
+  border-color: var(--foreground);
+}
+.back-capsule[data-neutra]:hover,
+.back-capsule[data-neutra]:focus-visible {
+  background: var(--foreground);
+  color: var(--background);
+}
