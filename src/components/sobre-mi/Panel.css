@@ -161,13 +161,20 @@
 }
 .sm-hola {
   margin: 0;
+  /* Pegado al nombre. El hueco que había no lo ponía ningún margen, lo ponía
+     el interlineado por defecto de esta línea, que reserva sitio para trazos
+     que «Hola, soy» no tiene. Con 1 se apoya en el nombre, que es lo que hace
+     que se lean como una sola frase partida en dos. */
+  line-height: 1;
   font-size: clamp(20px, 2vw, 28px);
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--muted);
 }
 .sm-yo {
-  margin: 0;
+  /* Y un pelín más arriba todavía: las mayúsculas del nombre dejan aire por
+     encima que no es de nadie. */
+  margin: -0.06em 0 0;
   font-size: clamp(38px, 4.4vw, 58px);
   font-weight: 700;
   line-height: 1.02;
