@@ -9,7 +9,6 @@ import PanelSobreMi from "@/components/sobre-mi/Panel";
 import MarcoHormigas from "@/components/shared/MarcoHormigas";
 import { seeded, paletaLegible, degradadoLegible, paletaClara, degradadoClaro, CAPSULE_DRIFT_SIZE, drift } from "@/components/shared/organico";
 import MeshGradient from "@/components/shared/MeshGradient";
-import Recomendados from "@/components/shared/Recomendados";
 import { CATEGORIAS, PROYECTOS } from "@/components/shared/proyectos";
 import "./SkillDrop.css";
 
@@ -137,20 +136,6 @@ function Atajo({
   );
 }
 
-// LOS PROYECTOS RECOMENDADOS de la home: una selección corta que no depende de
-// arrastrar ninguna cápsula. Se nombran por categoría e id y el resto —título,
-// título en inglés y portada— se saca de la lista de arriba, así que cambiarle
-// el nombre a un proyecto o ponerle otra portada sigue siendo cosa de un solo
-// sitio. Cada tarjeta se lleva además el tono de SU categoría, que es lo que
-// hace que la parrilla se vea de cuatro colores y no de uno.
-const RECOMENDADOS: [string, string][] = [
-  ["branding", "b1"],
-  ["iberdrola", "i1"],
-  ["3d", "d1"],
-  ["motion", "m1"],
-  ["uiux", "u3"],
-  ["fotografia", "f1"],
-];
 
 // Qué banda le toca a una categoría: la oscura de siempre, o la clara de las
 // que llevan el nombre en tinta. Sale de la lista de arriba, así que marcar una
@@ -1117,12 +1102,6 @@ export default function SkillDrop() {
       )}
 
       </div>
-
-      {/* Cuatro piezas a la vista sin tener que arrastrar nada. Las cápsulas
-          son un juego y están bien, pero piden una acción para enseñar el
-          primer proyecto; esto es la otra puerta, la de quien entra, mira y
-          quiere ver algo ya. */}
-      <Recomendados ids={RECOMENDADOS.map(([, id]) => id)} className="home-recomendados" />
 
       <BackToTop />
 

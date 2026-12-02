@@ -435,7 +435,7 @@
 .sm-herramientas {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 20px;
+  gap: 34px 20px;
   padding: 48px 0 56px;
 }
 .sm-herramienta:nth-child(5n + 1) { --sm-base: 0px; }
@@ -445,41 +445,29 @@
 .sm-herramienta:nth-child(5n + 5) { --sm-base: -10px; }
 
 .sm-herramienta {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 26px 12px 20px;
+  width: 100%;
+  max-width: 112px;
   aspect-ratio: 1 / 1;
-  border: 0;
-  border-radius: 14px;
-  background: var(--background);
-  box-shadow: 0 10px 24px rgba(28, 26, 22, 0.16);
-  transition: box-shadow 0.22s;
-}
-.sm-herramienta:hover { box-shadow: 0 18px 36px rgba(28, 26, 22, 0.26); }
-/* El logo, a su color de siempre y grande: aquí el logo ES la ficha. */
-.sm-herramienta-logo {
-  width: 52px;
-  height: 52px;
+  justify-self: center;
   object-fit: contain;
   display: block;
   /* Las esquinas, redondeadas. Los logos de Adobe ya vienen en su pastilla
      redonda y esto no les hace nada; el de Figma viene en un cuadrado negro
      a escuadra, y al lado de los otros cantaba. */
-  border-radius: 9px;
+  border-radius: 16px;
+  filter: drop-shadow(0 10px 20px rgba(28, 26, 22, 0.16));
+  transition: filter 0.22s;
 }
-.sm-herramienta-nombre {
-  /* Que parta por donde haga falta: «Visual Studio Code» en una columna de
-     cien píxeles no cabe de ninguna otra manera, y sin esto era el nombre el
-     que decidía el ancho de la columna y desbordaba la página. */
-  overflow-wrap: anywhere;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  text-align: center;
-  color: var(--muted);
+.sm-herramienta:hover {
+  filter: drop-shadow(0 16px 28px rgba(28, 26, 22, 0.26));
+}
+/* Los tres que vienen recortados. Se les pone el plato blanco y un respiro por
+   dentro, para que la marca no llegue al filo como sí llega en los que traen
+   el suyo dibujado. */
+.sm-herramienta.es-plato {
+  background: #fff;
+  padding: 14px;
+  box-sizing: border-box;
 }
 
 /* ══ Cómo seguimos ═══════════════════════════════════════════════════════ */

@@ -106,19 +106,24 @@ const VAIVEN = [78, -58, 104, -86, 48];
 // El orden no es alfabético ni por antigüedad: va por oficio. Primero lo que
 // toco a diario para imagen fija, luego lo que mueve, luego lo que modela,
 // luego lo que programa y al final lo que ayuda.
-const HERRAMIENTAS: { nombre: string; archivo: string }[] = [
+// `plato` es para los tres logos que vienen recortados, sin nada detrás. Los
+// demás traen el suyo —los de Adobe su pastilla de color, Figma su cuadrado
+// negro y otros tres un blanco ya pegado al archivo—, y esos tres flotaban
+// sueltos sobre el papel mientras los otros diez se apoyaban en algo. Se lo
+// pone la página.
+const HERRAMIENTAS: { nombre: string; archivo: string; plato?: boolean }[] = [
   { nombre: "Photoshop", archivo: "photoshop" },
   { nombre: "Illustrator", archivo: "illustrator" },
   { nombre: "InDesign", archivo: "indesign" },
   { nombre: "Lightroom", archivo: "lightroom" },
   { nombre: "After Effects", archivo: "after-effects" },
   { nombre: "Premiere", archivo: "premiere" },
-  { nombre: "Blender", archivo: "blender" },
+  { nombre: "Blender", archivo: "blender", plato: true },
   { nombre: "Daz Studio", archivo: "daz-studio" },
   { nombre: "Figma", archivo: "figma" },
-  { nombre: "VS Code", archivo: "vscode" },
+  { nombre: "VS Code", archivo: "vscode", plato: true },
   { nombre: "Stripo", archivo: "stripo" },
-  { nombre: "Claude", archivo: "claude" },
+  { nombre: "Claude", archivo: "claude", plato: true },
   { nombre: "ChatGPT", archivo: "chatgpt" },
 ];
 
@@ -368,31 +373,31 @@ export default function PanelSobreMi({
         <RotuloSeccion es="Mis herramientas" en="My creative toolkit" />
         <div className="sm-herramientas">
           {HERRAMIENTAS.map((t, i) => (
-            <div
+            // Sin tarjeta y sin nombre: el logo se vale solo. Una caja
+            // alrededor de un logo que YA es una pastilla era una pastilla
+            // dentro de otra, y el nombre debajo repetía lo que el dibujo ya
+            // dice.
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
               key={t.nombre}
-              className="sm-herramienta"
+              className={`sm-herramienta${t.plato ? " es-plato" : ""}`}
+              src={`/herramientas/${t.archivo}.webp`}
+              alt={t.nombre}
+              title={t.nombre}
+              width={96}
+              height={96}
+              loading="lazy"
               data-revelar
               data-paralaje={VAIVEN[(i + 2) % VAIVEN.length] / 2}
               style={{
                 ["--sm-retraso" as string]: `${(i % 5) * 60}ms`,
                 // El giro va aquí y no en el CSS porque es un número por
                 // herramienta: la rueda de siete ángulos no casa con la de
-                // cinco columnas, y ese desajuste es justo lo que hace que no
-                // se vea el patrón.
+                // cinco columnas, y ese desajuste es lo que impide que se vea
+                // el patrón.
                 ["--sm-rot" as string]: `${[-9, 6, -4, 11, -7, 4, -12][i % 7]}deg`,
               }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                className="sm-herramienta-logo"
-                src={`/herramientas/${t.archivo}.webp`}
-                alt={t.nombre}
-                width={96}
-                height={96}
-                loading="lazy"
-              />
-              <span className="sm-herramienta-nombre">{t.nombre}</span>
-            </div>
+            />
           ))}
         </div>
       </section>
