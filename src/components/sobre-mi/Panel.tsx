@@ -250,8 +250,8 @@ export default function PanelSobreMi({
             saber qué sale de trabajar conmigo. */}
         <p className="sm-resumen-texto">
           <LangText
-            es="Diseño marcas que se reconocen, piezas que se mueven y productos que se usan. Empiezo por la idea y la aprieto hasta que aguanta sin que haya que explicarla. Después vienen el color, la letra y el ritmo, y cada uno se gana el sitio o se va fuera."
-            en="I design brands that get recognised, pieces that move and products that get used. I start from the idea and press it until it holds up without having to be explained. Then come the colour, the type and the pacing, and each one earns its place or it goes."
+            es="Identidad, movimiento y producto. Hago que una idea se vea, se entienda y se recuerde, en ese orden. Lo demás es decoración."
+            en="Identity, motion and product. I make an idea get seen, get understood and get remembered, in that order. The rest is decoration."
           />
         </p>
         <Link href="/mas-sobre-mi" className="sm-boton">
