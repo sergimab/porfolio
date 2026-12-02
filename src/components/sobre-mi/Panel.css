@@ -335,10 +335,16 @@
   padding: 0;
   border: 0;
   border-radius: var(--r-caja);
-  /* El fondo de la tarjeta es LA BANDA, no el cartón: el cartón va encima,
-     tapándola menos por abajo. Por eso el color asoma en las dos esquinas de
-     abajo y la lámina negra parece puesta sobre él. */
-  background: linear-gradient(100deg, var(--sm-tono), var(--sm-tono-claro));
+  /* El fondo de la tarjeta es EL CARTÓN, no el color. Antes era al revés —el
+     degradado abajo del todo y el cartón encima— y el resultado era un hilo
+     de color de un píxel rodeando la lámina negra: la tarjeta va girada, y en
+     un borde inclinado el navegador mezcla el color de lo que hay detrás con
+     el de lo que hay delante. Se veía como un filo pintado.
+     Pintando el fondo del mismo color que el cartón, esa mezcla es negro
+     sobre negro y no se ve nada. El color sigue asomando por abajo, pero
+     porque la banda se mete POR DEBAJO del cartón, no porque esté detrás de
+     toda la tarjeta. */
+  background: var(--sm-carton);
   color: #fff;
   font-family: inherit;
   text-align: left;
@@ -348,8 +354,11 @@
 }
 .sm-servicio:focus-visible { outline: var(--foco); outline-offset: 3px; }
 
-/* El cartón: la lámina negra, con sus cuatro esquinas redondeadas. */
+/* El cartón: la lámina negra, con sus cuatro esquinas redondeadas y por
+   delante de la banda. */
 .sm-servicio-carton {
+  position: relative;
+  z-index: 1;
   display: block;
   flex: 1;
   background: var(--sm-carton);
@@ -379,14 +388,19 @@
 }
 
 /* La banda, a sangre por los tres lados. */
-/* La banda es solo el rótulo: el color ya lo pone el fondo de la tarjeta. */
+/* La banda: el color, y metida por debajo del cartón lo justo para que asome
+   en sus dos esquinas de abajo. */
 .sm-servicio-banda {
+  position: relative;
+  z-index: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 74px;
+  margin-top: -20px;
   padding: 14px 16px;
   text-align: center;
+  background: linear-gradient(100deg, var(--sm-tono), var(--sm-tono-claro));
   font-size: clamp(15px, 1.5vw, 19px);
   font-weight: 600;
   letter-spacing: -0.01em;
