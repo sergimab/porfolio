@@ -103,6 +103,13 @@
     scale(var(--fg-escala, 1))
     rotate(calc(var(--fg-reposo, 0deg) + var(--fg-giro, 0deg)));
   pointer-events: none;
+  /* EL TEMBLOR DE LAS FIGURAS SALÍA DE AQUÍ. El dibujo es una máscara, y al
+     cambiar de tamaño en cada fotograma el navegador la volvía a trazar desde
+     cero: los filos de las que tienen mucho detalle —la flor de diez pétalos,
+     la mancha con puntas— hervían como si vibraran.
+     Avisando de que esto se va a mover, el dibujo se traza UNA vez y luego
+     solo se transforma, que es trabajo de la tarjeta gráfica y no se nota. */
+  will-change: transform;
 }
 
 /* ══ Quién soy ═══════════════════════════════════════════════════════════ */

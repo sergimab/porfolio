@@ -155,7 +155,9 @@ const ADORNOS_PARED: { n: number; izq: number; alto: number; ancho: number; vuel
   { n: 6, izq: 85, alto: 2.0, ancho: 14, vueltas: -0.7 },
   { n: 7, izq: 37, alto: 0.6, ancho: 16, vueltas: -0.8 },
   { n: 3, izq: 43, alto: 27.3, ancho: 15, vueltas: 0.6 },
-  { n: 5, izq: 43, alto: 33.6, ancho: 14, vueltas: 0.7 },
+  // Al otro lado y no debajo de la morada: estaban en la misma columna con
+  // seis puntos de diferencia y se leían como una sola mancha de dos colores.
+  { n: 5, izq: 74, alto: 33.0, ancho: 14, vueltas: 0.7 },
   { n: 1, izq: 1, alto: 50.3, ancho: 16, vueltas: 0.9 },
   { n: 2, izq: 77, alto: 72.6, ancho: 15, vueltas: 1.0 },
   { n: 8, izq: 49, alto: 94.2, ancho: 15, vueltas: -1.1 },
