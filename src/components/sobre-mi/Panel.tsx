@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useRef } from "react";
 import LangText from "@/components/shared/LangText";
 import RotuloSeccion from "@/components/shared/RotuloSeccion";
+import MeshGradient from "@/components/shared/MeshGradient";
 import { TOOLS } from "@/components/shared/ToolIcons";
 import { CATEGORIAS, PROYECTOS, rutaDe } from "@/components/shared/proyectos";
 import FiguraGirando from "./FiguraGirando";
 import NombreScript from "./NombreScript";
-import { useRevelado } from "./useRevelado";
+import { useParalaje, useRevelado } from "./useRevelado";
 import "./Panel.css";
 
 // LA PORTADA DE «SOBRE MÍ».
@@ -25,26 +26,39 @@ import "./Panel.css";
 // donde deja ver la foto, y una tirada al azar acabaría tapándome la cara una
 // de cada tres visitas.
 //
+// DOS DETRÁS Y DOS DELANTE, que es lo que hace que la foto esté METIDA entre
+// ellas y no pegada encima: con las cuatro detrás, el recorte flota; con las
+// cuatro delante, tapan.
+//
 // Las vueltas son distintas y de signo contrario entre vecinas: con el mismo
 // giro parecerían una sola pieza repetida dando vueltas a la vez.
-const ADORNOS = [
-  { n: 1, vueltas: 0.8, clase: "sm-adorno-1" },
+const DETRAS = [
+  { n: 3, vueltas: 0.6, clase: "sm-adorno-1" },
   { n: 6, vueltas: -0.5, clase: "sm-adorno-2" },
-  { n: 3, vueltas: 0.6, clase: "sm-adorno-3" },
-  { n: 9, vueltas: -0.9, clase: "sm-adorno-4" },
-  { n: 8, vueltas: 1.1, clase: "sm-adorno-5" },
+];
+const DELANTE = [
+  { n: 1, vueltas: 0.8, clase: "sm-adorno-3" },
+  { n: 8, vueltas: -1.0, clase: "sm-adorno-4" },
 ];
 
 // Lo que puedo hacer por ti. Son las categorías del portfolio menos Iberdrola,
 // que no es una disciplina sino un cliente: en una lista de servicios estaría
 // contestando a otra pregunta.
-const SERVICIOS: { id: string; es: string; en: string }[] = [
-  { id: "branding", es: "La identidad de una marca: el nombre puesto en pie, el logo, el color, la letra y las reglas para que nada se descoloque después.", en: "A brand's identity: the name set on its feet, the logo, the colour, the type and the rules that keep it from drifting later." },
-  { id: "motion", es: "Darle movimiento a lo que ya existe. Cabeceras, piezas para redes y todo lo que se entiende mejor cuando se mueve que cuando está quieto.", en: "Setting what already exists in motion. Titles, social pieces and anything that reads better moving than still." },
-  { id: "uiux", es: "Pantallas que se usan sin manual. Prototipos, sistemas de diseño y la parte aburrida que hace que lo demás funcione.", en: "Screens you use without a manual. Prototypes, design systems and the boring part that makes the rest work." },
-  { id: "3d", es: "Volumen, materiales y luz. Para cuando una idea necesita una tercera dimensión y no un dibujo de una.", en: "Volume, materials and light. For when an idea needs a third dimension and not a drawing of one." },
-  { id: "editorial", es: "Lo impreso y lo que se lee seguido: libros, discos, catálogos. Retícula, jerarquía y respeto por el blanco.", en: "Print and anything read at length: books, records, catalogues. Grid, hierarchy and respect for white space." },
-  { id: "fotografia", es: "La imagen propia, desde el disparo hasta el revelado, para no depender siempre de un banco de fotos.", en: "Your own imagery, from the shot to the edit, so you don't always depend on a stock library." },
+//
+// Las tarjetas llevan SOLO EL TÍTULO. La explicación de cada oficio la tenían
+// antes y sobraba: nadie contrata a un diseñador por leer la definición de
+// «branding», y seis párrafos seguidos convertían el tramo en un folleto.
+//
+// `desliz` es cuánto se mueve cada una al bajar, en píxeles de punta a punta.
+// Van alternando de signo para que la rejilla se descoloque sola en vez de
+// subir en bloque.
+const SERVICIOS: { id: string; desliz: number }[] = [
+  { id: "branding", desliz: 46 },
+  { id: "motion", desliz: -34 },
+  { id: "uiux", desliz: 58 },
+  { id: "3d", desliz: -50 },
+  { id: "editorial", desliz: 38 },
+  { id: "fotografia", desliz: -42 },
 ];
 
 // El archivo visual: las portadas de todos los proyectos, en el orden en que
@@ -66,6 +80,11 @@ const FIGURAS_DEL_ARCHIVO: Record<number, { n: number; vueltas: number }> = {
   14: { n: 5, vueltas: -0.6 },
 };
 
+// Cuánto se mueve cada pieza del archivo y cada herramienta. Es una rueda
+// corta de números y no uno por pieza: lo que se busca es que no haya dos
+// vecinas iguales, no llevar la cuenta de diecinueve.
+const VAIVEN = [34, -26, 48, -40, 22];
+
 export default function PanelSobreMi({
   onCategoria,
   onContacto,
@@ -77,20 +96,20 @@ export default function PanelSobreMi({
 }) {
   const raiz = useRef<HTMLDivElement>(null);
   useRevelado(raiz);
+  useParalaje(raiz);
 
   return (
     <div className="sobremi-portada" ref={raiz}>
       {/* ── Quién soy ────────────────────────────────────────────────────── */}
       <section className="sm-portada">
-        {/* El nombre va DETRÁS de la foto y se lee a medias, que es lo que hace
-            que la foto parezca estar delante de algo y no pegada en el vacío.
+        {/* El nombre va ARRIBA DEL TODO y la foto le pisa la mitad de abajo.
             Para quien no ve la pantalla es texto normal y corriente. */}
         <h1 className="sm-nombre">
           <NombreScript />
         </h1>
 
-        {ADORNOS.map(a => (
-          <FiguraGirando key={a.clase} n={a.n} vueltas={a.vueltas} className={a.clase} />
+        {DETRAS.map(a => (
+          <FiguraGirando key={a.clase} n={a.n} vueltas={a.vueltas} className={`${a.clase} es-detras`} />
         ))}
 
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -102,25 +121,32 @@ export default function PanelSobreMi({
           height={1400}
         />
 
+        {DELANTE.map(a => (
+          <FiguraGirando key={a.clase} n={a.n} vueltas={a.vueltas} className={`${a.clase} es-delante`} />
+        ))}
+
         <div className="sm-saludo">
           <p className="sm-hola">
-            <LangText es="Hola, soy Sergio" en="Hi, I'm Sergio" />
+            <LangText es="Hola, soy" en="Hello I'm" />
           </p>
+          <p className="sm-yo">Sergio</p>
           <p className="sm-lema">
-            <LangText
-              es="Diseño para que te miren. Y lo cuento para que te elijan."
-              en="I design to get you noticed. And I tell it so you get chosen."
-            />
+            <LangText es="Diseño para que te miren." en="I design to get you noticed." />
+            <br />
+            <LangText es="Y lo cuento para que te elijan." en="And I tell it so you get chosen." />
           </p>
         </div>
       </section>
 
       {/* ── El resumen y la puerta al texto largo ────────────────────────── */}
       <section className="sm-resumen" data-revelar>
+        {/* En cuerpo grande y no en párrafo de lectura: es lo primero que se lee
+            después de la foto, así que tiene que pesar lo mismo que ella. Las
+            tres cosas que importan van en negrita, para quien no lee y barre. */}
         <p className="sm-resumen-texto">
           <LangText
-            es="Llevo desde crío preguntándome quién eligió esa tipografía. Hoy soy diseñador gráfico y hago contenido para particulares y para empresas como Iberdrola, donde llevo dos años aprendiendo de todo, de la edición al diseño de producto. Lo que más me engancha es darle vida a lo que ya existe y encontrar la forma más clara de contarlo."
-            en="I've been asking who picked that typeface since I was a kid. Today I'm a graphic designer making work for individuals and for companies like Iberdrola, where I've spent two years learning a bit of everything, from editing to product design. What hooks me most is bringing what already exists to life and finding the clearest way to tell it."
+            es="Soy **diseñador gráfico**. Hago contenido para particulares y para empresas como **Iberdrola**, donde llevo dos años aprendiendo de todo, de la edición al diseño de producto. Lo que más me engancha es **darle vida a lo que ya existe** y encontrar la forma más clara de contarlo."
+            en="I'm a **graphic designer**. I make work for individuals and for companies like **Iberdrola**, where I've spent two years learning a bit of everything, from editing to product design. What hooks me most is **bringing what already exists to life** and finding the clearest way to tell it."
           />
         </p>
         <Link href="/mas-sobre-mi" className="sm-boton">
@@ -138,28 +164,32 @@ export default function PanelSobreMi({
           {SERVICIOS.map((s, i) => {
             const cat = CATEGORIAS.find(c => c.id === s.id);
             if (!cat) return null;
+            const tono = `hsl(${cat.hue} 70% 55%)`;
             return (
               <button
                 key={s.id}
                 type="button"
                 className="sm-servicio"
                 data-revelar
+                data-paralaje={s.desliz}
                 // El retraso escalonado hace que entren en cascada y no las seis
                 // de golpe. Va en el estilo porque es un número por tarjeta.
-                style={{
-                  ["--sm-retraso" as string]: `${i * 70}ms`,
-                  ["--sm-tono" as string]: `hsl(${cat.hue} 70% 55%)`,
-                }}
+                style={{ ["--sm-retraso" as string]: `${i * 70}ms` }}
                 onClick={() => onCategoria?.(s.id)}
               >
+                {/* El degradado es el fondo de la tarjeta, y se mueve de verdad:
+                    es el mismo lienzo que llevan las tarjetas de proyecto, así
+                    que las dos familias se reconocen como de la misma casa. */}
+                <MeshGradient
+                  colores={[tono, `hsl(${(cat.hue + 38) % 360} 72% 62%)`, `hsl(${(cat.hue + 330) % 360} 65% 48%)`]}
+                  velocidadReposo={0.05}
+                  velocidadHover={0.4}
+                  suavizado={0.5}
+                  escala={1.1}
+                  selectorEscucha=".sm-servicio"
+                />
                 <span className="sm-servicio-nombre">
                   <LangText es={cat.label} en={cat.labelEn} />
-                </span>
-                <span className="sm-servicio-texto">
-                  <LangText es={s.es} en={s.en} />
-                </span>
-                <span className="sm-servicio-ver">
-                  <LangText es="Ver proyectos" en="See projects" />
                 </span>
               </button>
             );
@@ -179,6 +209,7 @@ export default function PanelSobreMi({
                 href={pieza.ruta}
                 className="sm-pieza"
                 data-revelar
+                data-paralaje={VAIVEN[i % VAIVEN.length]}
                 style={{ ["--sm-retraso" as string]: `${(i % 4) * 80}ms` }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -201,6 +232,7 @@ export default function PanelSobreMi({
               key={t.name}
               className="sm-herramienta"
               data-revelar
+              data-paralaje={VAIVEN[(i + 2) % VAIVEN.length]}
               style={{ ["--sm-retraso" as string]: `${(i % 5) * 60}ms`, ["--brand" as string]: t.brand }}
             >
               <span className="sm-herramienta-icono">{t.node}</span>

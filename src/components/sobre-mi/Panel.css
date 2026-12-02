@@ -20,17 +20,40 @@
    dejaría la página entera invisible para siempre. Así, lo que falla es que no
    hay animación, nunca que no hay contenido. */
 @media (prefers-reduced-motion: no-preference) {
-  .sobremi-portada [data-revelar] {
+  /* LO QUE SOLO APARECE. Entra subiendo un poco y aclarándose. */
+  .sobremi-portada [data-revelar]:not([data-paralaje]) {
     opacity: 0;
     transform: translateY(18px);
     transition:
       opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--sm-retraso, 0ms),
       transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--sm-retraso, 0ms);
   }
-  .sobremi-portada [data-revelar][data-visible] {
+  .sobremi-portada [data-revelar]:not([data-paralaje])[data-visible] {
     opacity: 1;
     transform: none;
   }
+
+  /* LO QUE ADEMÁS SE DESLIZA. Aquí la entrada es SOLO el fundido, y `transform`
+     se lo queda entero el deslizamiento: si las dos cosas escribieran en la
+     misma propiedad, la que entrara después borraría a la otra —que es
+     exactamente lo que pasaba: la regla del revelado dejaba `transform: none`
+     y las rejillas salían a plomo, sin descolocar ni moverse—. */
+  .sobremi-portada [data-revelar][data-paralaje] {
+    opacity: 0;
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--sm-retraso, 0ms);
+  }
+  .sobremi-portada [data-revelar][data-paralaje][data-visible] {
+    opacity: 1;
+  }
+}
+
+/* Lo que se mueve a su aire al bajar. El desplazamiento lo escribe useParalaje
+   en cada fotograma; aquí solo se dice que se aplique. */
+.sobremi-portada [data-paralaje] {
+  /* Dos sumandos: lo que la pieza está descolocada DE SALIDA, para que la
+     rejilla no se vea nunca a plomo ni con la página parada, y lo que se
+     desliza al bajar. */
+  transform: translateY(calc(var(--sm-base, 0px) + var(--sm-desliz, 0px)));
 }
 
 /* ── Las figuras que giran ─────────────────────────────────────────────── */
@@ -71,19 +94,22 @@
    que para eso está el saludo. */
 .sm-nombre {
   position: absolute;
-  top: 46%;
+  /* Arriba del todo: la foto le pisa la mitad de abajo y lo que queda a la
+     vista es la línea de arriba de las letras, que es justo lo que hace que la
+     foto parezca estar DELANTE de algo. Centrado, se lo tragaba entero. */
+  top: 0;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
   margin: 0;
   z-index: 0;
   white-space: nowrap;
-  font-size: clamp(56px, 13.5vw, 170px);
+  font-size: clamp(52px, 11.8vw, 149px);
   font-weight: 600;
   letter-spacing: -0.045em;
-  line-height: 1;
+  line-height: 0.95;
   color: var(--foreground);
   /* No es un fondo, pero casi: a plena tinta se comería la foto. */
-  opacity: 0.1;
+  opacity: 0.16;
   user-select: none;
 }
 .nombre-script {
@@ -94,8 +120,9 @@
   font-style: italic;
   font-weight: 400;
   /* La cursiva de la marca tiene el ojo mucho más pequeño que la de palo seco:
-     al mismo cuerpo parecía otra palabra metida en medio. */
-  font-size: 1.5em;
+     al mismo cuerpo parecía otra palabra metida en medio. Y pasada de rosca a
+     propósito: son las dos letras que firman el nombre, así que mandan. */
+  font-size: 2.1em;
   letter-spacing: 0;
 }
 
@@ -103,7 +130,7 @@
   position: relative;
   z-index: 1;
   display: block;
-  width: min(460px, 82%);
+  width: min(540px, 84%);
   height: auto;
   /* La foto es un recorte con sombra propia: no lleva marco ni fondo, se apoya
      sobre el papel. */
@@ -116,43 +143,61 @@
   mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
 }
 
+/* El saludo: a la izquierda y a media altura, no abajo. Tres pisos de voz —el
+   «hola» flojo, el nombre fuerte, el lema en voz baja— para que se lea en ese
+   orden sin tener que pensarlo. */
 .sm-saludo {
   position: absolute;
   left: 0;
-  bottom: 8px;
-  z-index: 2;
-  max-width: 300px;
+  top: 46%;
+  z-index: 3;
+  max-width: 320px;
 }
 .sm-hola {
   margin: 0;
-  font-size: 15px;
+  font-size: clamp(20px, 2vw, 28px);
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.01em;
   color: var(--muted);
 }
-.sm-lema {
-  margin: 10px 0 0;
-  font-size: clamp(19px, 2.2vw, 26px);
-  font-weight: 600;
-  line-height: 1.22;
-  letter-spacing: -0.015em;
+.sm-yo {
+  margin: 0;
+  font-size: clamp(38px, 4.4vw, 58px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
   color: var(--foreground);
-  text-wrap: balance;
+}
+.sm-lema {
+  margin: 14px 0 0;
+  font-size: clamp(13px, 1.2vw, 15px);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--foreground);
 }
 
-/* Las figuras sueltas de la portada. El tamaño va en porcentaje del ancho de
-   la sección para que acompañen a la foto al encoger. */
+/* Las figuras sueltas de la portada, puestas como las flores del referente:
+   dos asomando por detrás de los hombros y dos por delante del cuerpo, abajo.
+   El tamaño va en porcentaje del ancho de la sección para que acompañen a la
+   foto al encoger. */
 .sm-portada .figura-girando {
   position: absolute;
-  z-index: 0;
-  width: 13%;
-  min-width: 56px;
+  width: 22%;
+  min-width: 90px;
 }
-.sm-adorno-1 { top: 12%;  left: 6%; }
-.sm-adorno-2 { top: 4%;   right: 4%;  width: 19%; }
-.sm-adorno-3 { bottom: 22%; right: 2%; }
-.sm-adorno-4 { bottom: 6%;  right: 24%; width: 11%; }
-.sm-adorno-5 { top: 42%;  left: 1%;   width: 10%; }
+/* El apilado es lo único que las separa en dos familias: la foto va en el 1 y
+   estas dos quedan por debajo, así que se las come el hombro. */
+.sm-portada .figura-girando.es-detras  { z-index: 0; }
+.sm-portada .figura-girando.es-delante { z-index: 2; }
+
+/* Las cuatro van por FUERA de la silueta y solo se meten por el filo: la de
+   detrás se esconde tras el hombro y la de delante pisa el cuerpo por abajo.
+   Encima del pecho o de la cara no va ninguna, que es donde dejan de enmarcar
+   y empiezan a tapar. */
+.sm-adorno-1 { top: 28%;    left: 14%;  width: 18%; }
+.sm-adorno-2 { top: 16%;    right: 8%;  width: 24%; }
+.sm-adorno-3 { bottom: 2%;  left: 20%;  width: 21%; }
+.sm-adorno-4 { bottom: 4%;  right: 11%; width: 19%; }
 
 /* ══ El resumen ══════════════════════════════════════════════════════════ */
 .sm-resumen {
@@ -162,13 +207,24 @@
   gap: 28px;
   text-align: center;
 }
+/* Cuerpo de titular y no de párrafo. Es lo primero que se lee después de la
+   foto: en cuerpo de lectura se quedaba en una nota al pie de la imagen. */
 .sm-resumen-texto {
   margin: 0;
-  max-width: 62ch;
-  font-size: clamp(16px, 1.5vw, 19px);
-  line-height: 1.62;
-  color: var(--foreground);
+  max-width: 22ch;
+  max-width: min(100%, 20em);
+  font-size: clamp(20px, 2.9vw, 38px);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--muted);
   text-wrap: pretty;
+}
+/* Lo que va en negrita pasa a tinta plena. Así el párrafo se lee entero en voz
+   baja y, de un vistazo, se leen solas las tres cosas que importan. */
+.sm-resumen-texto strong {
+  font-weight: 600;
+  color: var(--foreground);
 }
 
 /* El botón. Es el mismo en los dos sitios donde hay uno, y el grande del final
@@ -205,59 +261,71 @@
 }
 
 /* ── Qué puedo hacer por ti ─────────────────────────────────────────────── */
+/* Tarjetas grandes y con solo el nombre del oficio. El degradado es el fondo
+   entero, no un adorno en una esquina, y cada una se mueve a su aire al bajar
+   (data-paralaje), así que la rejilla nunca se ve como una rejilla. */
 .sm-servicios {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  gap: 18px;
+  /* Las tarjetas se salen de su casilla al deslizarse, y sin este respiro la
+     primera fila se metía por debajo del rótulo de la sección. */
+  padding: 34px 0 44px;
 }
+.sm-servicio:nth-child(3n + 1) { --sm-base: 0px; }
+.sm-servicio:nth-child(3n + 2) { --sm-base: 38px; }
+.sm-servicio:nth-child(3n + 3) { --sm-base: -22px; }
 .sm-servicio {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 22px;
-  min-height: 190px;
+  align-items: flex-end;
+  padding: 24px;
+  aspect-ratio: 4 / 5;
   border: 1.5px solid var(--foreground);
   border-radius: var(--r-caja);
   background: var(--background);
-  color: var(--foreground);
+  color: #fff;
   font-family: inherit;
   text-align: left;
   cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
+  /* El degradado es un lienzo que llena la tarjeta; esto es lo que le recorta
+     las esquinas, porque el shader no sabe nada de radios. */
+  overflow: hidden;
+  transition: box-shadow 0.2s;
 }
-.sm-servicio:hover {
-  transform: translateY(-3px);
-  /* La sombra toma el tono de la categoría: es lo que ata la tarjeta con la
-     cápsula de arriba sin tener que repetir el color en el borde. */
-  box-shadow: 0 10px 0 -4px var(--sm-tono);
-}
-.sm-servicio:focus-visible { outline: var(--foco); outline-offset: var(--foco-hueco); }
+/* El movimiento al pasar por encima se suma al del scroll, así que va en su
+   propia capa: si se escribiera en el mismo `transform`, el hover borraría el
+   deslizamiento y la tarjeta daría un salto al tocarla. */
 .sm-servicio-nombre {
-  font-size: 18px;
+  position: relative;
+  z-index: 1;
+  font-size: clamp(20px, 2.1vw, 28px);
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  /* Sombra y no una capa oscura encima: el degradado se mueve y una veladura
+     fija por delante lo apagaría entero. */
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
 }
-.sm-servicio-texto {
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--muted);
-  flex: 1;
-}
-.sm-servicio-ver {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--sm-tono);
-}
+.sm-servicio:hover { box-shadow: 0 14px 30px rgba(28, 26, 22, 0.22); }
+.sm-servicio:focus-visible { outline: var(--foco); outline-offset: var(--foco-hueco); }
 
 /* ── Archivo visual ─────────────────────────────────────────────────────── */
 .sm-archivo {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
+  gap: 16px;
+  align-items: start;
+  /* Mismo respiro que en los servicios: las piezas se mueven en vertical y
+     necesitan por dónde salirse sin pisar lo de al lado. */
+  padding: 34px 0 44px;
 }
+/* Y el mismo descolocado de salida, con rueda de cuatro por las cuatro
+   columnas. */
+.sm-pieza:nth-child(4n + 1) { --sm-base: 0px; }
+.sm-pieza:nth-child(4n + 2) { --sm-base: 30px; }
+.sm-pieza:nth-child(4n + 3) { --sm-base: -18px; }
+.sm-pieza:nth-child(4n + 4) { --sm-base: 22px; }
 .sm-pieza {
   position: relative;
   display: block;
@@ -274,7 +342,9 @@
   border: 1px solid var(--velo);
   display: block;
 }
-.sm-pieza:hover { transform: translateY(-3px); }
+/* Nada de mover la pieza en hover: el deslizamiento del scroll ya escribe en
+   `transform`, y las dos cosas a la vez se pisan. Se nota por el filo. */
+.sm-pieza:hover img { border-color: var(--foreground); }
 .sm-pieza:focus-visible { outline: var(--foco); outline-offset: var(--foco-hueco); }
 /* La figura asoma por la esquina de la pieza, medio fuera: dentro del todo
    parecería parte de la portada, y lo que se quiere es que parezca pegada
@@ -291,30 +361,39 @@
 .sm-herramientas {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 12px;
+  gap: 16px;
+  padding: 40px 0 48px;
 }
+/* Colocadas a mano, no a plomo. La rueda es de cinco porque la rejilla tiene
+   cinco columnas: con cualquier otro número, dos vecinas acabarían cayendo a
+   la misma altura en alguna fila. */
+.sm-herramienta:nth-child(5n + 1) { --sm-base: 0px; }
+.sm-herramienta:nth-child(5n + 2) { --sm-base: 26px; }
+.sm-herramienta:nth-child(5n + 3) { --sm-base: -16px; }
+.sm-herramienta:nth-child(5n + 4) { --sm-base: 32px; }
+.sm-herramienta:nth-child(5n + 5) { --sm-base: -10px; }
 .sm-herramienta {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 20px 10px;
+  gap: 14px;
+  padding: 30px 12px;
   border: 1.5px solid var(--foreground);
   border-radius: var(--r-caja);
   background: var(--background);
-  transition: transform 0.2s;
+  transition: box-shadow 0.2s;
 }
-.sm-herramienta:hover { transform: translateY(-3px); }
+.sm-herramienta:hover { box-shadow: 0 10px 22px rgba(28, 26, 22, 0.14); }
 .sm-herramienta-icono {
   display: flex;
   color: var(--muted);
   transition: color 0.18s;
 }
-.sm-herramienta-icono svg { width: 30px; height: 30px; }
+.sm-herramienta-icono svg { width: 38px; height: 38px; }
 .sm-herramienta:hover .sm-herramienta-icono { color: var(--brand); }
 .sm-herramienta-nombre {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.01em;
   text-align: center;
@@ -368,7 +447,9 @@
     padding-top: 24px;
     gap: 18px;
   }
-  .sm-nombre { top: 34%; font-size: clamp(44px, 16vw, 96px); }
+  /* Arriba también aquí: con la foto a casi todo el ancho, el nombre a media
+     altura quedaba detrás del cuerpo y no se leía ni una letra. */
+  .sm-nombre { top: 2%; font-size: clamp(44px, 16vw, 96px); }
   .sm-foto { width: 86%; }
   .sm-saludo {
     position: static;
@@ -377,13 +458,19 @@
   }
 
   .sm-servicios { grid-template-columns: 1fr; }
+  /* Con una sola columna, descolocar es ruido: lo único que hace es abrir
+     huecos distintos entre tarjeta y tarjeta. */
+  .sobremi-portada [data-paralaje] { --sm-base: 0px; }
   .sm-servicio { min-height: 0; }
   .sm-archivo { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .sm-herramientas { grid-template-columns: repeat(3, 1fr); }
 
-  /* Las figuras de la portada estorban más de lo que adornan cuando la foto
-     ocupa casi todo el ancho: se quedan las dos de las esquinas de arriba. */
-  .sm-adorno-3, .sm-adorno-4, .sm-adorno-5 { display: none; }
+  /* Las figuras estorban más de lo que adornan cuando la foto ocupa casi todo
+     el ancho: las de abajo caerían sobre el cuerpo, así que se quedan las dos
+     de arriba, que es donde hay hombro detrás del que esconderse. */
+  .sm-adorno-3, .sm-adorno-4 { display: none; }
+  .sm-adorno-1 { top: 16%; left: 2%;  width: 26%; }
+  .sm-adorno-2 { top: 11%; right: 0%; width: 29%; }
 
   .sm-conectar { padding: 40px 18px 44px; }
 }
