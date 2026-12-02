@@ -17,13 +17,21 @@
    apilan en el orden en que están escritas —fondo, figura de turno, yo—. */
 .sobremi-foto {
   float: left;
+  /* Pegada al filo de arriba y al de la izquierda, comiéndose el relleno de la
+     caja por esos dos lados. El hilo de guiones pasa entonces por el borde de
+     la foto y no alrededor de un marco dentro de otro. */
+  margin-top: calc(var(--sm-aire) * -1);
+  margin-left: calc(var(--sm-aire) * -1);
   /* Poco menos de la mitad, y el hueco a la derecha es el mismo que separa
      las cajas del sitio. Vertical y no cuadrada: los retratos vienen en 4:5 y
      en un cuadrado había que recortarlos por arriba y por abajo justo donde
      está la cara. */
   width: 42%;
   aspect-ratio: 4 / 5;
-  margin: 0 24px 20px 0;
+  /* Y un hueco ancho a su derecha: el texto que la rodea cae ahí, y con los
+     24 de antes el renglón arrancaba casi pegado a la foto. */
+  margin-right: 38px;
+  margin-bottom: 24px;
   position: relative;
   cursor: pointer;
   border-radius: var(--r-caja);
@@ -171,8 +179,11 @@
 /* La caja. Lleva dentro la foto y el texto, y el hilo lo pone el marco
    recortado, que le abre el hueco a la foto. */
 .sobremi-texto {
+  /* El aire de la caja, en una variable porque la foto lo necesita para
+     comérselo por arriba y por la izquierda. */
+  --sm-aire: 24px;
   position: relative;
-  padding: 24px;
+  padding: var(--sm-aire);
   border-radius: var(--r-caja);
   /* Su propio papel: por detrás pasan la trama de puntos y las figuras que se
      salen de la foto, y el texto tiene que leerse limpio por encima. */
@@ -219,11 +230,26 @@
   .sobremi-foto {
     float: none;
     width: 100%;
+    /* Apilada vuelve a su sitio dentro de la caja: comerse el relleno solo
+       tiene sentido cuando hay texto al lado del que separarse. */
     margin: 0 0 20px;
   }
   .sobremi-texto {
     /* Más aire que en escritorio: allí los 24 dejan el renglón lejos del hilo,
        y aquí la columna es de un móvil y el texto llega al marco. */
-    padding: 22px;
+    --sm-aire: 22px;
   }
 }
+
+/* El enlace del cierre. Subrayado grueso y separado de la letra, que es como
+   se marcan los enlaces dentro de un texto en el resto del sitio. */
+.sobremi-cierre {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  transition: opacity 0.18s;
+}
+.sobremi-cierre:hover { opacity: 0.6; }
+.sobremi-cierre:focus-visible { outline: var(--foco); outline-offset: var(--foco-hueco); }

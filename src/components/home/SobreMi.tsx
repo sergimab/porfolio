@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import LangText from "@/components/shared/LangText";
 import DropcapTitle from "@/components/shared/DropcapTitle";
@@ -166,11 +167,18 @@ export default function SobreMi() {
             en="There's a huge amount left to learn in a craft that keeps reinventing itself, and there I count **AI** as one more tool in the box —not to think for me, but to move faster while I'm still the one deciding where each project goes."
           />
         </p>
+        {/* El cierre es la única parte de la carta que PIDE algo, así que la
+            petición es un enlace y no una indicación de dónde mirar. Antes
+            decía «el botón de Contacto de arriba», que era verdad cuando esto
+            vivía dentro de la home y dejó de serlo al sacarlo a su página. */}
         <p>
           <LangText
-            es="Y si después de leer todo esto piensas que encajamos, el botón de **«Contacto»** de arriba está esperando a que le des al clic."
-            en="And if after reading all this you think we'd get on, the **“Contact”** button up top is waiting for you to click it."
+            es="Y si después de leer todo esto piensas que encajamos, "
+            en="And if after reading all this you think we'd get on, "
           />
+          <Link className="sobremi-cierre" href="/?panel=contacto">
+            <LangText es="¡contacta conmigo!" en="get in touch!" />
+          </Link>
         </p>
       </div>
     </div>

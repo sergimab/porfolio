@@ -251,6 +251,24 @@ export default function SkillDrop() {
     });
   };
 
+  // Llegando con un panel pedido desde fuera: /?panel=contacto. Es la puerta
+  // para enlazar a contacto, al CV o a «Sobre mí» desde otra página, que de
+  // otro modo no tienen dirección propia —viven dentro de esta pantalla—.
+  //
+  // Va aparte del de las categorías porque no hay cápsula que colocar ni
+  // parrilla que abrir: solo se cambia el panel y se baja hasta él.
+  useEffect(() => {
+    const panel = new URLSearchParams(window.location.search).get("panel");
+    if (!panel || !["about", "cv", "contacto"].includes(panel)) return;
+    setSelectedPanel(panel);
+    // Un respiro antes de bajar: el panel acaba de montarse y hasta que no
+    // ocupa su sitio, bajar hasta él es bajar hasta donde estaba antes.
+    const id = setTimeout(() => {
+      panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 120);
+    return () => clearTimeout(id);
+  }, []);
+
   // Arriving from a project page (e.g. /?cat=iberdrola): dock that category's
   // capsule in the drop zone (as if dropped), open its projects and scroll to them.
   useEffect(() => {
