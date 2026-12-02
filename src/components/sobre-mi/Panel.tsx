@@ -84,11 +84,14 @@ const SERVICIOS: { id: string; figura: number; desliz: number; giro: number }[] 
 // la que sale en las parrillas de categoría.
 const MURO: Record<string, { archivo: string; formato: string }> = {
   "/uiux/espacio-vacio": { archivo: "espacio-vacio-app", formato: "817 / 1100" },
-  "/branding/espacio-vacio": { archivo: "espacio-vacio-marco", formato: "1100 / 1069" },
   "/branding/yelmo-cines": { archivo: "yelmo-menu", formato: "770 / 1100" },
   "/motion/yelmo-cines": { archivo: "yelmo-sirenita", formato: "618 / 1100" },
   "/branding/el-arte-del-miedo": { archivo: "arte-del-miedo-cartel", formato: "839 / 1100" },
-  "/motion/el-arte-del-miedo": { archivo: "arte-del-miedo-luz", formato: "1100 / 961" },
+  "/motion/el-arte-del-miedo": { archivo: "arte-del-miedo-marco", formato: "1100 / 1069" },
+  // La luz entre lamas estaba en motion por una suposición mía y ahí va el
+  // marco, así que se queda en la tercera cara del mismo proyecto. Si va a
+  // otro sitio, se cambia la línea.
+  "/uiux/el-arte-del-miedo": { archivo: "arte-del-miedo-luz", formato: "1100 / 961" },
   "/fotografia/afiche-orquesta-tokio": { archivo: "tokio-cabaret", formato: "1100 / 764" },
 };
 
