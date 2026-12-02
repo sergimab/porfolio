@@ -305,11 +305,16 @@ export default function PanelSobreMi({
             <LangText es="Hola, soy" en="Hello I'm" />
           </p>
           <p className="sm-yo">Sergio</p>
+          {/* En dos líneas, y el corte puesto a mano con `<br />`. Un salto
+              escrito dentro de las comillas no parte nada: el navegador
+              convierte cualquier salto o grupo de espacios en un espacio
+              simple, y el texto sale seguido. */}
           <p className="sm-lema">
-            <LangText
-              es="Me gano la vida fijándome en lo que nadie ve."
-              en="I make a living noticing what nobody looks at."
-            />
+            {/* El espacio del final de la primera línea no sobra: sin él, al
+                copiar la frase o al leerla en voz alta sale «fijándomeen». */}
+            <LangText es="Me gano la vida fijándome " en="I make a living noticing " />
+            <br />
+            <LangText es="en lo que nadie ve." en="what nobody looks at." />
           </p>
         </div>
       </section>
@@ -325,8 +330,8 @@ export default function PanelSobreMi({
             saber qué sale de trabajar conmigo. */}
         <p className="sm-resumen-texto">
           <LangText
-            es="Identidad, movimiento y producto. Hago que una idea se vea, se entienda y se recuerde, en ese orden. Lo demás es decoración."
-            en="Identity, motion and product. I make an idea get seen, get understood and get remembered, in that order. The rest is decoration."
+            es="Identidad, movimiento y producto. Hago que una idea se vea, se entienda y se recuerde, en ese orden."
+            en="Identity, motion and product. I make an idea get seen, get understood and get remembered, in that order."
           />
         </p>
         <Link href="/mas-sobre-mi" className="sm-boton">
