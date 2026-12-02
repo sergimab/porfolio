@@ -414,7 +414,7 @@
    entera, como una lámina, en vez de recolocarse y perder el dibujo. */
 .sm-archivo {
   position: relative;
-  aspect-ratio: 1024 / 6300;
+  aspect-ratio: 1024 / 5500;
   margin-top: 26px;
 }
 /* Hasta dónde llega la pieza antes de empezar a desvanecerse. Al 100 % no se
@@ -480,27 +480,28 @@
   object-fit: cover;
   border-radius: var(--r-pieza);
   display: block;
+  /* Un pelín de acercamiento cuando el archivo trae bordes sucios. Lo que
+     sobra lo recorta la pieza, que ya va redondeada y con `overflow`. */
+  transform: scale(var(--sm-zoom, 1));
+}
+.sm-pieza {
+  overflow: hidden;
 }
 
 /* EL FONDO, para lo que viene recortado. Sin él, un dibujo sin fondo flota
-   sobre el papel y en tema oscuro se le va la mitad del trazo. */
+   sobre el papel y en tema oscuro se le va la mitad del trazo. Va a sangre:
+   el dibujo llena la pieza y el color solo se ve por donde el archivo es
+   transparente. */
 .sm-pieza.es-fondo-negro { background: #0d0c0b; }
 .sm-pieza.es-fondo-papel { background: #fff; }
 .sm-pieza.es-fondo-negro,
 .sm-pieza.es-fondo-papel {
   border-radius: var(--r-pieza);
 }
-/* Y con aire por dentro: un recorte pegado al filo de su caja parece cortado
-   aunque no lo esté. */
-.sm-pieza.es-fondo-papel > img {
-  object-fit: contain;
-  padding: 7%;
-  box-sizing: border-box;
-}
-/* Menos por abajo en el de fondo negro: ahí lo recortado es una mano que
-   sostiene un móvil, y una mano que entra desde fuera del cuadro tiene que
-   nacer del filo. Con aire por debajo parecía flotando. */
-.sm-pieza.es-fondo-negro > img {
+/* EL ÚNICO QUE NO VA A SANGRE. Lo recortado aquí es una mano que sostiene un
+   móvil: tiene que verse entera y nacer del filo de abajo, así que se encaja
+   dentro con aire por tres lados y apoyada en el cuarto. */
+.sm-pieza.es-encaje-pie > img {
   object-fit: contain;
   object-position: center bottom;
   padding: 8% 8% 0;
@@ -615,7 +616,7 @@
   .sm-herramientas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   /* El lienzo se hace más alto al estrecharse, que es lo que impide que las
      piezas se amontonen cuando todo encoge a la vez. */
-  .sm-archivo { aspect-ratio: 860 / 5300; }
+  .sm-archivo { aspect-ratio: 860 / 4700; }
 }
 
 @media (max-width: 600px) {

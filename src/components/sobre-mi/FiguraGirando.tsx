@@ -63,6 +63,9 @@ export default function FiguraGirando({
 
     let raf = 0;
     let pendiente = false;
+    // Lo que la figura lleva movido en horizontal. Hace falta recordarlo para
+    // poder descontarlo al medir; ver más abajo.
+    let desvio = 0;
 
     const pintar = () => {
       pendiente = false;
@@ -84,8 +87,16 @@ export default function FiguraGirando({
       if (acercar) {
         // Hacia dónde está el centro de la pantalla desde ella. No se le pasa
         // como dato porque ella ya sabe dónde está.
-        const hacia = Math.sign(window.innerWidth / 2 - (r.left + r.width / 2)) || 1;
-        el.style.setProperty("--fg-x", `${(centrado * acercar * hacia).toFixed(1)}px`);
+        //
+        // Y SE MIDE DESCONTANDO LO QUE YA SE HA MOVIDO. El rectángulo que da
+        // el navegador viene con el desplazamiento aplicado, así que una
+        // figura que empieza cerca del centro lo cruzaba al moverse, el lado
+        // cambiaba de signo, volvía atrás, lo cruzaba otra vez... y acababa
+        // vibrando. Restando el desvío se decide siempre desde su sitio.
+        const centroQuieto = r.left + r.width / 2 - desvio;
+        const hacia = Math.sign(window.innerWidth / 2 - centroQuieto) || 1;
+        desvio = centrado * acercar * hacia;
+        el.style.setProperty("--fg-x", `${desvio.toFixed(1)}px`);
       }
       if (escala) {
         el.style.setProperty("--fg-escala", `${(1 + centrado * escala).toFixed(3)}`);
