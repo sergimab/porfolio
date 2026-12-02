@@ -5,7 +5,6 @@ import { useRef } from "react";
 import LangText from "@/components/shared/LangText";
 import RotuloSeccion from "@/components/shared/RotuloSeccion";
 import MeshGradient from "@/components/shared/MeshGradient";
-import { TOOLS } from "@/components/shared/ToolIcons";
 import { CATEGORIAS, PROYECTOS, rutaDe } from "@/components/shared/proyectos";
 import FiguraGirando from "./FiguraGirando";
 import NombreScript from "./NombreScript";
@@ -61,12 +60,12 @@ const DELANTE = [
 // Van alternando de signo para que la rejilla se descoloque sola en vez de
 // subir en bloque.
 const SERVICIOS: { id: string; figura: number; desliz: number; giro: number }[] = [
-  { id: "branding",   figura: 2,  desliz: 46,  giro: -2.2 },
-  { id: "motion",     figura: 6,  desliz: -34, giro: 1.6 },
-  { id: "uiux",       figura: 9,  desliz: 58,  giro: -1.2 },
-  { id: "3d",         figura: 3,  desliz: -50, giro: 2.4 },
-  { id: "editorial",  figura: 10, desliz: 38,  giro: -1.8 },
-  { id: "fotografia", figura: 5,  desliz: -42, giro: 1.2 },
+  { id: "branding",   figura: 2,  desliz: 76,  giro: -2.2 },
+  { id: "motion",     figura: 6,  desliz: -58, giro: 1.6 },
+  { id: "uiux",       figura: 9,  desliz: 96,  giro: -1.2 },
+  { id: "3d",         figura: 3,  desliz: -82, giro: 2.4 },
+  { id: "editorial",  figura: 10, desliz: 64,  giro: -1.8 },
+  { id: "fotografia", figura: 5,  desliz: -70, giro: 1.2 },
 ];
 
 // El archivo visual: las portadas de todos los proyectos, en el orden en que
@@ -93,7 +92,35 @@ const FIGURAS_DEL_ARCHIVO: Record<number, { n: number; vueltas: number }> = {
 // Cuánto se mueve cada pieza del archivo y cada herramienta. Es una rueda
 // corta de números y no uno por pieza: lo que se busca es que no haya dos
 // vecinas iguales, no llevar la cuenta de diecinueve.
-const VAIVEN = [34, -26, 48, -40, 22];
+// Cuánto se mueve cada pieza de la pared al bajar. Son números grandes a
+// propósito: con la pared tan suelta y tan separada, un vaivén de treinta
+// píxeles no se ve. En negativo va al revés que la página.
+const VAIVEN = [78, -58, 104, -86, 48];
+
+// LAS HERRAMIENTAS, con su logo de verdad.
+//
+// Antes eran dibujos monocromos míos —los que llevan las fichas de cada
+// proyecto—, y en una rejilla de diez todos del mismo gris parecían el mismo
+// icono repetido. Aquí el logo ES la ficha, así que va a su color.
+//
+// El orden no es alfabético ni por antigüedad: va por oficio. Primero lo que
+// toco a diario para imagen fija, luego lo que mueve, luego lo que modela,
+// luego lo que programa y al final lo que ayuda.
+const HERRAMIENTAS: { nombre: string; archivo: string }[] = [
+  { nombre: "Photoshop", archivo: "photoshop" },
+  { nombre: "Illustrator", archivo: "illustrator" },
+  { nombre: "InDesign", archivo: "indesign" },
+  { nombre: "Lightroom", archivo: "lightroom" },
+  { nombre: "After Effects", archivo: "after-effects" },
+  { nombre: "Premiere", archivo: "premiere" },
+  { nombre: "Blender", archivo: "blender" },
+  { nombre: "Daz Studio", archivo: "daz-studio" },
+  { nombre: "Figma", archivo: "figma" },
+  { nombre: "VS Code", archivo: "vscode" },
+  { nombre: "Stripo", archivo: "stripo" },
+  { nombre: "Claude", archivo: "claude" },
+  { nombre: "ChatGPT", archivo: "chatgpt" },
+];
 
 // Las proporciones del archivo. Una rueda de cinco formatos para que la pared
 // no sea una cuadrícula de cuadrados: hay piezas cuadradas, verticales,
@@ -340,15 +367,14 @@ export default function PanelSobreMi({
       <section className="sm-seccion" data-revelar>
         <RotuloSeccion es="Mis herramientas" en="My creative toolkit" />
         <div className="sm-herramientas">
-          {TOOLS.map((t, i) => (
+          {HERRAMIENTAS.map((t, i) => (
             <div
-              key={t.name}
+              key={t.nombre}
               className="sm-herramienta"
               data-revelar
-              data-paralaje={VAIVEN[(i + 2) % VAIVEN.length]}
+              data-paralaje={VAIVEN[(i + 2) % VAIVEN.length] / 2}
               style={{
                 ["--sm-retraso" as string]: `${(i % 5) * 60}ms`,
-                ["--brand" as string]: t.brand,
                 // El giro va aquí y no en el CSS porque es un número por
                 // herramienta: la rueda de siete ángulos no casa con la de
                 // cinco columnas, y ese desajuste es justo lo que hace que no
@@ -356,8 +382,16 @@ export default function PanelSobreMi({
                 ["--sm-rot" as string]: `${[-9, 6, -4, 11, -7, 4, -12][i % 7]}deg`,
               }}
             >
-              <span className="sm-herramienta-icono">{t.node}</span>
-              <span className="sm-herramienta-nombre">{t.name}</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                className="sm-herramienta-logo"
+                src={`/herramientas/${t.archivo}.webp`}
+                alt={t.nombre}
+                width={96}
+                height={96}
+                loading="lazy"
+              />
+              <span className="sm-herramienta-nombre">{t.nombre}</span>
             </div>
           ))}
         </div>

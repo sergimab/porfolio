@@ -304,8 +304,9 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
   /* Las tarjetas se salen de su casilla al deslizarse y al torcerse, y sin
-     este respiro la primera fila se metía por debajo del rótulo. */
-  padding: 40px 0 52px;
+     este respiro la primera fila se metía por debajo del rótulo. Creció con
+     el recorrido: ahora se mueven casi cien píxeles de punta a punta. */
+  padding: 58px 0 74px;
 }
 .sm-servicio:nth-child(3n + 1) { --sm-base: 0px; }
 .sm-servicio:nth-child(3n + 2) { --sm-base: 38px; }
@@ -458,13 +459,17 @@
   transition: box-shadow 0.22s;
 }
 .sm-herramienta:hover { box-shadow: 0 18px 36px rgba(28, 26, 22, 0.26); }
-.sm-herramienta-icono {
-  display: flex;
-  /* A su color de marca siempre, no solo al pasar por encima: aquí el logo ES
-     la ficha, y en gris las diez parecían la misma. */
-  color: var(--brand);
+/* El logo, a su color de siempre y grande: aquí el logo ES la ficha. */
+.sm-herramienta-logo {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  display: block;
+  /* Las esquinas, redondeadas. Los logos de Adobe ya vienen en su pastilla
+     redonda y esto no les hace nada; el de Figma viene en un cuadrado negro
+     a escuadra, y al lado de los otros cantaba. */
+  border-radius: 9px;
 }
-.sm-herramienta-icono svg { width: 46px; height: 46px; }
 .sm-herramienta-nombre {
   /* Que parta por donde haga falta: «Visual Studio Code» en una columna de
      cien píxeles no cabe de ninguna otra manera, y sin esto era el nombre el
