@@ -5,7 +5,7 @@ import type MatterTypes from "matter-js";
 import BounceCards from "./BounceCards";
 import BackToTop from "@/components/layout/BackToTop";
 import DropcapTitle from "@/components/shared/DropcapTitle";
-import SobreMi from "./SobreMi";
+import PanelSobreMi from "@/components/sobre-mi/Panel";
 import MarcoHormigas from "@/components/shared/MarcoHormigas";
 import { seeded, paletaLegible, degradadoLegible, paletaClara, degradadoClaro, CAPSULE_DRIFT_SIZE, drift } from "@/components/shared/organico";
 import MeshGradient from "@/components/shared/MeshGradient";
@@ -1000,7 +1000,13 @@ export default function SkillDrop() {
 
       {selectedPanel === "about" && (
         <div className="home-panel panel-about">
-          <SobreMi />
+          {/* La portada decide QUÉ enseñar; quién lo enseña sigue siendo esta
+              pantalla, que es la dueña del panel abierto. Por eso sube los dos
+              avisos en vez de cambiar nada por su cuenta. */}
+          <PanelSobreMi
+            onCategoria={id => setSelectedPanel(id)}
+            onContacto={() => setSelectedPanel("contacto")}
+          />
         </div>
       )}
 

@@ -1,0 +1,389 @@
+/* LA PORTADA DE «SOBRE MÍ».
+   Ver Panel.tsx para qué hace cada tramo y por qué está en ese orden. */
+
+.sobremi-portada {
+  width: 100%;
+  max-width: var(--ancho-contenido);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 96px;
+  padding-bottom: 32px;
+}
+
+/* ── Lo que aparece al llegar a ello ──────────────────────────────────────
+   Un solo par de reglas para toda la página. El interruptor lo pone
+   useRevelado; aquí solo está escrito a qué se parece entrar.
+
+   Y el estado de partida se declara DENTRO de la consulta de movimiento: si se
+   escribiera suelto, un navegador sin JavaScript —o con el observador roto—
+   dejaría la página entera invisible para siempre. Así, lo que falla es que no
+   hay animación, nunca que no hay contenido. */
+@media (prefers-reduced-motion: no-preference) {
+  .sobremi-portada [data-revelar] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--sm-retraso, 0ms),
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--sm-retraso, 0ms);
+  }
+  .sobremi-portada [data-revelar][data-visible] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Las figuras que giran ─────────────────────────────────────────────── */
+.figura-girando {
+  display: block;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  mask-position: center;
+  /* El giro es la suma de dos cosas: la inclinación con la que está dibujada la
+     figura y lo que lleve girado el scroll. Separadas, porque la primera es
+     suya y la segunda la pone quien mira. */
+  transform: rotate(calc(var(--fg-reposo, 0deg) + var(--fg-giro, 0deg)));
+  pointer-events: none;
+}
+
+/* ══ Quién soy ═══════════════════════════════════════════════════════════ */
+.sm-portada {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: min(620px, 78vh);
+  padding-top: 40px;
+  isolation: isolate;
+  /* El nombre es más ancho que la pantalla a propósito y va en una sola línea,
+     así que lo que sobra se recorta aquí. `clip` y no `hidden`: hidden habría
+     convertido la sección en una caja que rueda y se habría llevado por
+     delante el `position: sticky` de cualquier cosa que cayera dentro. */
+  overflow-x: clip;
+}
+
+/* El nombre, detrás de todo. Se corta a los lados en pantallas estrechas y es
+   a propósito: lo que se busca es la mancha de letra grande, no leerlo entero,
+   que para eso está el saludo. */
+.sm-nombre {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  z-index: 0;
+  white-space: nowrap;
+  font-size: clamp(56px, 13.5vw, 170px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  color: var(--foreground);
+  /* No es un fondo, pero casi: a plena tinta se comería la foto. */
+  opacity: 0.1;
+  user-select: none;
+}
+.nombre-script {
+  display: inline;
+}
+.ns-script {
+  font-family: 'Kapakana', 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  /* La cursiva de la marca tiene el ojo mucho más pequeño que la de palo seco:
+     al mismo cuerpo parecía otra palabra metida en medio. */
+  font-size: 1.5em;
+  letter-spacing: 0;
+}
+
+.sm-foto {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: min(460px, 82%);
+  height: auto;
+  /* La foto es un recorte con sombra propia: no lleva marco ni fondo, se apoya
+     sobre el papel. */
+  filter: drop-shadow(0 18px 40px rgba(28, 26, 22, 0.18));
+  /* El recorte llega hasta el borde de abajo de su archivo, así que el cuerpo
+     termina en un corte recto. Flotando en medio del papel eso se lee como un
+     error de recorte, así que el último tramo se desvanece y parece que la
+     figura se pierde en la hoja en vez de estar serrada. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+}
+
+.sm-saludo {
+  position: absolute;
+  left: 0;
+  bottom: 8px;
+  z-index: 2;
+  max-width: 300px;
+}
+.sm-hola {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.sm-lema {
+  margin: 10px 0 0;
+  font-size: clamp(19px, 2.2vw, 26px);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  color: var(--foreground);
+  text-wrap: balance;
+}
+
+/* Las figuras sueltas de la portada. El tamaño va en porcentaje del ancho de
+   la sección para que acompañen a la foto al encoger. */
+.sm-portada .figura-girando {
+  position: absolute;
+  z-index: 0;
+  width: 13%;
+  min-width: 56px;
+}
+.sm-adorno-1 { top: 12%;  left: 6%; }
+.sm-adorno-2 { top: 4%;   right: 4%;  width: 19%; }
+.sm-adorno-3 { bottom: 22%; right: 2%; }
+.sm-adorno-4 { bottom: 6%;  right: 24%; width: 11%; }
+.sm-adorno-5 { top: 42%;  left: 1%;   width: 10%; }
+
+/* ══ El resumen ══════════════════════════════════════════════════════════ */
+.sm-resumen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  text-align: center;
+}
+.sm-resumen-texto {
+  margin: 0;
+  max-width: 62ch;
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.62;
+  color: var(--foreground);
+  text-wrap: pretty;
+}
+
+/* El botón. Es el mismo en los dos sitios donde hay uno, y el grande del final
+   solo cambia de talla. */
+.sm-boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 20px;
+  border: 1.5px solid var(--foreground);
+  border-radius: var(--r-pastilla);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.18s, color 0.18s, transform 0.18s;
+}
+.sm-boton svg { width: 17px; height: 17px; transition: transform 0.18s; }
+.sm-boton:hover { background: var(--foreground); color: var(--background); }
+.sm-boton:hover svg { transform: translateX(3px); }
+.sm-boton:focus-visible { outline: var(--foco); outline-offset: var(--foco-hueco); }
+.sm-boton.es-grande { padding: 15px 28px; font-size: 16px; }
+.sm-boton.es-grande svg { width: 20px; height: 20px; }
+
+/* ══ Tramos con rótulo ═══════════════════════════════════════════════════ */
+.sm-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* ── Qué puedo hacer por ti ─────────────────────────────────────────────── */
+.sm-servicios {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.sm-servicio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 22px;
+  min-height: 190px;
+  border: 1.5px solid var(--foreground);
+  border-radius: var(--r-caja);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.sm-servicio:hover {
+  transform: translateY(-3px);
+  /* La sombra toma el tono de la categoría: es lo que ata la tarjeta con la
+     cápsula de arriba sin tener que repetir el color en el borde. */
+  box-shadow: 0 10px 0 -4px var(--sm-tono);
+}
+.sm-servicio:focus-visible { outline: var(--foco); outline-offset: var(--foco-hueco); }
+.sm-servicio-nombre {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.sm-servicio-texto {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+  flex: 1;
+}
+.sm-servicio-ver {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sm-tono);
+}
+
+/* ── Archivo visual ─────────────────────────────────────────────────────── */
+.sm-archivo {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.sm-pieza {
+  position: relative;
+  display: block;
+  aspect-ratio: 5 / 4;
+  border-radius: var(--r-pieza);
+  overflow: visible;
+  transition: transform 0.2s;
+}
+.sm-pieza img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--r-pieza);
+  border: 1px solid var(--velo);
+  display: block;
+}
+.sm-pieza:hover { transform: translateY(-3px); }
+.sm-pieza:focus-visible { outline: var(--foco); outline-offset: var(--foco-hueco); }
+/* La figura asoma por la esquina de la pieza, medio fuera: dentro del todo
+   parecería parte de la portada, y lo que se quiere es que parezca pegada
+   encima. */
+.sm-pieza-figura {
+  position: absolute;
+  width: 34%;
+  right: -9%;
+  bottom: -12%;
+  z-index: 2;
+}
+
+/* ── Mis herramientas ───────────────────────────────────────────────────── */
+.sm-herramientas {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+.sm-herramienta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px 10px;
+  border: 1.5px solid var(--foreground);
+  border-radius: var(--r-caja);
+  background: var(--background);
+  transition: transform 0.2s;
+}
+.sm-herramienta:hover { transform: translateY(-3px); }
+.sm-herramienta-icono {
+  display: flex;
+  color: var(--muted);
+  transition: color 0.18s;
+}
+.sm-herramienta-icono svg { width: 30px; height: 30px; }
+.sm-herramienta:hover .sm-herramienta-icono { color: var(--brand); }
+.sm-herramienta-nombre {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-align: center;
+  color: var(--foreground);
+}
+
+/* ══ Cómo seguimos ═══════════════════════════════════════════════════════ */
+.sm-conectar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+  padding: 56px 24px 64px;
+  border: 1.5px solid var(--foreground);
+  border-radius: var(--r-caja);
+  background: var(--background);
+}
+.sm-conectar-titulo {
+  margin: 0;
+  font-size: clamp(32px, 5.4vw, 62px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: var(--foreground);
+}
+.sm-conectar-texto {
+  margin: 0;
+  max-width: 46ch;
+  font-size: clamp(15px, 1.4vw, 17px);
+  line-height: 1.6;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+/* ══ Estrecho ════════════════════════════════════════════════════════════ */
+@media (max-width: 860px) {
+  .sm-servicios { grid-template-columns: repeat(2, 1fr); }
+  .sm-herramientas { grid-template-columns: repeat(4, 1fr); }
+  .sm-archivo { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .sobremi-portada { gap: 64px; }
+
+  /* En el móvil el saludo no cabe al lado de la foto sin pisarla, así que deja
+     de estar encima y pasa a ir debajo, en el flujo. La portada se ordena de
+     arriba abajo: nombre, foto, saludo. */
+  .sm-portada {
+    min-height: 0;
+    padding-top: 24px;
+    gap: 18px;
+  }
+  .sm-nombre { top: 34%; font-size: clamp(44px, 16vw, 96px); }
+  .sm-foto { width: 86%; }
+  .sm-saludo {
+    position: static;
+    max-width: none;
+    text-align: center;
+  }
+
+  .sm-servicios { grid-template-columns: 1fr; }
+  .sm-servicio { min-height: 0; }
+  .sm-archivo { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .sm-herramientas { grid-template-columns: repeat(3, 1fr); }
+
+  /* Las figuras de la portada estorban más de lo que adornan cuando la foto
+     ocupa casi todo el ancho: se quedan las dos de las esquinas de arriba. */
+  .sm-adorno-3, .sm-adorno-4, .sm-adorno-5 { display: none; }
+
+  .sm-conectar { padding: 40px 18px 44px; }
+}

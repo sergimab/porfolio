@@ -1,0 +1,52 @@
+/* El marco de la carta larga.
+   El contenido lo pone el componente «Sobre mí», que venía de vivir dentro de
+   un panel de la home: allí heredaba el ancho y los márgenes de la página. Al
+   sacarlo a una página propia hay que dárselos aquí, y son los mismos para que
+   siga cayendo en la misma retícula que todo lo demás. */
+.mas-sobre-mi {
+  flex: 1;
+  width: 100%;
+  max-width: var(--ancho-pagina);
+  margin: 0 auto;
+  padding: 24px 24px 56px;
+  box-sizing: border-box;
+  /* Las figuras de la foto se salen del cuadro a propósito —es lo que hace que
+     parezcan pintadas en la pared de detrás—, y en el móvil, con la foto casi
+     a todo lo ancho, lo que sobresale creaba barra horizontal. `clip` corta lo
+     que asome sin convertir la página en algo que se arrastra de lado. */
+  overflow-x: clip;
+}
+
+@media (min-width: 1200px) {
+  .mas-sobre-mi { padding-left: 100px; padding-right: 100px; }
+}
+
+/* AQUÍ EL TEXTO NO RUEDA POR DENTRO, SE LEE SEGUIDO.
+   En la home la carta vivía en una caja cuadrada con su propia barra, porque
+   allí era una pieza más de un panel y no podía crecer sin descolocar la fila.
+   Esta página es justo lo contrario: existe para leer el texto entero, y una
+   caja con barra dentro de una página que ya rueda es pedirle a la gente que
+   adivine dónde tiene que poner el ratón. */
+.mas-sobre-mi .sobremi {
+  /* La foto se queda en su cuadrado arriba; la del texto crece lo que haga
+     falta. Con `stretch` la foto se estiraba hasta el alto de la carta. */
+  align-items: flex-start;
+}
+.mas-sobre-mi .sobremi-texto {
+  aspect-ratio: auto;
+}
+.mas-sobre-mi .sobremi-scroll {
+  overflow-y: visible;
+  height: auto;
+}
+/* Y sin barra que pintar, el hueco que se le reservaba sobra. */
+.mas-sobre-mi .sobremi-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  /* En estrecho las dos cajas ya se apilan solas; lo único que hace falta es
+     que la foto no se quede diminuta. */
+  .mas-sobre-mi .sobremi { flex-direction: column; }
+  .mas-sobre-mi .sobremi > * { flex: 0 0 auto; width: 100%; }
+}

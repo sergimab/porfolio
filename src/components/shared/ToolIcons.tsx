@@ -5,7 +5,11 @@ import "./ToolIcons.css";
 
 // Herramientas usadas. Iconos monocromos (var(--muted)) que al hacer hover
 // se pintan de su color de marca (brand).
-const TOOLS: { name: string; brand: string; node: React.ReactNode }[] = [
+//
+// La lista se exporta porque «Mis herramientas», en la portada, pinta los
+// mismos iconos en rejilla en vez de en fila. Un segundo juego de dibujos sería
+// la manera segura de que un día dejaran de parecerse.
+export const TOOLS: { name: string; brand: string; node: React.ReactNode }[] = [
   {
     name: "Figma",
     brand: "#F24E1E",
