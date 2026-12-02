@@ -235,7 +235,7 @@ export default function PanelSobreMi({
           <p className="sm-yo">Sergio</p>
           <p className="sm-lema">
             <LangText
-              es="Me gano la vida fijándome en lo que nadie mira."
+              es="Me gano la vida fijándome en lo que nadie ve."
               en="I make a living noticing what nobody looks at."
             />
           </p>
