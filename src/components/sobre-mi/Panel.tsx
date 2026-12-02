@@ -106,7 +106,9 @@ type Muro = {
 
 const PARED: Muro[] = [
   { ruta: "/motion/yelmo-cines", video: "/proyectos/yelmo-motion/cartel-vertical.mp4", formato: "720 / 1280", izq: 2, alto: 0.0, ancho: 34 },
-  { ruta: "/motion/el-arte-del-miedo", foto: "/archivo/arte-del-miedo-marco.webp", formato: "1100 / 1069", izq: 48, alto: 2.0, ancho: 44 },
+  // El escaneo de una obra, el mismo clip que enseña la app funcionando en su
+  // página. Ya estaba en el sitio, así que no pesa nada nuevo.
+  { ruta: "/motion/el-arte-del-miedo", video: "/proyectos/el-arte-del-miedo-motion/ejemplo-01.mp4", formato: "400 / 700", izq: 54, alto: 2.0, ancho: 30 },
   // El vídeo de marca viene apaisado y aquí se pide de pie: `cover` recorta
   // por los lados, que en esta pieza es donde menos pasa nada.
   { ruta: "/branding/yelmo-cines", video: "/archivo/yelmo-brand.mp4", formato: "4 / 5", izq: 58, alto: 15.3, ancho: 36 },
@@ -123,7 +125,7 @@ const PARED: Muro[] = [
   { ruta: "/uiux/espacio-vacio", foto: "/archivo/espacio-vacio-app.webp", formato: "817 / 1100", izq: 58, alto: 72.0, ancho: 34 },
   { ruta: "/uiux/el-arte-del-miedo", foto: "/covers/el-arte-del-miedo-app.webp", formato: "1000 / 800", izq: 6, alto: 80.0, ancho: 42 },
   // Y el proyecto de Elysium, con su cabecera recortada en cuadrado.
-  { ruta: "/3d/elysium", video: "/proyectos/elysium/logo.mp4", formato: "1 / 1", izq: 56, alto: 85.3, ancho: 38 },
+  { ruta: "/3d/elysium", video: "/proyectos/elysium/logo.mp4", formato: "1 / 1", izq: 4, alto: 10.6, ancho: 38 },
   { ruta: "/editorial/disco-elysium", foto: "/covers/elysium-editorial.webp", formato: "1000 / 800", izq: 8, alto: 93.3, ancho: 42 },
 ];
 

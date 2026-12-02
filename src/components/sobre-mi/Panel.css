@@ -30,19 +30,30 @@
     transform: none;
   }
 
-  /* Las piezas del archivo entran desde MÁS abajo y más despacio: son grandes
-     y van muy separadas, así que un salto de 18 px no se ve.
+  /* LAS PIEZAS DEL ARCHIVO ENTRAN DE OTRA MANERA: suben desde más abajo, van
+     más despacio y lo hacen EMERGIENDO, no apareciendo. Mientras suben, su
+     mitad de abajo está desvanecida y el conjunto algo desenfocado, como algo
+     que sale de la niebla; al llegar a su sitio, ni velo ni desenfoque.
+
+     El velo es una máscara de degradado, y para que PASE de un estado a otro
+     en vez de saltar hay que declarar su número con `@property`: sin eso el
+     navegador no sabe que es un porcentaje y no tiene nada que interpolar.
+
      Los selectores repiten el atributo a propósito. La regla de arriba lleva
      un `:not([...])`, que cuenta como una clase más, y sin igualar esa cuenta
      esto no ganaba: las piezas seguían entrando desde 18 px por mucho que
      aquí pusiera 64. */
   .sobremi-portada .sm-pieza-caja[data-revelar] {
     transition:
-      opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--sm-retraso, 0ms),
-      transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--sm-retraso, 0ms);
+      opacity 1.5s cubic-bezier(0.22, 1, 0.36, 1) var(--sm-retraso, 0ms),
+      transform 1.5s cubic-bezier(0.22, 1, 0.36, 1) var(--sm-retraso, 0ms),
+      filter 1.5s cubic-bezier(0.22, 1, 0.36, 1) var(--sm-retraso, 0ms),
+      --sm-velo 1.5s cubic-bezier(0.22, 1, 0.36, 1) var(--sm-retraso, 0ms);
   }
   .sobremi-portada .sm-pieza-caja[data-revelar]:not([data-visible]) {
-    transform: translateY(64px);
+    transform: translateY(80px);
+    filter: blur(9px);
+    --sm-velo: 0%;
   }
 
   /* LO QUE ADEMÁS SE DESLIZA. Aquí la entrada es SOLO el fundido, y `transform`
@@ -406,10 +417,47 @@
   aspect-ratio: 1024 / 6300;
   margin-top: 26px;
 }
+/* Hasta dónde llega la pieza antes de empezar a desvanecerse. Al 100 % no se
+   desvanece nada; al 0 %, se va desde su mismo borde de arriba. Va declarado
+   con `@property` porque es lo que le dice al navegador que esto es un
+   PORCENTAJE y puede pasar de un valor a otro poco a poco; como variable
+   normal saltaría de golpe y no habría niebla que valga. */
+@property --sm-velo {
+  syntax: "<percentage>";
+  /* Se hereda: lo escribe la caja de fuera —la que aparece— y lo lee la
+     imagen, que es su nieta. */
+  inherits: true;
+  initial-value: 100%;
+}
+
 /* La caja de fuera es la que APARECE: sube y se aclara al llegar a ella. El
    sitio —izquierda, altura y ancho— lo pone el componente. */
 .sm-pieza-caja {
   position: absolute;
+}
+
+/* EL VELO va sobre la imagen y no sobre la caja, y la diferencia importa: una
+   máscara recorta todo lo que sobresale de su elemento, y de estas cajas
+   sobresale la figura de colores que se pega en una esquina. Puesta en la
+   caja, la figura desaparecía; puesta en la imagen, la figura es hermana suya
+   y se queda entera.
+
+   Opaco hasta `--sm-velo` y desvanecido a partir de ahí. El segundo punto va
+   45 puntos más abajo que el primero, así que cuando el primero llega al
+   100 % el desvanecido se ha ido del todo por debajo de la pieza. */
+.sm-pieza > img,
+.sm-pieza > video,
+.sm-pieza > .sm-bucle {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 var(--sm-velo),
+    transparent calc(var(--sm-velo) + 45%)
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 var(--sm-velo),
+    transparent calc(var(--sm-velo) + 45%)
+  );
 }
 /* Y la de dentro la que se DESLIZA con el scroll. Dos cajas porque las dos
    cosas escriben en `transform` y una sola no puede llevar las dos. */
