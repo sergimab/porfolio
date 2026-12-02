@@ -211,20 +211,13 @@
    foto: en cuerpo de lectura se quedaba en una nota al pie de la imagen. */
 .sm-resumen-texto {
   margin: 0;
-  max-width: 22ch;
-  max-width: min(100%, 20em);
+  max-width: min(100%, 26em);
   font-size: clamp(20px, 2.9vw, 38px);
   font-weight: 400;
   line-height: 1.3;
   letter-spacing: -0.02em;
-  color: var(--muted);
-  text-wrap: pretty;
-}
-/* Lo que va en negrita pasa a tinta plena. Así el párrafo se lee entero en voz
-   baja y, de un vistazo, se leen solas las tres cosas que importan. */
-.sm-resumen-texto strong {
-  font-weight: 600;
   color: var(--foreground);
+  text-wrap: pretty;
 }
 
 /* El botón. Es el mismo en los dos sitios donde hay uno, y el grande del final

@@ -141,12 +141,16 @@ export default function PanelSobreMi({
       {/* ── El resumen y la puerta al texto largo ────────────────────────── */}
       <section className="sm-resumen" data-revelar>
         {/* En cuerpo grande y no en párrafo de lectura: es lo primero que se lee
-            después de la foto, así que tiene que pesar lo mismo que ella. Las
-            tres cosas que importan van en negrita, para quien no lee y barre. */}
+            después de la foto, así que tiene que pesar lo mismo que ella.
+            
+            Y dice lo que SÉ HACER, no de dónde vengo. La historia personal
+            —el niño que miraba las portadas— es buena y está entera en
+            /mas-sobre-mi, pero quien llega aquí por un encargo necesita antes
+            saber qué sale de trabajar conmigo. */}
         <p className="sm-resumen-texto">
           <LangText
-            es="Soy **diseñador gráfico**. Hago contenido para particulares y para empresas como **Iberdrola**, donde llevo dos años aprendiendo de todo, de la edición al diseño de producto. Lo que más me engancha es **darle vida a lo que ya existe** y encontrar la forma más clara de contarlo."
-            en="I'm a **graphic designer**. I make work for individuals and for companies like **Iberdrola**, where I've spent two years learning a bit of everything, from editing to product design. What hooks me most is **bringing what already exists to life** and finding the clearest way to tell it."
+            es="Combino el diseño gráfico con el movimiento y el diseño de producto para entregar piezas visualmente sólidas y alineadas con lo que cada marca necesita decir. Mi trabajo se apoya en la claridad, la coherencia y la estructura, para que cada solución sea tan cuidada como eficaz."
+            en="I combine graphic design with motion and product design to deliver work that is visually strong and aligned with what each brand needs to say. My work rests on clarity, consistency and structure, so that every solution is as carefully made as it is effective."
           />
         </p>
         <Link href="/mas-sobre-mi" className="sm-boton">
