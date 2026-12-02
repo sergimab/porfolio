@@ -81,7 +81,9 @@ const FIGURAS_DEL_ARCHIVO: Record<number, { n: number; vueltas: number }> = {
   2: { n: 7, vueltas: 0.7 },
   5: { n: 2, vueltas: -0.8 },
   9: { n: 10, vueltas: 0.9 },
+  12: { n: 1, vueltas: 0.5 },
   14: { n: 5, vueltas: -0.6 },
+  17: { n: 6, vueltas: -1.1 },
 };
 
 // Cuánto se mueve cada pieza del archivo y cada herramienta. Es una rueda
@@ -94,6 +96,18 @@ const VAIVEN = [34, -26, 48, -40, 22];
 // apaisadas y alguna muy alta. Lo que ordena la pared no es la retícula, es
 // que todas tengan el mismo ancho de columna y alturas distintas.
 const FORMATOS = ["1 / 1", "4 / 5", "16 / 11", "3 / 4", "5 / 4", "1 / 1", "9 / 13"];
+
+// Y lo que las saca de la columna: cuánto ocupa cada pieza de su carril y
+// hacia qué lado se arrima. Una rueda de cinco, que no casa con las tres
+// columnas ni con los siete formatos. De esos tres números primos entre sí
+// sale que no haya dos piezas iguales a la vista en ningún momento.
+const CARRILES = [
+  { ancho: "100%", lado: "0%" },
+  { ancho: "84%", lado: "16%" },
+  { ancho: "94%", lado: "0%" },
+  { ancho: "80%", lado: "10%" },
+  { ancho: "100%", lado: "0%" },
+];
 
 export default function PanelSobreMi({
   onCategoria,
@@ -230,40 +244,42 @@ export default function PanelSobreMi({
       </section>
 
       {/* ── Qué he hecho ─────────────────────────────────────────────────── */}
-      {/* El único tramo sin su pastilla de rótulo: aquí el título ES la pieza
-          grande del fondo, y ponerlo dos veces sería escribir «Archivo visual»
-          dos veces en la misma pantalla. */}
       <section className="sm-seccion sm-seccion-archivo" data-revelar>
-        <h2 className="sm-archivo-titular" aria-hidden="true">
-          <LangText es="Archivo" en="Visual" />
-          <br />
-          <LangText es="visual" en="archive" />
-        </h2>
-        <span className="sm-solo-lectores">
-          <LangText es="Archivo visual" en="Visual archive" />
-        </span>
+        <RotuloSeccion es="Archivo visual" en="Visual archive" />
 
         <div className="sm-archivo">
           {ARCHIVO.map((pieza, i) => {
             const figura = FIGURAS_DEL_ARCHIVO[i];
+            const carril = CARRILES[i % CARRILES.length];
             return (
-              <Link
+              // DOS CAJAS Y NO UNA. La de fuera es la que aparece —sube y se
+              // aclara— y la de dentro la que se desliza con el scroll. Si
+              // fueran la misma, las dos escribirían en `transform` y la
+              // última en llegar borraría a la otra: fue el fallo que dejó
+              // las rejillas quietas la primera vez.
+              <div
                 key={pieza.clave}
-                href={pieza.ruta}
-                className="sm-pieza"
+                className="sm-pieza-caja"
                 data-revelar
-                data-paralaje={VAIVEN[i % VAIVEN.length]}
                 style={{
-                  ["--sm-retraso" as string]: `${(i % 4) * 80}ms`,
-                  ["--sm-formato" as string]: FORMATOS[i % FORMATOS.length],
+                  ["--sm-retraso" as string]: `${(i % 3) * 110}ms`,
+                  ["--sm-ancho" as string]: carril.ancho,
+                  ["--sm-lado" as string]: carril.lado,
                 }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={pieza.cover} alt={pieza.titulo} loading="lazy" />
-                {figura ? (
-                  <FiguraGirando n={figura.n} vueltas={figura.vueltas} className="sm-pieza-figura" />
-                ) : null}
-              </Link>
+                <Link
+                  href={pieza.ruta}
+                  className="sm-pieza"
+                  data-paralaje={VAIVEN[i % VAIVEN.length]}
+                  style={{ ["--sm-formato" as string]: FORMATOS[i % FORMATOS.length] }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={pieza.cover} alt={pieza.titulo} loading="lazy" />
+                  {figura ? (
+                    <FiguraGirando n={figura.n} vueltas={figura.vueltas} className="sm-pieza-figura" />
+                  ) : null}
+                </Link>
+              </div>
             );
           })}
         </div>

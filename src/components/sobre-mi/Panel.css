@@ -24,13 +24,25 @@
   .sobremi-portada [data-revelar]:not([data-paralaje]) {
     opacity: 0;
     transform: translateY(18px);
-    transition:
-      opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--sm-retraso, 0ms),
-      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--sm-retraso, 0ms);
   }
   .sobremi-portada [data-revelar]:not([data-paralaje])[data-visible] {
     opacity: 1;
     transform: none;
+  }
+
+  /* Las piezas del archivo entran desde MÁS abajo y más despacio: son grandes
+     y van muy separadas, así que un salto de 18 px no se ve.
+     Los selectores repiten el atributo a propósito. La regla de arriba lleva
+     un `:not([...])`, que cuenta como una clase más, y sin igualar esa cuenta
+     esto no ganaba: las piezas seguían entrando desde 18 px por mucho que
+     aquí pusiera 64. */
+  .sobremi-portada .sm-pieza-caja[data-revelar] {
+    transition:
+      opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--sm-retraso, 0ms),
+      transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--sm-retraso, 0ms);
+  }
+  .sobremi-portada .sm-pieza-caja[data-revelar]:not([data-visible]) {
+    transform: translateY(64px);
   }
 
   /* LO QUE ADEMÁS SE DESLIZA. Aquí la entrada es SOLO el fundido, y `transform`
@@ -359,66 +371,38 @@
 }
 
 /* ── Archivo visual ─────────────────────────────────────────────────────── */
-/* Una pared, no una cuadrícula. Las piezas van en columnas de periódico, cada
-   una con su propio formato, así que las alturas no casan nunca y la pared se
-   ve hecha a mano. Detrás, el título en grande, que aquí hace de rótulo. */
+/* Una pared de piezas sueltas, no una cuadrícula. Tres cosas la desordenan, y
+   las tres van en ruedas de longitud distinta —tres columnas, cinco carriles,
+   siete formatos— para que el patrón no se cierre nunca a la vista:
+
+     · el FORMATO de cada imagen, que le da su altura;
+     · el CARRIL, que es cuánto ocupa de su columna y hacia qué lado se arrima;
+     · el DESLIZAMIENTO, que la mueve con el scroll.
+
+   Y mucho aire entre ellas: es lo que separa una pared de un contacto. */
 .sm-seccion-archivo {
   position: relative;
-  gap: 0;
 }
-.sm-archivo-titular {
-  position: absolute;
-  /* A media altura de la pared, no arriba: ahí lo tapaban las primeras filas
-     enteras. En medio, las imágenes lo cruzan y se lee a trozos, que es lo que
-     se busca: no es un rótulo que haya que leer, es la pared teniendo nombre. */
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  margin: 0;
-  z-index: 0;
-  text-align: center;
-  white-space: nowrap;
-  font-size: clamp(56px, 11vw, 150px);
-  font-weight: 600;
-  line-height: 0.92;
-  letter-spacing: -0.045em;
-  color: var(--foreground);
-  opacity: 0.13;
-  user-select: none;
-  pointer-events: none;
-}
-/* El mismo texto, para quien no ve la pantalla: el titular de arriba está
-   oculto a los lectores porque va partido en dos líneas con un salto, y se
-   leería a trompicones. */
-.sm-solo-lectores {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .sm-archivo {
-  position: relative;
-  z-index: 1;
-  column-count: 4;
-  column-gap: 18px;
-  padding: 40px 0 44px;
+  column-count: 3;
+  column-gap: 42px;
+  padding: 30px 0 40px;
 }
+/* La caja de fuera es la que APARECE: sube y se aclara al llegar a ella. */
+.sm-pieza-caja {
+  break-inside: avoid;
+  width: var(--sm-ancho, 100%);
+  margin-left: var(--sm-lado, 0%);
+  margin-bottom: 86px;
+}
+/* Y la de dentro la que se DESLIZA con el scroll. Dos cajas porque las dos
+   cosas escriben en `transform` y una sola no puede llevar las dos. */
 .sm-pieza {
   position: relative;
   display: block;
-  /* Que una pieza no se parta entre dos columnas, que es lo único que una
-     pared de imágenes no puede hacer. */
-  break-inside: avoid;
-  margin-bottom: 18px;
   border-radius: var(--r-pieza);
   transition: filter 0.2s;
 }
-/* Cada pieza con su formato. Lo pone el componente desde una rueda de siete,
-   que no casa con las cuatro columnas: ese desajuste es lo que impide que se
-   vea el patrón. */
 .sm-pieza img {
   width: 100%;
   aspect-ratio: var(--sm-formato, 1 / 1);
@@ -428,14 +412,13 @@
 }
 .sm-pieza:hover { filter: brightness(1.06) saturate(1.1); }
 .sm-pieza:focus-visible { outline: var(--foco); outline-offset: var(--foco-hueco); }
-/* La figura asoma por la esquina de la pieza, medio fuera: dentro del todo
-   parecería parte de la portada, y lo que se quiere es que parezca pegada
-   encima. */
+/* La figura asoma por la esquina, medio fuera: dentro del todo parecería
+   parte de la portada, y lo que se quiere es que parezca pegada encima. */
 .sm-pieza-figura {
   position: absolute;
-  width: 34%;
-  right: -9%;
-  bottom: -12%;
+  width: 52%;
+  right: -16%;
+  bottom: -18%;
   z-index: 2;
 }
 
@@ -522,8 +505,8 @@
 @media (max-width: 860px) {
   .sm-servicios { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sm-herramientas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .sm-archivo { column-count: 3; }
-  .sm-archivo-titular { font-size: clamp(48px, 13vw, 110px); }
+  .sm-archivo { column-count: 2; column-gap: 32px; }
+  .sm-pieza-caja { margin-bottom: 64px; }
 }
 
 @media (max-width: 600px) {
@@ -554,8 +537,13 @@
   /* Y sin giro: con una columna, una tarjeta torcida es una tarjeta torcida,
      no una baraja echada sobre la mesa. */
   .sm-servicio { --sm-torcer: 0; }
-  .sm-archivo { column-count: 2; column-gap: 12px; }
-  .sm-pieza { margin-bottom: 12px; }
+  /* En el móvil, una sola columna y las piezas a todo el ancho: a 375 px de
+     ancho, arrimar una pieza al 80 % de media columna es enseñarla en sello. */
+  .sm-archivo { column-count: 1; }
+  .sm-pieza-caja { width: 100%; margin-left: 0; margin-bottom: 40px; }
+  /* Y la figura, casi dentro. Con la pieza a todo el ancho, lo que asomaba por
+     la derecha se salía de la pantalla y abría barra horizontal. */
+  .sm-pieza-figura { width: 38%; right: 0; bottom: -10%; }
   .sm-herramientas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   /* Las fichas sí se quedan torcidas: son pequeñas y es justo lo que las
      salva de parecer una rejilla de iconos. */
