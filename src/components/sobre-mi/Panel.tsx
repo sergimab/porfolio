@@ -427,7 +427,9 @@ export default function PanelSobreMi({
                   left: `${pieza.izq}%`,
                   top: `${pieza.alto}%`,
                   width: `${pieza.ancho}%`,
-                  ["--sm-retraso" as string]: `${(i % 3) * 110}ms`,
+                  // El escalonado, corto: con piezas tan separadas el retraso
+                  // no se lee como cascada, solo como una llegando tarde.
+                  ["--sm-retraso" as string]: `${(i % 3) * 60}ms`,
                 }}
               >
                 <Link

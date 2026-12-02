@@ -44,10 +44,18 @@ export function useRevelado(ref: React.RefObject<HTMLElement | null>) {
           obs.unobserve(e.target);
         }
       },
-      // El margen de abajo hace que la pieza arranque un poco ANTES de asomar
-      // del todo: así termina de entrar justo cuando se la está mirando, en vez
-      // de empezar cuando ya lleva medio cuerpo dentro.
-      { rootMargin: "0px 0px -12% 0px", threshold: 0.05 }
+      // EL MARGEN VA EN POSITIVO, y esto es lo que hace que la entrada no
+      // llegue tarde. El aviso salta cuando la pieza todavía está un quinto de
+      // pantalla POR DEBAJO del filo de abajo, no cuando ya ha entrado: como
+      // la animación dura segundo y medio y mientras tanto la página sigue
+      // bajando, avisando al entrar la pieza terminaba de aparecer cuando ya
+      // iba por la mitad de la pantalla, y se veía aparecer algo que llevaba
+      // rato a la vista.
+      //
+      // Y sin umbral: con el margen en positivo, el primer píxel que asoma por
+      // la caja ampliada ya vale. Pedir además un 5 % del alto retrasaba a las
+      // piezas altas justo lo que se acaba de ganar.
+      { rootMargin: "0px 0px 20% 0px", threshold: 0 }
     );
 
     piezas.forEach(p => obs.observe(p));
