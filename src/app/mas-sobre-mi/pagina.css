@@ -21,32 +21,13 @@
   .mas-sobre-mi { padding-left: 100px; padding-right: 100px; }
 }
 
-/* AQUÍ EL TEXTO NO RUEDA POR DENTRO, SE LEE SEGUIDO.
-   En la home la carta vivía en una caja cuadrada con su propia barra, porque
-   allí era una pieza más de un panel y no podía crecer sin descolocar la fila.
-   Esta página es justo lo contrario: existe para leer el texto entero, y una
-   caja con barra dentro de una página que ya rueda es pedirle a la gente que
-   adivine dónde tiene que poner el ratón. */
-.mas-sobre-mi .sobremi {
-  /* La foto se queda en su cuadrado arriba; la del texto crece lo que haga
-     falta. Con `stretch` la foto se estiraba hasta el alto de la carta. */
-  align-items: flex-start;
-}
-.mas-sobre-mi .sobremi-texto {
-  aspect-ratio: auto;
-}
-.mas-sobre-mi .sobremi-scroll {
-  overflow-y: visible;
-  height: auto;
-}
-/* Y sin barra que pintar, el hueco que se le reservaba sobra. */
-.mas-sobre-mi .sobremi-scroll::-webkit-scrollbar {
-  display: none;
-}
-
-@media (max-width: 860px) {
-  /* En estrecho las dos cajas ya se apilan solas; lo único que hace falta es
-     que la foto no se quede diminuta. */
-  .mas-sobre-mi .sobremi { flex-direction: column; }
-  .mas-sobre-mi .sobremi > * { flex: 0 0 auto; width: 100%; }
+/* En estrecho la foto deja de flotar y se pone encima del texto, a todo el
+   ancho de la caja: con 375 px de pantalla, una foto al 46 % y el texto
+   rodeándola en la mitad que queda daría renglones de cuatro palabras. */
+@media (max-width: 700px) {
+  .mas-sobre-mi .sobremi-foto {
+    float: none;
+    width: 100%;
+    margin: 0 0 20px;
+  }
 }

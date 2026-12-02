@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import LangText from "@/components/shared/LangText";
 import DropcapTitle from "@/components/shared/DropcapTitle";
 import MarcoHormigas from "@/components/shared/MarcoHormigas";
-import { useLang } from "@/components/shared/useLang";
 import "./SobreMi.css";
 
 // La imagen de «Sobre mí»: la foto en dos capas —el fondo y yo recortado— y,
@@ -94,6 +93,20 @@ const RECURSOS = FIGURAS.map((f) => {
 // ajustar el ritmo.
 const CADENCIA = 1000;
 
+// LOS RETRATOS, que se van turnando igual que las figuras pero mucho más
+// despacio. Son tres gestos de la misma cara, no tres fotos distintas: lo que
+// se busca es que parezca que alguien se mueve al otro lado, no un pase de
+// diapositivas.
+//
+// Van por delante de las figuras, que antes quedaban entre el fondo de calle y
+// el recorte. Ahora el retrato es opaco y llena el cuadro, así que las figuras
+// se ven por donde siempre se vieron de verdad: asomando por los lados.
+const RETRATOS = [1, 2, 3].map(n => `/sobre-mi/retrato-${n}.webp`);
+
+// Seis veces lo que dura una figura. Una cara cambiando cada segundo es un
+// parpadeo; cada seis, un gesto.
+const CADENCIA_RETRATO = CADENCIA * 6;
+
 // El saludo, según la hora de QUIEN MIRA —su reloj, no el mío—. Los tramos son
 // los de uso en español, que no coinciden con los ingleses: aquí la tarde
 // empieza después de comer y la noche cuando se cena; allí la «afternoon» va del
@@ -108,8 +121,8 @@ function saludo(hora: number) {
 }
 
 export default function SobreMi() {
-  const lang = useLang();
   const [actual, setActual] = useState(0);
+  const [retrato, setRetrato] = useState(0);
   // La hora no se sabe hasta que la página está en el navegador: en el servidor
   // no hay reloj del visitante, y adivinarla allí daría un saludo que cambia
   // solo al cargar. Hasta entonces, el título va vacío pero ocupando su sitio,
@@ -127,92 +140,89 @@ export default function SobreMi() {
     if (pausado) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = setInterval(() => setActual((i) => (i + 1) % RECURSOS.length), CADENCIA);
-    return () => clearInterval(id);
+    const idRetrato = setInterval(
+      () => setRetrato((i) => (i + 1) % RETRATOS.length),
+      CADENCIA_RETRATO
+    );
+    return () => {
+      clearInterval(id);
+      clearInterval(idRetrato);
+    };
   }, [pausado]);
 
   return (
     <div className="sobremi">
-      {/* Toda la foto para y arranca la rueda. El botón de la esquina sigue
-          estando —es lo que se ve y lo que responde al teclado—, pero el blanco
-          de pulsación es la imagen entera, que es lo que la mano espera cuando
-          hay algo moviéndose delante. */}
-      <div className="sobremi-foto" onClick={() => setPausado(p => !p)}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="sobremi-capa es-fondo" src="/sobre-mi/fondo.webp" alt="" />
-        {RECURSOS.map((r, i) => (
-          <span
-            key={r.id}
-            className={`sobremi-capa es-recurso${i === actual ? " es-visible" : ""}`}
-            style={{
-              height: r.alto,
-              aspectRatio: r.proporcion,
-              background: r.color,
-              ["--sm-giro" as string]: r.giro,
-              WebkitMaskImage: r.recorte,
-              maskImage: r.recorte,
-            }}
-            aria-hidden="true"
-          />
-        ))}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          className="sobremi-capa es-figura"
-          src="/sobre-mi/figura.webp"
-          alt="Sergio, de calle, con cascos y gafas de sol"
-        />
-
-        {/* El botón asoma al pasar por encima de la foto, y se queda a la vista
-            mientras está parada, que si no no habría manera de volver a
-            arrancarla. */}
-        <button
-          type="button"
-          className={`sobremi-pausa${pausado ? " es-pausado" : ""}`}
-          onClick={(e) => {
-            // Sin esto el clic contaría dos veces —aquí y en la foto— y se
-            // quedaría todo igual.
-            e.stopPropagation();
-            setPausado((p) => !p);
-          }}
-          aria-pressed={pausado}
-          aria-label={pausado ? "Reanudar las figuras" : "Parar las figuras"}
-        >
-          <span className="sobremi-pausa-texto">
-            {pausado ? "Reanudar" : "Parar"}
-          </span>
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            {pausado ? (
-              <path d="M9 6.5 L18 12 L9 17.5 Z" fill="currentColor" />
-            ) : (
-              <>
-                <rect x="8.5" y="7" width="2.5" height="10" fill="currentColor" />
-                <rect x="13" y="7" width="2.5" height="10" fill="currentColor" />
-              </>
-            )}
-          </svg>
-        </button>
-      </div>
-
       <div className="sobremi-texto">
         <MarcoHormigas />
 
-        {/* El texto va en su propia caja, por dentro del marco: es la que rueda,
-            y así la barra de desplazamiento queda DENTRO del recuadro en vez de
-            montarse sobre el hilo. */}
-        {/* La barra de desplazamiento toma el color de la figura que se esté
-            viendo en ese momento: se lo pasamos como variable y el CSS la pinta
-            con ella. */}
-        <div
-          className="sobremi-scroll"
-          style={{ ["--sm-barra" as string]: RECURSOS[actual].color }}
-          /* Alcanzable con el teclado. Es una caja que RUEDA y dentro no hay
-             nada enfocable —es texto corrido—, así que sin esto quien no usa
-             ratón no tenía forma de bajar por la carta: no podía meter el foco
-             dentro para usar las flechas. El rótulo es para que al llegar se
-             anuncie qué es y no un hueco sin nombre. */
-          tabIndex={0}
-          role="region"
-          aria-label={lang === "en" ? "About me, scrollable text" : "Sobre mí, texto desplazable"}
-        >
+      {/* Toda la foto para y arranca la rueda. El botón de la esquina sigue
+            estando —es lo que se ve y lo que responde al teclado—, pero el blanco
+            de pulsación es la imagen entera, que es lo que la mano espera cuando
+            hay algo moviéndose delante. */}
+        <div className="sobremi-foto" onClick={() => setPausado(p => !p)}>
+          {RECURSOS.map((r, i) => (
+            <span
+              key={r.id}
+              className={`sobremi-capa es-recurso${i === actual ? " es-visible" : ""}`}
+              style={{
+                height: r.alto,
+                aspectRatio: r.proporcion,
+                background: r.color,
+                ["--sm-giro" as string]: r.giro,
+                WebkitMaskImage: r.recorte,
+                maskImage: r.recorte,
+              }}
+              aria-hidden="true"
+            />
+          ))}
+          {/* Los tres retratos, uno encima de otro y turnándose con un fundido.
+              Se pintan los tres a la vez y solo cambia cuál se ve: cambiando el
+              `src` de uno solo, la primera vuelta iría a tirones porque cada
+              archivo llegaría cuando le tocase. */}
+          {RETRATOS.map((src, i) => (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              key={src}
+              className={`sobremi-capa es-retrato${i === retrato ? " es-visible" : ""}`}
+              src={src}
+              /* Solo el primero se nombra: son la misma persona y leer tres
+                 veces la misma descripción no añade nada. */
+              alt={i === 0 ? "Sergio, de frente, con gafas" : ""}
+              aria-hidden={i === 0 ? undefined : true}
+            />
+          ))}
+
+          {/* El botón asoma al pasar por encima de la foto, y se queda a la vista
+              mientras está parada, que si no no habría manera de volver a
+              arrancarla. */}
+          <button
+            type="button"
+            className={`sobremi-pausa${pausado ? " es-pausado" : ""}`}
+            onClick={(e) => {
+              // Sin esto el clic contaría dos veces —aquí y en la foto— y se
+              // quedaría todo igual.
+              e.stopPropagation();
+              setPausado((p) => !p);
+            }}
+            aria-pressed={pausado}
+            aria-label={pausado ? "Reanudar las figuras" : "Parar las figuras"}
+          >
+            <span className="sobremi-pausa-texto">
+              {pausado ? "Reanudar" : "Parar"}
+            </span>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              {pausado ? (
+                <path d="M9 6.5 L18 12 L9 17.5 Z" fill="currentColor" />
+              ) : (
+                <>
+                  <rect x="8.5" y="7" width="2.5" height="10" fill="currentColor" />
+                  <rect x="13" y="7" width="2.5" height="10" fill="currentColor" />
+                </>
+              )}
+            </svg>
+          </button>
+        </div>
+
         {/* Con la capitular script, como los demás títulos del sitio. */}
         <h2 className="sobremi-titulo">
           {hora === null ? null : (
@@ -255,7 +265,6 @@ export default function SobreMi() {
             en="And if after reading all this you think we'd get on, the **“Contact”** button up top is waiting for you to click it."
           />
         </p>
-        </div>
       </div>
     </div>
   );

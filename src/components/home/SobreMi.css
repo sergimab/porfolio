@@ -3,25 +3,25 @@
    las dos cajas de arriba —la de las cápsulas y la de los apartados—: 24 px.
    Así las cuatro cajas de la página caen en la misma retícula y sus bordes se
    alinean en vertical. */
+/* UNA SOLA CAJA, con la foto dentro.
+   Antes eran dos piezas a la mitad, una al lado de la otra, y eso dejaba un
+   hueco muerto del alto de media página debajo de la foto: la carta es larga
+   y la foto es cuadrada. Ahora la foto va FLOTANDO dentro del texto, que la
+   rodea por la derecha y sigue por debajo, como en una revista. */
 .sobremi {
-  display: flex;
-  align-items: stretch;
-  gap: 24px;
-}
-.sobremi > * {
-  /* La mitad justa, contando el hueco. No vale `flex: 1` con base cero: con el
-     relleno contado dentro del ancho, esa base no puede bajar de lo que miden
-     relleno e hilo, así que la caja del texto salía 66 px más ancha que la foto
-     —508 contra 442— por mucho que las dos crecieran lo mismo. Diciendo la
-     medida, no hay reparto que valga. */
-  flex: 0 0 calc((100% - 24px) / 2);
-  box-sizing: border-box;
+  position: relative;
 }
 
 /* La caja de la foto. Cuadrada, que es como vienen las dos capas, y con todo
    dentro en posición absoluta: las tres capas ocupan la misma casilla y se
    apilan en el orden en que están escritas —fondo, figura de turno, yo—. */
 .sobremi-foto {
+  float: left;
+  /* Poco menos de la mitad, y el hueco a la derecha es el mismo que separa
+     las cajas del sitio. */
+  width: 46%;
+  aspect-ratio: 1 / 1;
+  margin: 0 24px 20px 0;
   position: relative;
   cursor: pointer;
   border-radius: var(--r-caja);
@@ -128,13 +128,34 @@
 /* Las dos capas de la foto llenan la casilla. El redondeo va en ellas y no en
    la caja: si lo llevara la caja habría que recortar lo que se sale, y entonces
    las figuras se cortarían en el borde, que es justo lo que no se quiere. */
-.sobremi-capa.es-fondo,
-.sobremi-capa.es-figura {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  border-radius: var(--r-caja);
+/* Los retratos. Llenan el cuadro y se recortan por donde haga falta —`cover`
+   y no `contain`— porque vienen en vertical y la caja es cuadrada: con
+   `contain` quedaban dos franjas de papel a los lados y la cara diminuta.
+   El encuadre tira hacia arriba, que es donde está la cara. */
+.sobremi-capa.es-retrato {
+  /* Metido por dentro del cuadro y no a sangre. Antes la capa de delante era
+     un recorte mío sin fondo y las figuras se veían POR DETRÁS, entre la calle
+     y yo; con un retrato opaco a sangre desaparecían del todo. Dejándole un
+     margen al retrato, las figuras vuelven a verse alrededor, que es lo que
+     hacía que la foto no fuera solo una foto. */
+  top: 7%;
+  left: 7%;
+  width: 86%;
+  height: 86%;
+  object-fit: cover;
+  object-position: center 22%;
+  border-radius: var(--r-pieza);
+  /* Apilados y turnándose con un fundido. Opacidad y no `visibility` como las
+     figuras: entre dos caras casi iguales un corte seco se ve como un salto,
+     y un fundido se lee como un gesto. */
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.sobremi-capa.es-retrato.es-visible {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sobremi-capa.es-retrato { transition: none; }
 }
 
 /* Las figuras de colores, entre las dos capas de la foto.
@@ -178,68 +199,21 @@
    Ancho de lectura corto: en una línea muy larga el ojo se pierde al volver al
    principio del renglón. */
 .sobremi-texto {
-  /* Cuadrada, como la foto: las dos miden lo mismo de ancho, así que con esto
-     miden también lo mismo de alto sin tener que escribir el número. */
   position: relative;
-  aspect-ratio: 1 / 1;
-  /* El respiro va aquí, entre el marco de guiones y el texto, igual que en la
-     caja de los botones de arriba. La caja de dentro solo rueda. */
-  padding: 16px;
+  padding: 24px;
   border-radius: var(--r-caja);
   /* Su propio papel: por detrás pasan la trama de puntos y las figuras que se
      salen de la foto, y el texto tiene que leerse limpio por encima. */
   background: var(--background);
   font-size: 15px;
-  line-height: 1.65;
+  line-height: 1.6;
+  color: var(--foreground);
+  /* La caja tiene que llegar hasta debajo de la foto aunque el texto se
+     acabe antes: sin esto, una carta corta dejaría el pie de la foto fuera
+     del recuadro. */
+  overflow: hidden;
 }
 
-/* La caja que rueda, por dentro del marco. */
-.sobremi-scroll {
-  height: 100%;
-  box-sizing: border-box;
-  padding: 16px;
-  border-radius: inherit;
-  /* Lo que no cabe se lee bajando, con la barra siempre a la vista para que se
-     note que hay más. */
-  overflow-y: scroll;
-}
-/* La barra, dibujada y con sitio propio. Sin esto, macOS la esconde hasta que
-   alguien rueda —y entonces no hay manera de saber que abajo hay más texto—.
-   Va sin `scrollbar-width`: esa propiedad devuelve la barra fina del sistema y
-   anula estos estilos, así que las dos juntas no valen.
-
-   Y va del color de la figura que se esté viendo detrás de la foto, así que
-   cambia con ella. */
-@property --sm-barra {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #d97706;
-}
-.sobremi-scroll {
-  /* El color entra desde el componente —el de la figura de turno— y aquí solo
-     se suaviza el cambio. A las piezas de la barra no se les puede animar nada,
-     de ahí el rodeo: se anima la variable de la caja, que la barra hereda.
-     Declararla con `@property` es lo que hace que el navegador sepa que es un
-     COLOR y pase de uno a otro degradando; sin eso daría un salto seco. */
-  transition: --sm-barra 0.45s linear;
-}
-@media (prefers-reduced-motion: reduce) {
-  .sobremi-scroll {
-    transition: none;
-  }
-}
-.sobremi-scroll::-webkit-scrollbar {
-  width: 10px;
-}
-.sobremi-scroll::-webkit-scrollbar-thumb {
-  border: 3px solid transparent;
-  border-radius: var(--r-pastilla);
-  background: var(--sm-barra);
-  background-clip: content-box;
-}
-.sobremi-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
 .sobremi-texto p {
   margin: 0 0 14px;
 }
@@ -266,34 +240,18 @@
   display: inline-block;
 }
 
-/* En pantalla estrecha, uno debajo del otro y la foto a todo el ancho. */
+/* En pantalla estrecha la foto deja de flotar: se pone encima, a todo el ancho
+   de la caja. Con 46 % de una columna de móvil, el texto que la rodease daría
+   renglones de cuatro palabras. */
 @media (max-width: 900px) {
-  .sobremi {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 28px;
-  }
-  /* En columna, esa medida de «la mitad» pasaría a ser un ALTO —flex-basis
-     mide a lo largo de la fila, y aquí la fila va hacia abajo—, así que la foto
-     se quedaba en nada. Apiladas, cada una ocupa el ancho entero y su alto se
-     lo da su contenido. */
-  .sobremi > * {
-    flex: 0 0 auto;
+  .sobremi-foto {
+    float: none;
     width: 100%;
+    margin: 0 0 20px;
   }
   .sobremi-texto {
-    /* Apilada no hay nada con lo que igualarse, y un cuadrado a ancho de móvil
-       se quedaría corto para este texto: que crezca lo que pida. */
-    aspect-ratio: auto;
-    /* Más aire que en escritorio. Allí los 16 son los mismos que tiene la caja
-       de los botones de arriba y las dos se leen a juego; aquí la columna es de
-       un móvil y el renglón llega al marco, así que la carta se lee apretada
-       contra el hilo. */
+    /* Más aire que en escritorio: allí los 24 dejan el renglón lejos del hilo,
+       y aquí la columna es de un móvil y el texto llega al marco. */
     padding: 22px;
-  }
-  .sobremi-scroll {
-    height: auto;
-    overflow-y: visible;
-    padding: 0;
   }
 }

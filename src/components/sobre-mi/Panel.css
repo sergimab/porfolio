@@ -472,13 +472,16 @@
 
 /* ══ Cómo seguimos ═══════════════════════════════════════════════════════ */
 .sm-conectar {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 20px;
   text-align: center;
   padding: 56px 24px 64px;
-  border: 1.5px solid var(--foreground);
+  /* Sin borde propio: lo pone el marco de guiones, que se pinta por delante.
+     Con los dos, el hilo en marcha corría por encima de un hilo fijo y se
+     veía doble. */
   border-radius: var(--r-caja);
   background: var(--background);
 }

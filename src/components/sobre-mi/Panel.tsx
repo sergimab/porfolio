@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef } from "react";
 import LangText from "@/components/shared/LangText";
 import RotuloSeccion from "@/components/shared/RotuloSeccion";
+import MarcoHormigas from "@/components/shared/MarcoHormigas";
 import MeshGradient from "@/components/shared/MeshGradient";
 import { CATEGORIAS, PROYECTOS, rutaDe } from "@/components/shared/proyectos";
 import FiguraGirando from "./FiguraGirando";
@@ -119,9 +120,11 @@ const HERRAMIENTAS: { nombre: string; archivo: string; plato?: boolean }[] = [
   { nombre: "After Effects", archivo: "after-effects" },
   { nombre: "Premiere", archivo: "premiere" },
   { nombre: "Blender", archivo: "blender", plato: true },
+  { nombre: "Cinema 4D", archivo: "cinema4d", plato: true },
   { nombre: "Daz Studio", archivo: "daz-studio" },
   { nombre: "Figma", archivo: "figma" },
   { nombre: "VS Code", archivo: "vscode", plato: true },
+  { nombre: "GitHub", archivo: "github" },
   { nombre: "Stripo", archivo: "stripo" },
   { nombre: "Claude", archivo: "claude", plato: true },
   { nombre: "ChatGPT", archivo: "chatgpt" },
@@ -404,6 +407,11 @@ export default function PanelSobreMi({
 
       {/* ── Cómo seguimos ────────────────────────────────────────────────── */}
       <section className="sm-conectar" data-revelar>
+        {/* El hilo de la caja, partido y en marcha. El mismo de la carta de
+            «Más sobre mí»: va dibujado y no como borde del CSS porque un borde
+            discontinuo no se puede poner a correr. */}
+        <MarcoHormigas />
+
         <h2 className="sm-conectar-titulo">
           <LangText es="Lo bueno" en="Great things" />
           <br />
