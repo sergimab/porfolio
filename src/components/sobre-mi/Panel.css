@@ -258,8 +258,11 @@
 
    Las dos de delante van abajo, a la altura del torso. Por la cara no cruza
    ninguna: ahí dejan de enmarcar y empiezan a tapar. */
-.sm-adorno-1 { top: 22%;    left: 2%;   width: 26%; }
-.sm-adorno-2 { top: 12%;    right: 2%;  width: 29%; }
+/* Las dos de arriba van METIDAS sobre la foto desde el principio, no rozando
+   el filo: son las que se esconden tras los hombros, y ese efecto no existe
+   hasta que hay hombro por delante que las tape. */
+.sm-adorno-1 { top: 22%;    left: 11%;  width: 26%; }
+.sm-adorno-2 { top: 12%;    right: 10%; width: 29%; }
 .sm-adorno-3 { bottom: 0;   left: 10%;  width: 28%; }
 .sm-adorno-4 { bottom: 2%;  right: 4%;  width: 27%; }
 
