@@ -250,14 +250,18 @@
 .sm-portada .figura-girando.es-detras  { z-index: 0; }
 .sm-portada .figura-girando.es-delante { z-index: 2; }
 
-/* Las cuatro van por FUERA de la silueta y solo se meten por el filo: la de
-   detrás se esconde tras el hombro y la de delante pisa el cuerpo por abajo.
-   Encima del pecho o de la cara no va ninguna, que es donde dejan de enmarcar
-   y empiezan a tapar. */
-.sm-adorno-1 { top: 28%;    left: 14%;  width: 18%; }
-.sm-adorno-2 { top: 16%;    right: 8%;  width: 24%; }
-.sm-adorno-3 { bottom: 2%;  left: 20%;  width: 21%; }
-.sm-adorno-4 { bottom: 4%;  right: 11%; width: 19%; }
+/* EN REPOSO rozan el filo de la foto, y es al bajar cuando se meten: cada una
+   se arrima al centro, y ahí es donde se ve que dos pasan por detrás de los
+   hombros y dos por delante del cuerpo. Puestas lejos, el apilado no se notaba
+   —no llegaban a tocar la silueta y daba igual quién estuviera encima—, que
+   era justo lo que hacía falta enseñar.
+
+   Las dos de delante van abajo, a la altura del torso. Por la cara no cruza
+   ninguna: ahí dejan de enmarcar y empiezan a tapar. */
+.sm-adorno-1 { top: 22%;    left: 2%;   width: 26%; }
+.sm-adorno-2 { top: 12%;    right: 2%;  width: 29%; }
+.sm-adorno-3 { bottom: 0;   left: 10%;  width: 28%; }
+.sm-adorno-4 { bottom: 2%;  right: 4%;  width: 27%; }
 
 /* ══ El resumen ══════════════════════════════════════════════════════════ */
 .sm-resumen {

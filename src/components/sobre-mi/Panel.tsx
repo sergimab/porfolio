@@ -37,15 +37,15 @@ import "./Panel.css";
 // averiguan solas— y dos crecen mientras las otras dos encogen. Si todas
 // hicieran lo mismo sería un zoom; haciendo lo contrario, es profundidad.
 const DETRAS = [
-  { n: 3, vueltas: 0.6, clase: "sm-adorno-1", acercar: 90, escala: -0.3 },
-  { n: 5, vueltas: -0.5, clase: "sm-adorno-2", acercar: 120, escala: 0.34 },
+  { n: 3, vueltas: 0.6, clase: "sm-adorno-1", acercar: 60, escala: -0.3 },
+  { n: 5, vueltas: -0.5, clase: "sm-adorno-2", acercar: 70, escala: 0.34 },
 ];
 const DELANTE = [
   // Los cuatro trazos de la portada no se repiten ni en forma ni en color, y
   // los dos de delante son los más sueltos: el barrido largo y la rúbrica
   // ancha, que cruzan por encima de la foto sin tapar la cara.
-  { n: 1, vueltas: 0.8, clase: "sm-adorno-3", acercar: 110, escala: 0.28 },
-  { n: 4, vueltas: -1.0, clase: "sm-adorno-4", acercar: 80, escala: -0.26 },
+  { n: 1, vueltas: 0.8, clase: "sm-adorno-3", acercar: 65, escala: 0.28 },
+  { n: 4, vueltas: -1.0, clase: "sm-adorno-4", acercar: 55, escala: -0.26 },
 ];
 
 // Lo que puedo hacer por ti. Son las categorías del portfolio menos Iberdrola,

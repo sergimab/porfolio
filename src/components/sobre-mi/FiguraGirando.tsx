@@ -29,9 +29,8 @@ export default function FiguraGirando({
 }: {
   /** Cuál de las figuras. El número es el del archivo. */
   n: number;
-  /** Otro color del que el que trae la figura en la lista. Sirve para que la
-   *  forma y el color se puedan elegir por separado: en la portada hacía falta
-   *  una figura distinta pero conservando el rosa. */
+  /** Otro color en lugar de la tinta del sistema. Lo usan los discos de
+   *  oficio, donde el trazo va recortado del cartón de la tarjeta. */
   color?: string;
   /** Cuántas vueltas da al cruzar la pantalla de abajo arriba. En negativo gira al revés. */
   vueltas?: number;
@@ -137,7 +136,8 @@ export default function FiguraGirando({
         // una figura es el mismo se ponga la que se ponga, que es lo que
         // permite medir los huecos de la pared una vez y no por figura.
         aspectRatio: "1 / 1",
-        background: color ?? f.color,
+        // La tinta del sistema salvo que se pida otra cosa.
+        background: color ?? "var(--foreground)",
         WebkitMaskImage: `url(/sobre-mi/recursos/trazo-${f.n}.svg)`,
         maskImage: `url(/sobre-mi/recursos/trazo-${f.n}.svg)`,
         WebkitMaskSize: `${(f.escala * 100).toFixed(1)}% auto`,
