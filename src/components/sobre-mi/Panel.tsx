@@ -37,8 +37,8 @@ import "./Panel.css";
 // averiguan solas— y dos crecen mientras las otras dos encogen. Si todas
 // hicieran lo mismo sería un zoom; haciendo lo contrario, es profundidad.
 const DETRAS = [
-  { n: 3, vueltas: 0.6, clase: "sm-adorno-1", acercar: 60, escala: -0.3 },
-  { n: 5, vueltas: -0.5, clase: "sm-adorno-2", acercar: 70, escala: 0.34 },
+  { n: 3, vueltas: 0.6, clase: "sm-adorno-1", acercar: 40, escala: -0.3 },
+  { n: 5, vueltas: -0.5, clase: "sm-adorno-2", acercar: 45, escala: 0.34 },
 ];
 const DELANTE = [
   // Los cuatro trazos de la portada no se repiten ni en forma ni en color, y
