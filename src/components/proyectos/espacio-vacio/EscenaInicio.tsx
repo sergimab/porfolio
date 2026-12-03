@@ -134,7 +134,7 @@ export default function EscenaInicio() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         className="ev-mockup"
-        src="/proyectos/espacio-vacio/mockup-isotipo.png"
+        src="/proyectos/espacio-vacio/mockup-isotipo.webp"
         alt="Una mano sosteniendo un móvil con el isotipo de Espacio vacío en pantalla"
       />
     </div>

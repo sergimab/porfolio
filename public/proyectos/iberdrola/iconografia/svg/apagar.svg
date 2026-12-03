@@ -1,15 +1,1 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg id="Iconos" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
-  <defs>
-    <style>
-      .cls-1 {
-        fill: none;
-        stroke: #00a443;
-        stroke-miterlimit: 10;
-        stroke-width: 3px;
-      }
-    </style>
-  </defs>
-  <path class="cls-1" d="M52.8,22.1c13.86,2.3,24.42,14.34,24.42,28.85,0,16.15-13.1,29.25-29.25,29.25s-29.25-13.1-29.25-29.25c0-14.74,10.9-26.93,25.08-28.95"/>
-  <line class="cls-1" x1="48.3" y1="15.71" x2="48.3" y2="41.21"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" id="Iconos" viewBox="0 0 96 96"><defs><style>.cls-1{fill:none;stroke:#00a443;stroke-miterlimit:10;stroke-width:3px}</style></defs><path d="M52.8 22.1c13.86 2.3 24.42 14.34 24.42 28.85 0 16.15-13.1 29.25-29.25 29.25S18.72 67.1 18.72 50.95c0-14.74 10.9-26.93 25.08-28.95" class="cls-1"/><line x1="48.3" x2="48.3" y1="15.71" y2="41.21" class="cls-1"/></svg>

@@ -15,7 +15,7 @@
   const mobileContent = root.querySelector("#cbatteryMobileContent");
   const mobileTitle = mobileContent.querySelector(".cbattery_mobile_content_title");
   const mobileBody = mobileContent.querySelector(".cbattery_mobile_content_body");
-  const defaultImage = "images/bateria.png";
+  const defaultImage = "images/bateria.webp";
   const isEn = document.documentElement.lang === "en";
   const defaultAlt = isEn
     ? "Illustration of a lithium-ion battery"

@@ -1,18 +1,1 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg id="Iconos" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
-  <defs>
-    <style>
-      .cls-1 {
-        fill: none;
-        stroke: #00a443;
-        stroke-linejoin: round;
-        stroke-width: 3px;
-      }
-    </style>
-  </defs>
-  <path class="cls-1" d="M47.7,79.57h-23.02c-3.03,0-5.48-2.46-5.48-5.48V22.04"/>
-  <path class="cls-1" d="M71.7,16.57H24.68c-3.03,0-5.48,2.45-5.48,5.48s2.45,5.48,5.48,5.48h45.52v20.54"/>
-  <line class="cls-1" x1="25.2" y1="22.04" x2="67.2" y2="22.04"/>
-  <path class="cls-1" d="M70.18,62.46c0,5.76-4.67,10.42-10.42,10.42s-10.42-4.66-10.42-10.42,4.67-10.43,10.42-10.43,10.42,4.67,10.42,10.43Z"/>
-  <line class="cls-1" x1="67.13" y1="69.84" x2="76.72" y2="79.43"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" id="Iconos" viewBox="0 0 96 96"><defs><style>.cls-1{fill:none;stroke:#00a443;stroke-linejoin:round;stroke-width:3px}</style></defs><path d="M47.7 79.57H24.68c-3.03 0-5.48-2.46-5.48-5.48V22.04" class="cls-1"/><path d="M71.7 16.57H24.68c-3.03 0-5.48 2.45-5.48 5.48s2.45 5.48 5.48 5.48H70.2v20.54" class="cls-1"/><line x1="25.2" x2="67.2" y1="22.04" y2="22.04" class="cls-1"/><path d="M70.18 62.46c0 5.76-4.67 10.42-10.42 10.42s-10.42-4.66-10.42-10.42 4.67-10.43 10.42-10.43 10.42 4.67 10.42 10.43Z" class="cls-1"/><line x1="67.13" x2="76.72" y1="69.84" y2="79.43" class="cls-1"/></svg>

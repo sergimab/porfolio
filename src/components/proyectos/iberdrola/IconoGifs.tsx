@@ -13,7 +13,7 @@ function Fila({ nums }: { nums: number[] }) {
     <div className="icg-fila">
       {nums.map((n) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={n} className="icg-gif" src={`${BASE}/${n}.gif`} alt="" aria-hidden="true" />
+        <img key={n} className="icg-gif" src={`${BASE}/${n}.webp`} alt="" aria-hidden="true" />
       ))}
     </div>
   );
