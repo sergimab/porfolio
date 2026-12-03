@@ -74,15 +74,27 @@ export default function FiguraGirando({
       el.style.setProperty("--fg-giro", `${avance * vueltas * 360}deg`);
 
       if (estrecho || (!acercar && !escala)) return;
-      // Para moverse y para crecer, el cero está en MEDIA PANTALLA y no abajo:
-      // así la figura está en su sitio y a su tamaño justo cuando se la está
-      // mirando, y se descoloca al entrar y al salir, no solo al salir.
+
+      // MOVERSE Y CRECER VAN SIEMPRE EN EL MISMO SENTIDO, y empiezan donde
+      // está la figura.
       //
-      // Y ACOTADO entre −0,5 y 0,5, que es lo que vale mientras la figura está
-      // en pantalla. Fuera de ella el avance se dispara —en una pared de seis
-      // mil píxeles, una figura del final va por el ocho— y sin el tope salía
-      // con un tamaño del 4 % y pegaba un salto al entrar.
-      const centrado = Math.max(-0.5, Math.min(0.5, avance - 0.5));
+      // Antes el cero estaba en media pantalla: la figura salía desviada, se
+      // enderezaba al pasar por el centro y volvía a desviarse al otro lado.
+      // Ida y vuelta en un recorrido repartido en una pantalla entera de
+      // scroll, que de lejos no se lee como movimiento y deja solo el giro,
+      // que ese sí se ve.
+      //
+      // Ahora el cero es el momento en que la figura acaba de entrar por
+      // abajo, y de ahí en adelante se arrima a la foto y cambia de tamaño sin
+      // volver atrás. Las de la portada se ven ya al cargar, con la página
+      // arriba del todo: ahí el avance es negativo y el tope lo deja en cero,
+      // así que arrancan exactamente donde las pone el CSS.
+      //
+      // Y ACOTADO entre 0 y 1 también por arriba: fuera de la pantalla el
+      // avance se dispara —en una pared de seis mil píxeles, una figura del
+      // final va por el ocho— y sin el tope salía con un tamaño del 4 % y
+      // pegaba un salto al entrar.
+      const centrado = Math.max(0, Math.min(1, avance));
       if (acercar) {
         // Hacia dónde está el centro de la pantalla desde ella. No se le pasa
         // como dato porque ella ya sabe dónde está.

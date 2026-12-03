@@ -37,15 +37,15 @@ import "./Panel.css";
 // averiguan solas— y dos crecen mientras las otras dos encogen. Si todas
 // hicieran lo mismo sería un zoom; haciendo lo contrario, es profundidad.
 const DETRAS = [
-  { n: 3, vueltas: 0.6, clase: "sm-adorno-1", acercar: 100, escala: -0.42 },
-  { n: 5, vueltas: -0.5, clase: "sm-adorno-2", acercar: 105, escala: 0.58 },
+  { n: 3, vueltas: 0.6, clase: "sm-adorno-1", acercar: 140, escala: -0.34 },
+  { n: 5, vueltas: -0.5, clase: "sm-adorno-2", acercar: 145, escala: 0.46 },
 ];
 const DELANTE = [
   // Los cuatro trazos de la portada no se repiten ni en forma ni en color, y
   // los dos de delante son los más sueltos: el barrido largo y la rúbrica
   // ancha, que cruzan por encima de la foto sin tapar la cara.
-  { n: 1, vueltas: 0.8, clase: "sm-adorno-3", acercar: 110, escala: 0.5 },
-  { n: 4, vueltas: -1.0, clase: "sm-adorno-4", acercar: 95, escala: -0.38 },
+  { n: 1, vueltas: 0.8, clase: "sm-adorno-3", acercar: 150, escala: 0.4 },
+  { n: 4, vueltas: -1.0, clase: "sm-adorno-4", acercar: 130, escala: -0.3 },
 ];
 
 // Lo que puedo hacer por ti. Son las categorías del portfolio menos Iberdrola,
@@ -152,13 +152,15 @@ const PARED: Muro[] = [
 //
 // `izq` y `alto` son la esquina del hueco y `ancho` lo que ocupa la figura,
 // todo en tanto por ciento del lienzo, como las piezas.
-const ADORNOS_PARED: { n: number; izq: number; alto: number; ancho: number; vueltas: number }[] = [
+const ADORNOS_PARED: { n: number; izq: number; alto: number; ancho: number; vueltas: number; acercar?: number }[] = [
   // Seis y no siete: al entrar el Wrapped la pared se apretó y los huecos
   // libres pasaron a ser seis. Cada una lleva un trazo distinto, alternando
   // lado al bajar, y las coordenadas salen de MEDIR la pared ya montada y
   // buscar los cuadrados que no pisa ninguna pieza. Si cambia el orden de
   // PARED hay que volver a buscarlos: puestos a ojo acaban sobre un proyecto.
-  { n: 2, izq: 43.8, alto: 14.7, ancho: 12.5, vueltas: -0.7 },
+  // Esta se desplaza la mitad que las demás: su hueco es el más justo de la
+  // pared y con el recorrido entero se metía bajo la pieza de al lado.
+  { n: 2, izq: 43.8, alto: 14.7, ancho: 12.5, vueltas: -0.7, acercar: 15 },
   { n: 1, izq: 87.5, alto: 38.4, ancho: 12.5, vueltas: 0.6 },
   { n: 6, izq: 0, alto: 40.9, ancho: 12.5, vueltas: -0.8 },
   { n: 4, izq: 35.9, alto: 58.9, ancho: 12.5, vueltas: 0.9 },
@@ -471,7 +473,11 @@ export default function PanelSobreMi({
               key={`${a.n}-${a.alto}`}
               n={a.n}
               vueltas={a.vueltas}
-              acercar={70}
+              /* Treinta y cinco y no setenta: ahora el desvío va entero en un
+                 solo sentido, y a setenta dos de las figuras acababan encima
+                 de un proyecto al final del recorrido. El trecho que recorren
+                 es el mismo que antes; lo que ya no hacen es ir y volver. */
+              acercar={a.acercar ?? 35}
               escala={0.35}
               className="sm-archivo-figura"
               style={{ left: `${a.izq}%`, top: `${a.alto}%`, width: `${a.ancho}%` }}
