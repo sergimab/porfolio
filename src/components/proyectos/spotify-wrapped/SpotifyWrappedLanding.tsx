@@ -69,8 +69,8 @@ export default function SpotifyWrappedLanding() {
         <div className="project-introrow">
           <p className="project-intro">
             <LangText
-              es="Mi versión de las animaciones del **Wrapped de 2026**, rehechas desde cero en **After Effects**. No es un encargo ni tiene nada que ver con Spotify: es un ejercicio para desarmar una pieza que funciona y volver a montarla, que es la forma más rápida que conozco de aprender por qué funciona."
-              en="My take on the **2026 Wrapped** animations, rebuilt from scratch in **After Effects**. It is not a commission and has nothing to do with Spotify: it is an exercise in taking apart a piece that works and putting it back together, which is the fastest way I know to learn why it works."
+              es="Mi versión de las animaciones del **Wrapped de 2026**, rehechas desde cero en **After Effects**. Es un ejercicio para desarmar una pieza que funciona y volver a montarla."
+              en="My take on the **2026 Wrapped** animations, rebuilt from scratch in **After Effects**. It is an exercise in taking apart a piece that works and putting it back together."
             />
           </p>
           <ToolIcons tools={["After Effects", "Illustrator"]} />

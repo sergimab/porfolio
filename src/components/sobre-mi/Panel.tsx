@@ -38,15 +38,14 @@ import "./Panel.css";
 // hicieran lo mismo sería un zoom; haciendo lo contrario, es profundidad.
 const DETRAS = [
   { n: 3, vueltas: 0.6, clase: "sm-adorno-1", acercar: 90, escala: -0.3 },
-  { n: 6, vueltas: -0.5, clase: "sm-adorno-2", acercar: 120, escala: 0.34 },
+  { n: 5, vueltas: -0.5, clase: "sm-adorno-2", acercar: 120, escala: 0.34 },
 ];
 const DELANTE = [
-  // La 2 y no la 1: la 1 es un bultito redondo y la 3, que va detrás, es otro
-  // bultito redondo. Juntas en la misma pantalla parecían la misma figura
-  // pintada de dos colores. La 2 es una cruz de cuatro pétalos y se distingue
-  // de lejos. El rosa se queda, que ese sí hacía falta.
-  { n: 2, color: "#db2777", vueltas: 0.8, clase: "sm-adorno-3", acercar: 110, escala: 0.28 },
-  { n: 8, vueltas: -1.0, clase: "sm-adorno-4", acercar: 80, escala: -0.26 },
+  // Los cuatro trazos de la portada no se repiten ni en forma ni en color, y
+  // los dos de delante son los más sueltos: el barrido largo y la rúbrica
+  // ancha, que cruzan por encima de la foto sin tapar la cara.
+  { n: 1, vueltas: 0.8, clase: "sm-adorno-3", acercar: 110, escala: 0.28 },
+  { n: 4, vueltas: -1.0, clase: "sm-adorno-4", acercar: 80, escala: -0.26 },
 ];
 
 // Lo que puedo hacer por ti. Son las categorías del portfolio menos Iberdrola,
@@ -61,12 +60,12 @@ const DELANTE = [
 // Van alternando de signo para que la rejilla se descoloque sola en vez de
 // subir en bloque.
 const SERVICIOS: { id: string; figura: number; desliz: number; giro: number }[] = [
-  { id: "branding",   figura: 2,  desliz: 76,  giro: -2.2 },
-  { id: "motion",     figura: 6,  desliz: -58, giro: 1.6 },
-  { id: "uiux",       figura: 9,  desliz: 96,  giro: -1.2 },
-  { id: "3d",         figura: 3,  desliz: -82, giro: 2.4 },
-  { id: "editorial",  figura: 10, desliz: 64,  giro: -1.8 },
-  { id: "fotografia", figura: 5,  desliz: -70, giro: 1.2 },
+  { id: "branding",   figura: 3,  desliz: 76,  giro: -2.2 },
+  { id: "motion",     figura: 2,  desliz: -58, giro: 1.6 },
+  { id: "uiux",       figura: 4,  desliz: 96,  giro: -1.2 },
+  { id: "3d",         figura: 5,  desliz: -82, giro: 2.4 },
+  { id: "editorial",  figura: 1, desliz: 64,  giro: -1.8 },
+  { id: "fotografia", figura: 6,  desliz: -70, giro: 1.2 },
 ];
 
 // LA PARED, pieza a pieza.
@@ -113,29 +112,30 @@ type Muro = {
 };
 
 const PARED: Muro[] = [
-  { ruta: "/motion/yelmo-cines", video: "/proyectos/yelmo-motion/cartel-vertical.mp4", formato: "720 / 1280", izq: 2, alto: 0, ancho: 34 },
+  // La primera pieza del Wrapped abre la pared: es lo último que se ha hecho y
+  // es lo que primero se ve. Va en vertical, como se hizo.
+  { ruta: "/motion/spotify-wrapped", video: "/proyectos/spotify-wrapped/pieza-1.mp4", formato: "9 / 16", izq: 2, alto: 0, ancho: 26 },
+  { ruta: "/motion/yelmo-cines", video: "/proyectos/yelmo-motion/cartel-vertical.mp4", formato: "720 / 1280", izq: 34, alto: 0, ancho: 28 },
   // El escaneo de una obra, el mismo clip que enseña la app funcionando en su
   // página. Ya estaba en el sitio, así que no pesa nada nuevo.
-  { ruta: "/motion/el-arte-del-miedo", video: "/proyectos/el-arte-del-miedo-motion/ejemplo-01.mp4", formato: "400 / 700", izq: 54, alto: 0, ancho: 30 },
+  { ruta: "/motion/el-arte-del-miedo", video: "/proyectos/el-arte-del-miedo-motion/ejemplo-01.mp4", formato: "400 / 700", izq: 68, alto: 0, ancho: 28 },
   // El vídeo de marca viene apaisado y aquí se pide de pie: `cover` recorta
   // por los lados, que en esta pieza es donde menos pasa nada.
-  // La primera pieza del Wrapped, en vertical como se hizo.
-  { ruta: "/motion/spotify-wrapped", video: "/proyectos/spotify-wrapped/pieza-1.mp4", formato: "9 / 16", izq: 38, alto: 15.2, ancho: 22 },
-  { ruta: "/branding/yelmo-cines", video: "/archivo/yelmo-brand.mp4", formato: "4 / 5", izq: 58, alto: 25.3, ancho: 36 },
-  { ruta: "/branding/espacio-vacio", foto: "/archivo/espacio-vacio-movil.webp", formato: "661 / 900", fondo: "negro", encaje: "pie", izq: 4, alto: 35.3, ancho: 36 },
-  { ruta: "/branding/el-arte-del-miedo", foto: "/archivo/arte-del-miedo-cartel.webp", formato: "839 / 1100", izq: 36, alto: 47.8, ancho: 36 },
-  { ruta: "/branding/sala-equis", bucle: [1, 2, 3, 4, 5].map(n => `/archivo/equix-${n}.webp`), formato: "1100 / 880", izq: 2, alto: 59.8, ancho: 32 },
-  { ruta: "/fotografia/afiche-orquesta-tokio", foto: "/archivo/tokio-cabaret.webp", formato: "1100 / 764", izq: 56, alto: 59.8, ancho: 42 },
-  { ruta: "/fotografia/galeria-orquesta-tokio", foto: "/covers/orquesta-tokio-fotos.webp", formato: "1000 / 800", izq: 6, alto: 66.9, ancho: 42 },
-  { ruta: "/iberdrola/sistema-de-ilustraciones", foto: "/covers/sistema-ilustraciones.svg", formato: "1 / 1", fondo: "papel", izq: 62, alto: 67.7, ancho: 30 },
-  { ruta: "/iberdrola/infografias", foto: "/covers/infografias.webp", formato: "1 / 1", fondo: "papel", izq: 8, alto: 75.8, ancho: 30 },
-  { ruta: "/iberdrola/iconografia", foto: "/covers/iberdrola-iconografia.svg", formato: "1 / 1", fondo: "negro", izq: 46, alto: 75.8, ancho: 28 },
+  { ruta: "/branding/yelmo-cines", video: "/archivo/yelmo-brand.mp4", formato: "4 / 5", izq: 58, alto: 14.9, ancho: 36 },
+  { ruta: "/branding/espacio-vacio", foto: "/archivo/espacio-vacio-movil.webp", formato: "661 / 900", fondo: "negro", encaje: "pie", izq: 4, alto: 26.4, ancho: 36 },
+  { ruta: "/branding/el-arte-del-miedo", foto: "/archivo/arte-del-miedo-cartel.webp", formato: "839 / 1100", izq: 36, alto: 41.1, ancho: 36 },
+  { ruta: "/branding/sala-equis", bucle: [1, 2, 3, 4, 5].map(n => `/archivo/equix-${n}.webp`), formato: "1100 / 880", izq: 2, alto: 55.2, ancho: 32 },
+  { ruta: "/fotografia/afiche-orquesta-tokio", foto: "/archivo/tokio-cabaret.webp", formato: "1100 / 764", izq: 56, alto: 55.2, ancho: 42 },
+  { ruta: "/fotografia/galeria-orquesta-tokio", foto: "/covers/orquesta-tokio-fotos.webp", formato: "1000 / 800", izq: 6, alto: 63.2, ancho: 42 },
+  { ruta: "/iberdrola/sistema-de-ilustraciones", foto: "/covers/sistema-ilustraciones.svg", formato: "1 / 1", fondo: "papel", izq: 62, alto: 64.2, ancho: 30 },
+  { ruta: "/iberdrola/infografias", foto: "/covers/infografias.webp", formato: "1 / 1", fondo: "papel", izq: 8, alto: 73.5, ancho: 30 },
+  { ruta: "/iberdrola/iconografia", foto: "/covers/iberdrola-iconografia.svg", formato: "1 / 1", fondo: "negro", izq: 46, alto: 73.5, ancho: 28 },
   // La web de Elysium, con los símbolos en movimiento de su propia página.
-  { ruta: "/uiux/web-de-elysium", video: "/proyectos/elysium/simbolos-home-video.mp4", formato: "16 / 9", izq: 4, alto: 83.8, ancho: 44 },
-  { ruta: "/uiux/espacio-vacio", foto: "/archivo/espacio-vacio-app.webp", formato: "817 / 1100", izq: 58, alto: 83.4, ancho: 34 },
-  { ruta: "/uiux/el-arte-del-miedo", foto: "/covers/el-arte-del-miedo-app.webp", formato: "1000 / 800", izq: 6, alto: 90.6, ancho: 42 },
+  { ruta: "/uiux/web-de-elysium", video: "/proyectos/elysium/simbolos-home-video.mp4", formato: "16 / 9", izq: 4, alto: 82.7, ancho: 44 },
+  { ruta: "/uiux/espacio-vacio", foto: "/archivo/espacio-vacio-app.webp", formato: "817 / 1100", izq: 58, alto: 82.1, ancho: 34 },
+  { ruta: "/uiux/el-arte-del-miedo", foto: "/covers/el-arte-del-miedo-app.webp", formato: "1000 / 800", izq: 6, alto: 90.4, ancho: 42 },
   // Y el proyecto de Elysium, con su cabecera recortada en cuadrado.
-  { ruta: "/3d/elysium", video: "/proyectos/elysium/logo.mp4", formato: "1 / 1", zoom: 1.06, izq: 4, alto: 25.3, ancho: 38 },];
+  { ruta: "/3d/elysium", video: "/proyectos/elysium/logo.mp4", formato: "1 / 1", zoom: 1.06, izq: 4, alto: 14.9, ancho: 38 },];
 
 // El nombre de cada pieza sale de la lista de proyectos, no se escribe aquí:
 // si un día se renombra un trabajo, el texto alternativo se entera.
@@ -153,19 +153,17 @@ const PARED: Muro[] = [
 // `izq` y `alto` son la esquina del hueco y `ancho` lo que ocupa la figura,
 // todo en tanto por ciento del lienzo, como las piezas.
 const ADORNOS_PARED: { n: number; izq: number; alto: number; ancho: number; vueltas: number }[] = [
-  // Cada una en un hueco libre de la pared, alternando lado al bajar. Las
-  // coordenadas salen de medir la pared ya montada y buscar los cuadrados que
-  // no pisa ninguna pieza, así que si cambia el orden de PARED hay que volver
-  // a buscarlos: puestos a ojo acaban encima de un proyecto.
-  { n: 6, izq: 85, alto: 12.8, ancho: 14.6, vueltas: -0.7 },
-  { n: 7, izq: 0, alto: 21.4, ancho: 14.6, vueltas: -0.8 },
-  { n: 3, izq: 85, alto: 36.5, ancho: 14.6, vueltas: 0.6 },
-  // Al otro lado y lejos de la naranja: en la misma columna y con pocos puntos
-  // de diferencia se leían como una sola mancha de dos colores.
-  { n: 5, izq: 0, alto: 51.3, ancho: 14.6, vueltas: 0.7 },
-  { n: 1, izq: 39.1, alto: 63.0, ancho: 14.6, vueltas: 0.9 },
-  { n: 2, izq: 76.2, alto: 79.4, ancho: 14.6, vueltas: 1.0 },
-  { n: 8, izq: 49.8, alto: 95.6, ancho: 14.6, vueltas: -1.1 },
+  // Seis y no siete: al entrar el Wrapped la pared se apretó y los huecos
+  // libres pasaron a ser seis. Cada una lleva un trazo distinto, alternando
+  // lado al bajar, y las coordenadas salen de MEDIR la pared ya montada y
+  // buscar los cuadrados que no pisa ninguna pieza. Si cambia el orden de
+  // PARED hay que volver a buscarlos: puestos a ojo acaban sobre un proyecto.
+  { n: 2, izq: 43.8, alto: 14.7, ancho: 12.5, vueltas: -0.7 },
+  { n: 1, izq: 87.5, alto: 38.4, ancho: 12.5, vueltas: 0.6 },
+  { n: 6, izq: 0, alto: 40.9, ancho: 12.5, vueltas: -0.8 },
+  { n: 4, izq: 35.9, alto: 58.9, ancho: 12.5, vueltas: 0.9 },
+  { n: 3, izq: 78.1, alto: 73.1, ancho: 12.5, vueltas: 1.0 },
+  { n: 5, izq: 87.5, alto: 96.4, ancho: 12.5, vueltas: -1.1 },
 ];
 
 const TITULOS: Record<string, string> = Object.fromEntries(
@@ -298,7 +296,6 @@ export default function PanelSobreMi({
           <FiguraGirando
             key={a.clase}
             n={a.n}
-            color={a.color}
             vueltas={a.vueltas}
             acercar={a.acercar}
             escala={a.escala}

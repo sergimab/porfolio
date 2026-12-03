@@ -387,7 +387,11 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 34%;
+  /* La mitad de la tarjeta, que es el cuadrado que cabe holgado dentro del
+     disco. Los trazos son líneas de pincel y no manchas macizas: al tamaño
+     que llevaban las figuras anteriores se quedaban en un garabato en medio
+     de un círculo enorme. */
+  width: 50%;
   /* El giro del scroll se suma al centrado, así que el centrado tiene que ir
      DENTRO del mismo `transform` o lo pisaría. */
   transform: translate(-50%, -50%) rotate(calc(var(--fg-reposo, 0deg) + var(--fg-giro, 0deg)));
@@ -438,7 +442,7 @@
    entera, como una lámina, en vez de recolocarse y perder el dibujo. */
 .sm-archivo {
   position: relative;
-  aspect-ratio: 1024 / 4383;
+  aspect-ratio: 1024 / 3600;
   margin-top: 26px;
 }
 /* Hasta dónde llega la pieza antes de empezar a desvanecerse. Al 100 % no se
@@ -659,7 +663,7 @@
   .sm-herramientas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   /* El lienzo se hace más alto al estrecharse, que es lo que impide que las
      piezas se amontonen cuando todo encoge a la vez. */
-  .sm-archivo { aspect-ratio: 860 / 3680; }
+  .sm-archivo { aspect-ratio: 860 / 3370; }
 }
 
 @media (max-width: 600px) {

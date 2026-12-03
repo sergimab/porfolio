@@ -130,10 +130,18 @@ export default function FiguraGirando({
       className={`figura-girando${className ? ` ${className}` : ""}`}
       aria-hidden="true"
       style={{
-        aspectRatio: `${f.w} / ${f.h}`,
+        // EL CUADRO ES CUADRADO SIEMPRE, y el trazo se dibuja dentro al tamaño
+        // que le toca. Antes el cuadro tomaba la hechura del dibujo, así que
+        // pedir «veinte por ciento de ancho» daba un alto distinto en cada
+        // figura y ninguna colocación valía para dos. Ahora el sitio que ocupa
+        // una figura es el mismo se ponga la que se ponga, que es lo que
+        // permite medir los huecos de la pared una vez y no por figura.
+        aspectRatio: "1 / 1",
         background: color ?? f.color,
-        WebkitMaskImage: `url(/sobre-mi/recursos/recurso-${f.n}.svg)`,
-        maskImage: `url(/sobre-mi/recursos/recurso-${f.n}.svg)`,
+        WebkitMaskImage: `url(/sobre-mi/recursos/trazo-${f.n}.svg)`,
+        maskImage: `url(/sobre-mi/recursos/trazo-${f.n}.svg)`,
+        WebkitMaskSize: `${(f.escala * 100).toFixed(1)}% auto`,
+        maskSize: `${(f.escala * 100).toFixed(1)}% auto`,
         ["--fg-reposo" as string]: `${f.giro ?? 0}deg`,
         ...style,
       }}
