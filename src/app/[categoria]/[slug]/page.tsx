@@ -30,9 +30,11 @@ import SistemaLanding from "@/components/proyectos/sistema/SistemaLanding";
 import GaleriaTokioLanding from "@/components/proyectos/orquesta-tokio/GaleriaLanding";
 import AficheTokioLanding from "@/components/proyectos/orquesta-tokio/AficheLanding";
 import MareasLanding from "@/components/proyectos/mareas/MareasLanding";
+import SpotifyWrappedLanding from "@/components/proyectos/spotify-wrapped/SpotifyWrappedLanding";
 
 const LANDINGS: Record<string, React.ComponentType> = {
   m1: MotionLanding,
+  m3: SpotifyWrappedLanding,
   i1: InfografiasLanding,
   i3: NewslettersLanding,
   i4: IconografiaLanding,

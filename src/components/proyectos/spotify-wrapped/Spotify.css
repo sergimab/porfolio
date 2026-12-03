@@ -1,0 +1,73 @@
+/* LAS CUATRO PIEZAS, en fila.
+   Son historias verticales de teléfono, así que puestas una al lado de otra se
+   leen como lo que son: una serie de cuatro pantallas del mismo trabajo. En
+   columna serían cuatro trabajos. */
+.wrap-serie {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-top: 40px;
+}
+
+.wrap-pieza {
+  position: relative;
+  margin: 0;
+  /* La proporción en que están renderizados los archivos: 9:16. Va escrita
+     aquí y no se deduce del vídeo para que el hueco esté reservado ANTES de
+     que llegue el primer fotograma; si no, la página pega un salto cuando
+     cada uno carga. */
+  aspect-ratio: 9 / 16;
+  border-radius: var(--r-pieza);
+  /* Negro por debajo: el cartel tarda un instante en llegar y estas piezas son
+     oscuras, así que el hueco se parece a lo que va a venir en vez de ser un
+     rectángulo de papel. */
+  background: #0d0c0b;
+  overflow: hidden;
+}
+.wrap-pieza video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* El botón de arranque. Solo aparece para quien ha pedido menos movimiento:
+   ahí los vídeos no corren solos y sin esto no habría forma de verlos. */
+.wrap-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: rgba(13, 12, 11, 0.35);
+  color: #fff;
+  cursor: pointer;
+}
+.wrap-play svg { width: 44px; height: 44px; }
+.wrap-play:focus-visible { outline: var(--foco); outline-offset: calc(var(--foco-hueco) * -1); }
+
+/* El hueco de un archivo que todavía no está. */
+.wrap-pieza.es-vacia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--velo);
+}
+.wrap-falta {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  padding: 0 10px;
+}
+
+@media (max-width: 700px) {
+  /* DOS Y DOS en el teléfono. A cuatro por fila cada pieza se queda en 75 px
+     de ancho, que de una animación no enseña nada; apiladas de una en una, la
+     serie se pierde y parecen cuatro trabajos seguidos. */
+  .wrap-serie {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 28px;
+  }
+}

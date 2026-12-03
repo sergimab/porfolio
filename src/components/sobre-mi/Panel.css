@@ -434,7 +434,7 @@
    entera, como una lámina, en vez de recolocarse y perder el dibujo. */
 .sm-archivo {
   position: relative;
-  aspect-ratio: 1024 / 3930;
+  aspect-ratio: 1024 / 4383;
   margin-top: 26px;
 }
 /* Hasta dónde llega la pieza antes de empezar a desvanecerse. Al 100 % no se
@@ -655,7 +655,7 @@
   .sm-herramientas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   /* El lienzo se hace más alto al estrecharse, que es lo que impide que las
      piezas se amontonen cuando todo encoge a la vez. */
-  .sm-archivo { aspect-ratio: 860 / 3300; }
+  .sm-archivo { aspect-ratio: 860 / 3680; }
 }
 
 @media (max-width: 600px) {

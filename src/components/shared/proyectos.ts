@@ -61,6 +61,7 @@ export const PROYECTOS: Record<string, Proyecto[]> = {
   motion: [
     { id: "m1", slug: "yelmo-cines", title: "Motion Yelmo Cines", titleEn: "Yelmo Cines motion", cover: "/covers/motion-yelmo.webp" },
     { id: "m2", slug: "el-arte-del-miedo", title: "Motion El Arte del Miedo", titleEn: "The Art of Fear motion", cover: "/covers/el-arte-del-miedo-motion.webp" },
+    { id: "m3", slug: "spotify-wrapped", title: "Spotify Wrapped 2026", titleEn: "Spotify Wrapped 2026", cover: "/covers/spotify-wrapped.webp" },
   ],
   branding: [
     { id: "b1", slug: "espacio-vacio", title: "Espacio vacío", titleEn: "Empty space", cover: "/covers/espacio-vacio.webp" },
