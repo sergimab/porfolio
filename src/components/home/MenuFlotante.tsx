@@ -37,11 +37,20 @@ import "./MenuFlotante.css";
 
 // La figura troquelada dentro de cada esfera. Son las mismas de los discos de
 // oficio, para que una burbuja y su tarjeta se reconozcan como lo mismo.
-// Iberdrola no tiene disco —no es un oficio, es un cliente— y toma prestada la
-// del 2: con el nombre al lado y el verde de por medio no hay confusión
-// posible con Motion.
 const FIGURA: Record<string, number> = {
-  branding: 3, motion: 2, uiux: 4, "3d": 5, editorial: 1, fotografia: 6, iberdrola: 2,
+  branding: 3, motion: 2, uiux: 4, "3d": 5, editorial: 1, fotografia: 6,
+};
+
+// QUIEN TIENE MARCA PROPIA LLEVA LA SUYA. Iberdrola no es un oficio sino un
+// cliente, así que no tiene disco de oficio del que heredar una figura: tomaba
+// prestado el trazo de Motion y era el único de los siete que no decía nada de
+// sí mismo. Con su símbolo, la burbuja se reconoce antes de leer el nombre,
+// que es justo para lo que sirve un símbolo.
+//
+// Va de RECORTE, igual que las figuras: el archivo oficial viene en blanco y
+// aquí tiene que salir del color del papel, que cambia con el tema.
+const SIMBOLO: Record<string, string> = {
+  iberdrola: "/marca/iberdrola-simbolo.svg",
 };
 
 // Los colores del degradado del lanzador. Son cinco de los siete tonos de la
@@ -136,17 +145,27 @@ export default function MenuFlotante({ ver, lang, onCategoria, onPanel, activo }
                   escala={1.1}
                   selectorEscucha=".mf-burbuja"
                 />
-                <FiguraGirando
-                  n={FIGURA[c.id] ?? 1}
-                  color="var(--background)"
-                  vueltas={0}
-                  /* Quieta: la esfera va fija en la pantalla, así que un giro
-                     atado al scroll daría vueltas sola mientras la página
-                     corre por detrás, que es justo lo que no hace el disco de
-                     oficio del que esta burbuja es hermana. */
-                  cinta={false}
-                  className="mf-trazo"
-                />
+                {SIMBOLO[c.id] ? (
+                  <span
+                    className="mf-trazo mf-simbolo"
+                    aria-hidden="true"
+                    style={{
+                      ["--mf-simbolo" as string]: `url(${SIMBOLO[c.id]})`,
+                    }}
+                  />
+                ) : (
+                  <FiguraGirando
+                    n={FIGURA[c.id] ?? 1}
+                    color="var(--background)"
+                    vueltas={0}
+                    /* Quieta: la esfera va fija en la pantalla, así que un
+                       giro atado al scroll daría vueltas sola mientras la
+                       página corre por detrás, que es justo lo que no hace el
+                       disco de oficio del que esta burbuja es hermana. */
+                    cinta={false}
+                    className="mf-trazo"
+                  />
+                )}
               </span>
               <span className="mf-nombre">{lang === "en" ? c.labelEn : c.label}</span>
             </button>

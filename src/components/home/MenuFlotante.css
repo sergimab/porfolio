@@ -194,6 +194,22 @@
   width: 76%;
   height: 76%;
 }
+/* La marca de un cliente, recortada igual que los trazos. Algo más pequeña
+   que ellos: los trazos son manchas sueltas que piden aire y un símbolo de
+   marca es una pieza cerrada que a ese tamaño se come la esfera. */
+.mf-simbolo {
+  width: 62%;
+  height: 62%;
+  background: var(--background);
+  -webkit-mask-image: var(--mf-simbolo);
+  mask-image: var(--mf-simbolo);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
 
 .mf-nombre {
   font-size: 14px;
