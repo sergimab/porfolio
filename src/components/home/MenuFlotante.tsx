@@ -77,11 +77,36 @@ const ROTULOS = {
   en: { casa: "Home", about: "About", contacto: "Contact", abrir: "See categories", cerrar: "Close", arriba: "Back to top" },
 };
 
+// Lo que tarda la retirada: el escalonado de las siete más la última en
+// apagarse. Está aquí y en la hoja de estilos, y tienen que ir a la par: si
+// este número fuera menor, la lista se quitaría del árbol con alguna todavía
+// a medio irse.
+const RETIRADA_MS = 470;
+
 export default function MenuFlotante({ ver, lang, onCategoria, onPanel, activo }: Props) {
   const [abierto, setAbierto] = useState(false);
+  // CERRAR TAMBIÉN DURA. Antes la lista se quitaba de golpe: se abría con un
+  // gesto y se cerraba con un corte, que es la mitad de la animación. Mientras
+  // dura la retirada la lista sigue puesta —`abierto` no ha cambiado— pero
+  // marcada, que es lo que dispara el camino de vuelta.
+  const [cerrando, setCerrando] = useState(false);
+  const reloj = useRef<number | null>(null);
   const caja = useRef<HTMLDivElement>(null);
   const lanzador = useRef<HTMLButtonElement>(null);
   const t = ROTULOS[lang];
+
+  const cerrar = () => {
+    if (!abierto || cerrando) return;
+    setCerrando(true);
+    reloj.current = window.setTimeout(() => {
+      setAbierto(false);
+      setCerrando(false);
+    }, RETIRADA_MS);
+  };
+
+  // Un temporizador vivo cuando el componente se va deja un cambio de estado
+  // apuntando a algo que ya no existe.
+  useEffect(() => () => { if (reloj.current) clearTimeout(reloj.current); }, []);
 
   // Se cierra al pulsar fuera y con Escape, y al cerrarse con Escape el foco
   // vuelve al botón que lo abrió: quien navega con el teclado no puede
@@ -89,10 +114,10 @@ export default function MenuFlotante({ ver, lang, onCategoria, onPanel, activo }
   useEffect(() => {
     if (!abierto) return;
     const fuera = (e: PointerEvent) => {
-      if (!caja.current?.contains(e.target as Node)) setAbierto(false);
+      if (!caja.current?.contains(e.target as Node)) cerrar();
     };
     const tecla = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { setAbierto(false); lanzador.current?.focus(); }
+      if (e.key === "Escape") { cerrar(); lanzador.current?.focus(); }
     };
     document.addEventListener("pointerdown", fuera);
     document.addEventListener("keydown", tecla);
@@ -105,12 +130,19 @@ export default function MenuFlotante({ ver, lang, onCategoria, onPanel, activo }
   // Si el menú se va de la pantalla con las burbujas desplegadas, se cierran.
   // Volver a subir y encontrárselo abierto, tapando media portada, no es lo
   // que nadie dejó hecho.
-  useEffect(() => { if (!ver) setAbierto(false); }, [ver]);
+  // Y aquí SIN retirada: no se está cerrando el menú, se está yendo entero.
+  useEffect(() => { if (!ver) { setAbierto(false); setCerrando(false); } }, [ver]);
 
-  const elegirCategoria = (id: string) => { setAbierto(false); onCategoria(id); };
+  // Al elegir, la lista se retira con su animación mientras la página ya baja
+  // al panel: lo que se ha pedido no tiene por qué esperar a que se recoja el
+  // menú.
+  const elegirCategoria = (id: string) => { cerrar(); onCategoria(id); };
 
   return (
-    <div className="mf" data-ver={ver} data-abierto={abierto} ref={caja}>
+    // `data-abierto` se apaga en cuanto empieza la retirada y no al acabarla:
+    // el aspa tiene que volver a ser la marca mientras las pastillas se van,
+    // que es lo que cuenta que el botón ya ha hecho caso.
+    <div className="mf" data-ver={ver} data-abierto={abierto && !cerrando} ref={caja}>
       {/* Aquí iba un velo que atenuaba la página al desplegar. Fuera: lo que
           se abre son siete pastillas con su propio fondo y su propio filo, que
           se leen igual de bien sin apagar lo de detrás, y oscurecer media
@@ -118,7 +150,7 @@ export default function MenuFlotante({ ver, lang, onCategoria, onPanel, activo }
           tocar fuera no se pierde con él —lo lleva el oyente de `pointerdown`
           de más arriba—, así que lo único que se va es el gris. */}
 
-      <ul className="mf-globos" hidden={!abierto}>
+      <ul className={`mf-globos${cerrando ? " se-cierra" : ""}`} hidden={!abierto}>
         {CATEGORIAS.map((c, i) => (
           <li
             key={c.id}
@@ -129,7 +161,12 @@ export default function MenuFlotante({ ver, lang, onCategoria, onPanel, activo }
                cerrar no hay vuelta atrás, desaparecen de golpe: cerrar es una
                decisión ya tomada y una retirada escalonada solo la hace
                esperar. */
-            style={{ ["--mf-i" as string]: CATEGORIAS.length - 1 - i }}
+            /* Y al cerrar, el orden contrario del contrario: se van desde la
+               de arriba hacia la de abajo, que es deshacer el camino. */
+            style={{
+              ["--mf-i" as string]: CATEGORIAS.length - 1 - i,
+              ["--mf-j" as string]: i,
+            }}
           >
             <button type="button" className="mf-burbuja" data-activa={activo === c.id} onClick={() => elegirCategoria(c.id)}>
               <span className="mf-esfera">
@@ -183,7 +220,7 @@ export default function MenuFlotante({ ver, lang, onCategoria, onPanel, activo }
           ref={lanzador}
           type="button"
           className="mf-lanzador"
-          onClick={() => setAbierto(a => !a)}
+          onClick={() => (abierto ? cerrar() : setAbierto(true))}
           aria-expanded={abierto}
           aria-label={abierto ? t.cerrar : t.abrir}
         >

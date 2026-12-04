@@ -40,9 +40,20 @@
   width: var(--mf-ancho);
   /* Sin aire arriba: ahí es donde entra la esfera. */
   padding: 0 0 6px;
-  border: 1px solid var(--foreground);
   border-radius: 999px;
-  background: var(--background);
+  /* CRISTAL Y NO PAPEL. La cápsula llevaba el papel entero y encima de una
+     página llena de puntos en movimiento eso es un tapón: un rectángulo
+     opaco con la trama cortada a su alrededor. Desenfocando lo que tiene
+     detrás en vez de taparlo, la pieza sigue siendo legible —el desenfoque
+     es lo que separa el icono del fondo— y la página se ve pasar por dentro.
+
+     El filo también se aclara. Un trazo a plena tinta alrededor de algo
+     translúcido lo devuelve a la categoría de caja; a un quinto, dibuja el
+     canto sin cerrar la pieza. */
+  border: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent);
+  background: color-mix(in srgb, var(--background) 62%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
   /* El recorte es lo que hace la tapa. La esfera es un círculo del ancho
      entero pegado arriba, así que su mitad de arriba coincide exactamente con
      la curva de la cápsula y la de abajo se queda dentro: el filo no se ve
@@ -153,9 +164,23 @@
 @keyframes mf-brotar {
   to { opacity: 1; transform: translateX(0) scale(1); }
 }
+/* LA RETIRADA, QUE ES EL CAMINO DE VUELTA. Antes la lista se quitaba de
+   golpe; abrir con un gesto y cerrar con un corte es media animación. Mismo
+   recorrido al revés y algo más rápida, porque cerrar es una decisión ya
+   tomada y no hay nada que presentar. El escalonado también va al revés del
+   de salida: empieza por la de arriba, la última que brotó. */
+.mf-globos.se-cierra .mf-globo {
+  animation: mf-irse 0.3s cubic-bezier(0.4, 0, 0.9, 0.5) forwards;
+  animation-delay: calc(var(--mf-j, 0) * 26ms);
+}
+@keyframes mf-irse {
+  from { opacity: 1; transform: translateX(0) scale(1); }
+  to   { opacity: 0; transform: translateX(14px) scale(0.86); }
+}
 /* Quien pide menos movimiento las ve puestas, sin brotar. */
 @media (prefers-reduced-motion: reduce) {
-  .mf-globo { opacity: 1; transform: none; animation: none; }
+  .mf-globo,
+  .mf-globos.se-cierra .mf-globo { opacity: 1; transform: none; animation: none; }
   .mf { transition: opacity 0.2s; transform: none; }
 }
 
@@ -224,9 +249,13 @@
 .mf-arriba {
   width: var(--mf-ancho);
   height: var(--mf-ancho);
-  border: 1px solid var(--foreground);
   border-radius: 50%;
-  background: var(--background);
+  /* El mismo cristal que la cápsula: son dos piezas del mismo objeto aunque
+     vayan sueltas. */
+  border: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent);
+  background: color-mix(in srgb, var(--background) 62%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
   color: var(--foreground);
   display: grid;
   place-items: center;
@@ -253,14 +282,21 @@
    gesto de siempre. */
 @media (max-width: 600px) {
   .mf {
-    left: 12px;
-    right: 12px;
+    /* NO DE LADO A LADO. De filo a filo la barra se lee como una franja del
+       sistema y no como una pieza de esta página, y además deja ocupados los
+       dos extremos, que es justo donde peor llega el pulgar. Acotada y
+       centrada es un objeto que flota, igual que la columna del escritorio.
+
+       El ancho se le pone AL CONJUNTO y no a cada pieza: así la lámina, la
+       barra y la flecha comparten los mismos dos filos sin repetir el
+       número en tres sitios. */
+    left: 0;
+    right: 0;
     bottom: 12px;
+    width: min(300px, calc(100% - 24px));
+    margin-inline: auto;
     align-items: stretch;
-    /* El hueco lo manda la esfera, que sobresale veintinueve por encima de la
-       cápsula: con menos, la lámina le quedaba por debajo y el aspa se comía
-       el nombre de la última categoría. */
-    gap: 34px;
+    gap: 10px;
   }
 
   /* LA CÁPSULA, TUMBADA Y DE LADO A LADO. */
@@ -271,7 +307,7 @@
     align-items: center;
     width: auto;
     gap: 0;
-    padding: 9px 30px;
+    padding: 9px 26px;
     /* Se va el recorte que hacía la tapa en la columna: aquí la esfera tiene
        que poder salirse por arriba, que es lo que la hace el botón principal
        en vez de uno más de la fila. */
@@ -298,39 +334,91 @@
   .mf-celda { width: 44px; height: 44px; }
   .mf-celda svg { width: 22px; height: 22px; }
   /* El del medio sobra en la barra —se dijo arriba— y la flecha también. */
-  .mf-celda-about,
-  .mf-arriba { display: none; }
+  /* «Sobre mí» se va de la barra —se dijo arriba—, pero la flecha vuelve.
+     No cabe en la fila sin descuadrarla, así que va donde estaba en el
+     escritorio: suelta, en su propia esfera, flotando sobre el extremo
+     derecho de la cápsula. Y se quita de en medio mientras la lámina está
+     abierta, que es cuando se está eligiendo a dónde ir y no desde dónde
+     volver. */
+  .mf-celda-about { display: none; }
+  .mf-arriba {
+    /* Entre la lámina y la barra, y pegada al filo derecho. En el árbol va
+       después de la cápsula, que es su sitio en el escritorio; aquí se
+       adelanta con `order` en vez de moverla, para no tener dos órdenes
+       distintos del mismo menú. */
+    order: 1;
+    align-self: flex-end;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    transition: opacity 0.2s, transform 0.16s;
+  }
+  .mf-raya { order: 2; }
+  /* Mientras la lámina está abierta se aparta: ahí se está eligiendo a dónde
+     ir, no desde dónde volver. Se queda ocupando su hueco a propósito, que es
+     lo que mantiene la lámina por encima de la esfera. */
+  .mf[data-abierto="true"] .mf-arriba { opacity: 0; pointer-events: none; }
+
+  /* La retirada, también hacia donde salió. */
+  @keyframes mf-irse {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to   { opacity: 0; transform: translateY(10px) scale(0.96); }
+  }
 
   /* LAS CATEGORÍAS, EN UNA LÁMINA SOBRE LA BARRA. En la columna salían en
      fila india porque había sitio a lo alto y ninguno a lo ancho; aquí es al
      revés, así que se reparten en dos como la pared de arriba. Son siete: las
      seis van de dos en dos y la última ocupa el renglón entero, que es lo que
      evita el hueco suelto al final. */
+  /* LA LÁMINA: CASILLAS Y NADA MÁS. Las burbujas de la columna llevan su
+     esfera de color porque allí van sueltas sobre la página y la esfera es
+     lo que las hace reconocibles de un vistazo. Metidas en una lámina ya no
+     hace falta: siete discos de colores dentro de una caja pequeña son
+     siete manchas peleándose, y lo que se viene a leer es el nombre. Se
+     quedan las palabras y las separa una retícula de hilos, como la pared
+     de cápsulas de arriba. */
   .mf-globos {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 6px;
+    gap: 0;
     align-items: stretch;
     max-height: calc(100dvh - 220px);
-    padding: 10px;
-    border: 1px solid var(--foreground);
-    border-radius: 22px;
-    background: var(--background);
+    padding: 0;
+    border-radius: 20px;
+    /* El mismo cristal que la barra. */
+    border: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent);
+    background: color-mix(in srgb, var(--background) 62%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(170%);
+    backdrop-filter: blur(16px) saturate(170%);
+    /* Para que los hilos de las casillas no se salgan por las esquinas. */
+    overflow: hidden auto;
   }
+  /* Siete en dos columnas: la última ocupa el renglón entero y así no queda
+     un hueco suelto al final. */
   .mf-globo:last-child { grid-column: 1 / -1; }
+  /* Los hilos, solo por dentro: el de fuera ya lo pone la lámina. */
+  .mf-globo { border-bottom: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent); }
+  .mf-globo:nth-child(odd):not(:last-child) {
+    border-right: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent);
+  }
+  .mf-globo:last-child { border-bottom: 0; }
 
   /* Brotan hacia arriba y no desde la derecha: es por donde ha salido la
      lámina. */
-  .mf-globo { transform: translateY(10px) scale(0.9); }
+  .mf-globo { transform: translateY(10px) scale(0.96); }
 
   .mf-burbuja {
-    flex-direction: row;
-    justify-content: flex-start;
+    justify-content: center;
     width: 100%;
-    gap: 9px;
-    padding: 5px 12px 5px 5px;
+    height: 100%;
+    gap: 0;
+    padding: 13px 10px;
+    border: 0;
+    border-radius: 0;
+    background: none;
   }
   .mf-burbuja:hover { transform: none; }
-  .mf-esfera { width: 34px; height: 34px; }
-  .mf-nombre { font-size: 13px; }
+  .mf-burbuja:active { background: color-mix(in srgb, var(--foreground) 8%, transparent); }
+  .mf-esfera { display: none; }
+  .mf-nombre { font-size: 13.5px; }
 }

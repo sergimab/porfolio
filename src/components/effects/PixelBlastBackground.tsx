@@ -91,6 +91,12 @@ export default function PixelBlastBackground() {
         color={color}
         patternScale={2.25}
         patternDensity={0.05}
+        /* Que la trama no cuaje. El campo de ruido deja ratos en que una zona
+           entera se enciende casi del todo, y eso deja de ser un fondo de
+           puntos para ser un borrón que compite con lo que hay encima. Con el
+           techo, ninguna zona pasa de encender uno de cada seis. Las ondas
+           del clic van por otro camino y no se tocan. */
+        techoAmbiente={0.12}
         pixelSizeJitter={0.1}
         enableRipples
         rippleSpeed={0.4}

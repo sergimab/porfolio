@@ -39,6 +39,17 @@ export type PixelBlastProps = {
   maxPixelRatio?: number;
   /** Límite de FPS del render (0 = sin límite). Bajarlo aligera la GPU. */
   maxFps?: number;
+  /** TECHO DE LA MANCHA QUE SE GENERA SOLA, de 0 a 1.
+   *
+   *  El campo de ruido decide qué proporción de píxeles se enciende en cada
+   *  zona, y donde esa proporción se acerca a uno se enciende casi todo: no
+   *  son puntos, es un borrón. Esto le pone un tope a esa proporción, así que
+   *  la trama sigue respirando por todas partes en vez de cuajar en masas.
+   *
+   *  Se aplica SOLO al campo de fondo. Las ondas del clic entran después y
+   *  por el máximo, así que pulsar sigue encendiendo todo lo que encendía.
+   *  Por defecto 1, que es no tocar nada. */
+  techoAmbiente?: number;
   /** Color de las partículas dentro del elemento `tintSelector`. */
   tintColor?: string;
   /** Selector del elemento cuya zona pinta las partículas de `tintColor`. */
@@ -178,6 +189,7 @@ uniform float uTime;
 uniform float uPixelSize;
 uniform float uScale;
 uniform float uDensity;
+uniform float uTechoAmbiente;
 uniform float uPixelJitter;
 uniform int   uEnableRipples;
 uniform float uRippleSpeed;
@@ -287,6 +299,9 @@ void main(){
   base = base * 0.5 - 0.65;
 
   float feed = base + (uDensity - 0.5) * 0.3;
+  // El techo de la mancha de fondo. Va ANTES de las ondas del clic a
+  // propósito: lo que se recorta es lo que sale solo, no lo que se pide.
+  feed = min(feed, uTechoAmbiente);
 
   float speed     = uRippleSpeed;
   float thickness = uRippleThickness;
@@ -353,6 +368,7 @@ const PixelBlast = ({
   antialias = true,
   patternScale = 2,
   patternDensity = 1,
+  techoAmbiente = 1,
   liquid = false,
   liquidStrength = 0.1,
   liquidRadius = 1,
@@ -440,6 +456,7 @@ const PixelBlast = ({
         uPixelSize: { value: pixelSize * renderer.getPixelRatio() },
         uScale: { value: patternScale },
         uDensity: { value: patternDensity },
+        uTechoAmbiente: { value: techoAmbiente },
         uPixelJitter: { value: pixelSizeJitter },
         uEnableRipples: { value: enableRipples ? 1 : 0 },
         uRippleSpeed: { value: rippleSpeed },
@@ -639,6 +656,7 @@ const PixelBlast = ({
       t.uniforms.uColor.value.set(color);
       t.uniforms.uScale.value = patternScale;
       t.uniforms.uDensity.value = patternDensity;
+      t.uniforms.uTechoAmbiente.value = techoAmbiente;
       t.uniforms.uPixelJitter.value = pixelSizeJitter;
       t.uniforms.uEnableRipples.value = enableRipples ? 1 : 0;
       t.uniforms.uRippleIntensity.value = rippleIntensityScale;
@@ -670,7 +688,7 @@ const PixelBlast = ({
     };
   }, [
     antialias, liquid, noiseAmount, pixelSize, patternScale, patternDensity, enableRipples,
-    rippleIntensityScale, rippleThickness, rippleSpeed, pixelSizeJitter, edgeFade, transparent,
+    rippleIntensityScale, rippleThickness, rippleSpeed, pixelSizeJitter, edgeFade, transparent, techoAmbiente,
     liquidStrength, liquidRadius, liquidWobbleSpeed, autoPauseOffscreen, variant, color, speed, maxPixelRatio,
     maxFps, tintColor, tintSelector,
   ]);
