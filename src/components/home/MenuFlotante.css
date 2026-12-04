@@ -24,51 +24,35 @@
   pointer-events: auto;
 }
 
-/* ── El velo ──────────────────────────────────────────────────────────── */
-.mf-velo {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: color-mix(in srgb, var(--background) 55%, transparent);
-  backdrop-filter: blur(2px);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.26s;
-}
-.mf[data-abierto="true"] .mf-velo {
-  opacity: 1;
-  pointer-events: auto;
-}
-
 /* ── La cápsula ───────────────────────────────────────────────────────── */
+/* EL ANCHO LO MANDA LA ESFERA, no las casillas. La de arriba va a sangre, así
+   que su diámetro ES el ancho de la cápsula; de ahí sale todo lo demás.
+   Escrito como una variable para no repetir el número en cuatro sitios y que
+   al cambiarlo no se descuadre la tapa. */
+.mf {
+  --mf-ancho: 48px;
+}
 .mf-raya {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 6px;
+  width: var(--mf-ancho);
+  /* Sin aire arriba: ahí es donde entra la esfera. */
+  padding: 0 0 6px;
   border: 1px solid var(--foreground);
   border-radius: 999px;
   background: var(--background);
-  /* La misma sombra blanda de siempre: separa la cápsula de lo que pase por
-     detrás sin dibujar un marco más. */
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
-}
-
-/* El corte antes de la flecha. Un pelo de línea, no un hueco: la flecha es de
-   la misma cápsula pero no es un destino, es volver sobre tus pasos, y eso se
-   dice separándola un poco. */
-.mf-raya-corte {
-  width: 18px;
-  height: 1px;
-  background: var(--foreground);
-  opacity: 0.22;
-  margin: 2px 0;
+  /* El recorte es lo que hace la tapa. La esfera es un círculo del ancho
+     entero pegado arriba, así que su mitad de arriba coincide exactamente con
+     la curva de la cápsula y la de abajo se queda dentro: el filo no se ve
+     cortado por ningún lado. */
+  overflow: hidden;
 }
 
 .mf-celda {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border: 0;
   border-radius: 50%;
   background: transparent;
@@ -79,33 +63,37 @@
   transition: background 0.16s, color 0.16s, transform 0.16s;
 }
 .mf-celda svg { width: 19px; height: 19px; }
-.mf-celda:hover { background: color-mix(in srgb, var(--foreground) 12%, transparent); }
 .mf-celda:active { transform: scale(0.92); }
-/* El panel abierto se marca en negativo, que es como se marca lo activo en el
-   resto de la página. */
-.mf-celda[data-activa="true"] {
-  background: var(--foreground);
-  color: var(--background);
-}
+
+/* CUÁL ESTÁ ABIERTO SE DICE CON LA TINTA, NO CON UN FONDO. El negativo —fondo
+   lleno y el dibujo en hueco— es como se marca lo activo en el resto de la
+   página, pero aquí metía una moneda de color dentro de una cápsula que
+   justamente no tiene más color que el de la esfera de arriba, y al pulsar
+   parecía que se encendía una bombilla. El que no está abierto se queda a
+   media tinta y el abierto a tinta entera: la misma información y ni una
+   forma más. */
+.mf-celda { opacity: 0.5; }
+.mf-celda:hover,
+.mf-celda[data-activa="true"] { opacity: 1; }
 
 /* ── El lanzador ──────────────────────────────────────────────────────── */
 .mf-lanzador {
   position: relative;
-  width: 46px;
-  height: 46px;
-  margin: 2px 0;
+  /* A sangre: ocupa el ancho entero de la cápsula y va pegado arriba. */
+  width: var(--mf-ancho);
+  aspect-ratio: 1 / 1;
+  flex: none;
+  margin-bottom: 4px;
   border: 0;
   border-radius: 50%;
   overflow: hidden;
   cursor: pointer;
   display: grid;
   place-items: center;
-  /* Por debajo del degradado, por si no hay WebGL: un botón oscuro con el
-     logo claro encima sigue siendo un botón. */
+  /* Por debajo del degradado, por si no hay WebGL: un botón oscuro con la
+     marca en claro encima sigue siendo un botón. */
   background: #1C1A16;
-  transition: transform 0.18s;
 }
-.mf-lanzador:active { transform: scale(0.93); }
 
 /* Las dos caras ocupan la misma casilla de la rejilla y se cruzan girando. */
 .mf-cara {
@@ -118,6 +106,22 @@
   transition: opacity 0.22s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .mf-cara svg { width: 18px; height: 18px; }
+/* La marca, recortada del archivo de la casa. Va de máscara y no de imagen
+   porque el SVG viene en negro y aquí tiene que leerse en claro sobre el
+   degradado. */
+.mf-cara-marca {
+  width: 56%;
+  height: 56%;
+  background: #F2EEE2;
+  -webkit-mask-image: url(/marca/logo.svg);
+  mask-image: url(/marca/logo.svg);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
 .mf-cara-aspa { opacity: 0; transform: rotate(-90deg) scale(0.7); }
 .mf[data-abierto="true"] .mf-cara-marca { opacity: 0; transform: rotate(90deg) scale(0.7); }
 .mf[data-abierto="true"] .mf-cara-aspa  { opacity: 1; transform: rotate(0) scale(1); }
@@ -169,12 +173,15 @@
   background: var(--background);
   color: var(--foreground);
   cursor: pointer;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
   transition: transform 0.16s, background 0.16s, color 0.16s;
 }
 .mf-burbuja:hover { transform: translateX(-4px); }
 .mf-burbuja:active { transform: scale(0.96); }
-.mf-burbuja[data-activa="true"] { background: var(--foreground); color: var(--background); }
+/* La categoría abierta, por el mismo camino que las casillas: a tinta entera
+   y las demás a media. Sin rellenos. */
+.mf-burbuja { opacity: 0.74; }
+.mf-burbuja:hover,
+.mf-burbuja[data-activa="true"] { opacity: 1; }
 
 .mf-esfera {
   position: relative;
@@ -203,12 +210,30 @@
   white-space: nowrap;
 }
 
+/* ── La flecha ────────────────────────────────────────────────────────── */
+/* Su propia esfera, debajo y aparte. Es la misma que llevan las páginas de
+   proyecto, para que volver arriba sea el mismo gesto en toda la web. */
+.mf-arriba {
+  width: var(--mf-ancho);
+  height: var(--mf-ancho);
+  border: 1px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--background);
+  color: var(--foreground);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.16s;
+}
+.mf-arriba svg { width: 17px; height: 17px; }
+.mf-arriba:hover { background: var(--foreground); color: var(--background); }
+.mf-arriba:active { transform: scale(0.93); }
+
 /* ── El teléfono ──────────────────────────────────────────────────────── */
 @media (max-width: 600px) {
-  .mf { right: 14px; bottom: 14px; gap: 10px; }
-  .mf-raya { gap: 2px; padding: 5px; }
-  .mf-celda { width: 36px; height: 36px; }
-  .mf-lanzador { width: 44px; height: 44px; }
+  .mf { right: 14px; bottom: 14px; gap: 8px; --mf-ancho: 46px; }
+  .mf-raya { gap: 2px; padding: 0 0 5px; }
+  .mf-celda { width: 34px; height: 34px; }
   .mf-globos { max-height: calc(100dvh - 190px); }
   .mf-esfera { width: 32px; height: 32px; }
   .mf-nombre { font-size: 13.5px; }

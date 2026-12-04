@@ -57,15 +57,15 @@ type Props = {
   lang: "es" | "en";
   /** Abrir una categoría: colocar su cápsula, abrir su panel y bajar a él. */
   onCategoria: (id: string) => void;
-  /** Abrir uno de los tres paneles sueltos. */
-  onPanel: (id: "about" | "cv" | "contacto") => void;
+  /** Abrir uno de los dos paneles sueltos. */
+  onPanel: (id: "about" | "contacto") => void;
   /** Cuál está abierto ahora, para marcarlo. */
   activo: string;
 };
 
 const ROTULOS = {
-  es: { about: "Sobre mí", cv: "CV", contacto: "Contacto", abrir: "Ver categorías", cerrar: "Cerrar", arriba: "Volver arriba" },
-  en: { about: "About", cv: "CV", contacto: "Contact", abrir: "See categories", cerrar: "Close", arriba: "Back to top" },
+  es: { about: "Sobre mí", contacto: "Contacto", abrir: "Ver categorías", cerrar: "Cerrar", arriba: "Volver arriba" },
+  en: { about: "About", contacto: "Contact", abrir: "See categories", cerrar: "Close", arriba: "Back to top" },
 };
 
 export default function MenuFlotante({ ver, lang, onCategoria, onPanel, activo }: Props) {
@@ -102,10 +102,12 @@ export default function MenuFlotante({ ver, lang, onCategoria, onPanel, activo }
 
   return (
     <div className="mf" data-ver={ver} data-abierto={abierto} ref={caja}>
-      {/* EL VELO. No tapa para oscurecer —apenas se ve—, sino para que el
-          primer toque fuera cierre el menú en vez de pulsar lo que haya
-          debajo, que es lo que convierte un menú abierto en una trampa. */}
-      <div className="mf-velo" onClick={() => setAbierto(false)} aria-hidden="true" />
+      {/* Aquí iba un velo que atenuaba la página al desplegar. Fuera: lo que
+          se abre son siete pastillas con su propio fondo y su propio filo, que
+          se leen igual de bien sin apagar lo de detrás, y oscurecer media
+          portada para enseñar un menú es cobrar muy caro por poco. Cerrar al
+          tocar fuera no se pierde con él —lo lleva el oyente de `pointerdown`
+          de más arriba—, así que lo único que se va es el gris. */}
 
       <ul className="mf-globos" hidden={!abierto}>
         {CATEGORIAS.map((c, i) => (
@@ -153,24 +155,11 @@ export default function MenuFlotante({ ver, lang, onCategoria, onPanel, activo }
       </ul>
 
       <div className="mf-raya">
-        <button type="button" className="mf-celda" data-activa={activo === "about"} onClick={() => onPanel("about")} aria-label={t.about}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <circle cx="12" cy="8" r="3.6" />
-            <path d="M4.8 20a7.2 7.2 0 0 1 14.4 0" />
-          </svg>
-        </button>
-
-        <button type="button" className="mf-celda" data-activa={activo === "cv"} onClick={() => onPanel("cv")} aria-label={t.cv}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M6 3h7l5 5v13H6z" />
-            <path d="M13 3v5h5" />
-            <path d="M9 13h6M9 17h4" />
-          </svg>
-        </button>
-
-        {/* EL LANZADOR. Es el único encendido de la cápsula, y a propósito: en
-            una fila de iconos del mismo color no hay nada que diga por dónde
-            empezar. El degradado lo dice sin escribirlo. */}
+        {/* EL LANZADOR, ARRIBA Y A SANGRE. Su esfera mide lo que mide la
+            cápsula y va pegada al filo de arriba, así que la tapa redonda de
+            la cápsula ES la esfera: no hay un botón dentro de una caja, hay
+            una caja que empieza siendo el botón. Por eso también es el único
+            con color; los otros dos cuelgan de él. */}
         <button
           ref={lanzador}
           type="button"
@@ -188,16 +177,23 @@ export default function MenuFlotante({ ver, lang, onCategoria, onPanel, activo }
           />
           {/* Las dos caras van las dos puestas y se cruzan girando. Cambiar una
               por otra se vería como un parpadeo; girando, el botón cuenta que
-              la X es el mismo botón al revés. */}
-          <span className="mf-cara mf-cara-marca">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/marca/logo-claro.svg" alt="" width="20" height="20" />
-          </span>
+              la X es el mismo botón al revés.
+              La marca va de RECORTE y no de imagen: el archivo es negro y
+              aquí tiene que verse del color del papel, igual que las figuras
+              de la portada. */}
+          <span className="mf-cara mf-cara-marca" aria-hidden="true" />
           <span className="mf-cara mf-cara-aspa">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </span>
+        </button>
+
+        <button type="button" className="mf-celda" data-activa={activo === "about"} onClick={() => onPanel("about")} aria-label={t.about}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.6" />
+            <path d="M4.8 20a7.2 7.2 0 0 1 14.4 0" />
+          </svg>
         </button>
 
         <button type="button" className="mf-celda" data-activa={activo === "contacto"} onClick={() => onPanel("contacto")} aria-label={t.contacto}>
@@ -206,21 +202,23 @@ export default function MenuFlotante({ ver, lang, onCategoria, onPanel, activo }
             <path d="M3.8 7.2 12 13l8.2-5.8" />
           </svg>
         </button>
-
-        <span className="mf-raya-corte" aria-hidden="true" />
-
-        <button
-          type="button"
-          className="mf-celda mf-arriba"
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          aria-label={t.arriba}
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <line x1="12" y1="19" x2="12" y2="5" />
-            <polyline points="5 12 12 5 19 12" />
-          </svg>
-        </button>
       </div>
+
+      {/* LA FLECHA, SUELTA Y EN SU PROPIA ESFERA. Estuvo un rato dentro de la
+          cápsula y no es de allí: las otras tres llevan a un sitio de la
+          página y esta deshace el camino. Separada se lee de un vistazo cuál
+          es cuál. */}
+      <button
+        type="button"
+        className="mf-arriba"
+        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        aria-label={t.arriba}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <line x1="12" y1="19" x2="12" y2="5" />
+          <polyline points="5 12 12 5 19 12" />
+        </svg>
+      </button>
     </div>
   );
 }
