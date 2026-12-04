@@ -90,6 +90,12 @@ const SERVICIOS: { id: string; figura: number; desliz: number; giro: number }[] 
 // dieciséis no hay manera de llevarlo en la cabeza.
 type Muro = {
   ruta: string;
+  /** Una card que no va a un proyecto sino a una CATEGORÍA entera. Abre su
+   *  panel aquí mismo en vez de navegar, que es lo que hacen las cápsulas y
+   *  los discos de oficio. La usa Iberdrola: eran tres trabajos sueltos en la
+   *  pared y son un cliente con una docena, así que una card los recoge y la
+   *  pared deja de contar tres veces lo mismo. */
+  categoria?: string;
   /** Una imagen, un vídeo en bucle o varias fotos turnándose. Una de las tres. */
   foto?: string;
   video?: string;
@@ -118,24 +124,28 @@ const PARED: Muro[] = [
   { ruta: "/motion/yelmo-cines", video: "/proyectos/yelmo-motion/cartel-vertical.mp4", formato: "720 / 1280", izq: 34, alto: 0, ancho: 28 },
   // El escaneo de una obra, el mismo clip que enseña la app funcionando en su
   // página. Ya estaba en el sitio, así que no pesa nada nuevo.
-  { ruta: "/motion/el-arte-del-miedo", video: "/proyectos/el-arte-del-miedo-motion/ejemplo-01.mp4", formato: "400 / 700", izq: 68, alto: 0, ancho: 28 },
+  // Elysium sube a la fila de arriba y el motion de El Arte del Miedo baja a
+  // su hueco: los dos se cambian el sitio, cada uno con su formato.
+  { ruta: "/3d/elysium", video: "/proyectos/elysium/logo.mp4", formato: "1 / 1", zoom: 1.06, izq: 68, alto: 0, ancho: 28 },
   // El vídeo de marca viene apaisado y aquí se pide de pie: `cover` recorta
   // por los lados, que en esta pieza es donde menos pasa nada.
-  { ruta: "/branding/yelmo-cines", video: "/archivo/yelmo-brand.mp4", formato: "4 / 5", izq: 58, alto: 14.9, ancho: 36 },
-  { ruta: "/branding/espacio-vacio", foto: "/archivo/espacio-vacio-movil.webp", formato: "661 / 900", fondo: "negro", encaje: "pie", izq: 4, alto: 26.4, ancho: 36 },
-  { ruta: "/branding/el-arte-del-miedo", foto: "/archivo/arte-del-miedo-cartel.webp", formato: "839 / 1100", izq: 36, alto: 41.1, ancho: 36 },
-  { ruta: "/branding/sala-equis", bucle: [1, 2, 3, 4, 5].map(n => `/archivo/equix-${n}.webp`), formato: "1100 / 880", izq: 2, alto: 55.2, ancho: 32 },
-  { ruta: "/fotografia/afiche-orquesta-tokio", foto: "/archivo/tokio-cabaret.webp", formato: "1100 / 764", izq: 56, alto: 55.2, ancho: 42 },
-  { ruta: "/fotografia/galeria-orquesta-tokio", foto: "/covers/orquesta-tokio-fotos.webp", formato: "1000 / 800", izq: 6, alto: 63.2, ancho: 42 },
-  { ruta: "/iberdrola/sistema-de-ilustraciones", foto: "/covers/sistema-ilustraciones.svg", formato: "1 / 1", fondo: "papel", izq: 62, alto: 64.2, ancho: 30 },
-  { ruta: "/iberdrola/infografias", foto: "/covers/infografias.webp", formato: "1 / 1", fondo: "papel", izq: 8, alto: 73.5, ancho: 30 },
-  { ruta: "/iberdrola/iconografia", foto: "/covers/iberdrola-iconografia.svg", formato: "1 / 1", fondo: "negro", izq: 46, alto: 73.5, ancho: 28 },
+  { ruta: "/branding/yelmo-cines", video: "/archivo/yelmo-brand.mp4", formato: "4 / 5", izq: 58, alto: 15, ancho: 36 },
+  { ruta: "/branding/espacio-vacio", foto: "/archivo/espacio-vacio-movil.webp", formato: "661 / 900", fondo: "negro", encaje: "pie", izq: 4, alto: 34.9, ancho: 36 },
+  { ruta: "/branding/el-arte-del-miedo", foto: "/archivo/arte-del-miedo-cartel.webp", formato: "839 / 1100", izq: 36, alto: 49.7, ancho: 36 },
+  { ruta: "/branding/sala-equis", bucle: [1, 2, 3, 4, 5].map(n => `/archivo/equix-${n}.webp`), formato: "1100 / 880", izq: 2, alto: 64, ancho: 32 },
+  { ruta: "/fotografia/afiche-orquesta-tokio", foto: "/archivo/tokio-cabaret.webp", formato: "1100 / 764", izq: 56, alto: 64, ancho: 42 },
+  { ruta: "/fotografia/galeria-orquesta-tokio", foto: "/covers/orquesta-tokio-fotos.webp", formato: "1000 / 800", izq: 6, alto: 72.1, ancho: 42 },
+  // IBERDROLA ENTERO EN UNA CARD. Los doce trabajos del cliente se ven en su
+  // panel, no aquí: tres piezas sueltas en la pared repetían el mismo verde
+  // corporativo y contaban peor lo que es, que es una relación larga con una
+  // marca y no tres encargos.
+  { ruta: "/iberdrola", categoria: "iberdrola", foto: "/archivo/iberdrola.webp", formato: "1 / 1", izq: 62, alto: 73.1, ancho: 32 },
   // La web de Elysium, con los símbolos en movimiento de su propia página.
-  { ruta: "/uiux/web-de-elysium", video: "/proyectos/elysium/simbolos-home-video.mp4", formato: "16 / 9", izq: 4, alto: 82.7, ancho: 44 },
-  { ruta: "/uiux/espacio-vacio", foto: "/archivo/espacio-vacio-app.webp", formato: "817 / 1100", izq: 58, alto: 82.1, ancho: 34 },
-  { ruta: "/uiux/el-arte-del-miedo", foto: "/covers/el-arte-del-miedo-app.webp", formato: "1000 / 800", izq: 6, alto: 90.4, ancho: 42 },
+  { ruta: "/uiux/web-de-elysium", video: "/proyectos/elysium/simbolos-home-video.mp4", formato: "16 / 9", izq: 4, alto: 82.5, ancho: 44 },
+  { ruta: "/uiux/espacio-vacio", foto: "/archivo/espacio-vacio-app.webp", formato: "817 / 1100", izq: 58, alto: 73.8, ancho: 34 },
+  { ruta: "/uiux/el-arte-del-miedo", foto: "/covers/el-arte-del-miedo-app.webp", formato: "1000 / 800", izq: 6, alto: 90.3, ancho: 42 },
   // Y el proyecto de Elysium, con su cabecera recortada en cuadrado.
-  { ruta: "/3d/elysium", video: "/proyectos/elysium/logo.mp4", formato: "1 / 1", zoom: 1.06, izq: 4, alto: 14.9, ancho: 38 },];
+  { ruta: "/motion/el-arte-del-miedo", video: "/proyectos/el-arte-del-miedo-motion/ejemplo-01.mp4", formato: "400 / 700", izq: 4, alto: 15, ancho: 38 },];
 
 // El nombre de cada pieza sale de la lista de proyectos, no se escribe aquí:
 // si un día se renombra un trabajo, el texto alternativo se entera.
@@ -152,21 +162,31 @@ const PARED: Muro[] = [
 //
 // `izq` y `alto` son la esquina del hueco y `ancho` lo que ocupa la figura,
 // todo en tanto por ciento del lienzo, como las piezas.
-const ADORNOS_PARED: { n: number; izq: number; alto: number; ancho: number; vueltas: number; acercar?: number }[] = [
-  // Seis y no siete: al entrar el Wrapped la pared se apretó y los huecos
-  // libres pasaron a ser seis. Cada una lleva un trazo distinto, alternando
-  // lado al bajar, y las coordenadas salen de MEDIR la pared ya montada y
-  // buscar los cuadrados que no pisa ninguna pieza. Si cambia el orden de
-  // PARED hay que volver a buscarlos: puestos a ojo acaban sobre un proyecto.
-  // Esta se desplaza la mitad que las demás: su hueco es el más justo de la
-  // pared y con el recorrido entero se metía bajo la pieza de al lado.
-  { n: 2, izq: 43.8, alto: 14.7, ancho: 12.5, vueltas: -0.7, acercar: 15 },
-  { n: 1, izq: 87.5, alto: 38.4, ancho: 12.5, vueltas: 0.6 },
-  { n: 6, izq: 0, alto: 40.9, ancho: 12.5, vueltas: -0.8 },
-  { n: 4, izq: 35.9, alto: 58.9, ancho: 12.5, vueltas: 0.9 },
-  { n: 3, izq: 78.1, alto: 73.1, ancho: 12.5, vueltas: 1.0 },
-  { n: 5, izq: 87.5, alto: 96.4, ancho: 12.5, vueltas: -1.1 },
+const ADORNOS_PARED: { n: number; izq: number; alto: number; ancho: number; vueltas: number; acercar?: number }[] =  [
+  // Un trazo distinto en cada hueco, alternando lado al bajar. Las
+  // coordenadas salen de MEDIR la pared ya montada: se busca el cuadrado que
+  // no pisa ninguna pieza EN TODO SU RECORRIDO, no solo en reposo, porque al
+  // bajar la figura se arrima treinta y cinco píxeles hacia el centro. Si
+  // cambia el orden de PARED hay que volver a buscarlos.
+  { n: 2, izq: 67.6, alto: 8.6, ancho: 12.5, vueltas: -0.7 },
+  { n: 1, izq: 43.4, alto: 32.0, ancho: 12.5, vueltas: 0.6 },
+  { n: 6, izq: 86.8, alto: 48.5, ancho: 12.5, vueltas: -0.8 },
+  { n: 4, izq: 0, alto: 56.0, ancho: 12.5, vueltas: 0.9 },
+  { n: 3, izq: 37.6, alto: 68.0, ancho: 12.5, vueltas: 1.0 },
+  { n: 5, izq: 86.8, alto: 96.3, ancho: 12.5, vueltas: -1.1 },
 ];
+
+// LO QUE VA DENTRO DE UNA PIEZA, que es lo mismo la lleve un enlace o un
+// botón: un vídeo mudo, una rueda de fotos o una imagen.
+function Contenido({ pieza, titulo }: { pieza: Muro; titulo: string }) {
+  // Mudo, en bucle y sin controles: en una pared esto es una imagen que se
+  // mueve, no algo que se ponga y se quite. Y `playsInline` porque sin él iOS
+  // lo abre a pantalla completa en cuanto arranca.
+  if (pieza.video) return <video src={pieza.video} muted loop autoPlay playsInline aria-hidden="true" />;
+  if (pieza.bucle) return <BucleDeFotos fotos={pieza.bucle} titulo={titulo} />;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={pieza.foto} alt={titulo} loading="lazy" />;
+}
 
 const TITULOS: Record<string, string> = Object.fromEntries(
   CATEGORIAS.flatMap(cat =>
@@ -437,31 +457,40 @@ export default function PanelSobreMi({
                   ["--sm-retraso" as string]: `${(i % 3) * 60}ms`,
                 }}
               >
-                <Link
-                  href={pieza.ruta}
-                  className={`sm-pieza${pieza.fondo ? ` es-fondo-${pieza.fondo}` : ""}${
-                    pieza.encaje ? ` es-encaje-${pieza.encaje}` : ""
-                  }`}
-                  data-paralaje={VAIVEN[i % VAIVEN.length]}
-                  style={{
-                    ["--sm-formato" as string]: pieza.formato,
-                    ["--sm-zoom" as string]: pieza.zoom ?? 1,
-                  }}
-                  aria-label={titulo}
-                >
-                  {pieza.video ? (
-                    // Mudo, en bucle y sin controles: en una pared esto es una
-                    // imagen que se mueve, no algo que se ponga y se quite. Y
-                    // `playsInline` porque sin él iOS lo abre a pantalla
-                    // completa en cuanto arranca.
-                    <video src={pieza.video} muted loop autoPlay playsInline aria-hidden="true" />
-                  ) : pieza.bucle ? (
-                    <BucleDeFotos fotos={pieza.bucle} titulo={titulo} />
-                  ) : (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img src={pieza.foto} alt={titulo} loading="lazy" />
-                  )}
-                </Link>
+                {/* Enlace si va a un proyecto, botón si abre una categoría:
+                    lo segundo no navega a ninguna parte, cambia el panel de
+                    esta misma página, y pintarlo como enlace prometería una
+                    dirección que no existe. Dentro va lo mismo en los dos. */}
+                {pieza.categoria ? (
+                  <button
+                    type="button"
+                    onClick={() => onCategoria?.(pieza.categoria!)}
+                    className="sm-pieza"
+                    data-paralaje={VAIVEN[i % VAIVEN.length]}
+                    style={{
+                      ["--sm-formato" as string]: pieza.formato,
+                      ["--sm-zoom" as string]: pieza.zoom ?? 1,
+                    }}
+                    aria-label={titulo}
+                  >
+                    <Contenido pieza={pieza} titulo={titulo} />
+                  </button>
+                ) : (
+                  <Link
+                    href={pieza.ruta}
+                    className={`sm-pieza${pieza.fondo ? ` es-fondo-${pieza.fondo}` : ""}${
+                      pieza.encaje ? ` es-encaje-${pieza.encaje}` : ""
+                    }`}
+                    data-paralaje={VAIVEN[i % VAIVEN.length]}
+                    style={{
+                      ["--sm-formato" as string]: pieza.formato,
+                      ["--sm-zoom" as string]: pieza.zoom ?? 1,
+                    }}
+                    aria-label={titulo}
+                  >
+                    <Contenido pieza={pieza} titulo={titulo} />
+                  </Link>
+                )}
               </div>
             );
           })}

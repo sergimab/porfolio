@@ -449,7 +449,7 @@
    entera, como una lámina, en vez de recolocarse y perder el dibujo. */
 .sm-archivo {
   position: relative;
-  aspect-ratio: 1024 / 3600;
+  aspect-ratio: 1024 / 3559;
   margin-top: 26px;
 }
 /* Hasta dónde llega la pieza antes de empezar a desvanecerse. Al 100 % no se
@@ -506,11 +506,24 @@
   initial-value: 0deg;
 }
 
+/* La card de categoría es un <button> y no un enlace, y el navegador le pone
+   su propia pinta: aspecto de botón del sistema y flecha en vez de mano. Con
+   esto las dos se comportan igual al mirarlas. */
+button.sm-pieza {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  font: inherit;
+}
+
 .sm-pieza {
   position: relative;
   display: block;
   border-radius: var(--r-pieza);
-  transition: filter 0.2s, --sm-rot 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  /* El giro, despacio. A 0,35 s la pieza daba un respingo al pasar el ratón
+     por encima: el gesto es que la pieza SE ASIENTE un poco torcida, no que
+     salte. A 0,9 s con una curva que frena al final se lee como peso. */
+  transition: filter 0.2s, --sm-rot 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* AL PASAR POR ENCIMA, la pieza se tuerce un poco. Los ángulos van en una
@@ -670,7 +683,7 @@
   .sm-herramientas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   /* El lienzo se hace más alto al estrecharse, que es lo que impide que las
      piezas se amontonen cuando todo encoge a la vez. */
-  .sm-archivo { aspect-ratio: 860 / 3370; }
+  .sm-archivo { aspect-ratio: 860 / 3332; }
 }
 
 @media (max-width: 600px) {
