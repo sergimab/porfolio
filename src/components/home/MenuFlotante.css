@@ -65,16 +65,13 @@
 .mf-celda svg { width: 19px; height: 19px; }
 .mf-celda:active { transform: scale(0.92); }
 
-/* CUÁL ESTÁ ABIERTO SE DICE CON LA TINTA, NO CON UN FONDO. El negativo —fondo
-   lleno y el dibujo en hueco— es como se marca lo activo en el resto de la
-   página, pero aquí metía una moneda de color dentro de una cápsula que
-   justamente no tiene más color que el de la esfera de arriba, y al pulsar
-   parecía que se encendía una bombilla. El que no está abierto se queda a
-   media tinta y el abierto a tinta entera: la misma información y ni una
-   forma más. */
-.mf-celda { opacity: 0.5; }
-.mf-celda:hover,
-.mf-celda[data-activa="true"] { opacity: 1; }
+/* NADA VA A MEDIA TINTA. Aquí hubo dos intentos de marcar el panel abierto:
+   un fondo lleno y, luego, bajarle la opacidad a los demás. El segundo tenía
+   un defecto que no se arregla afinando el número: la opacidad se aplica al
+   elemento entero, fondo incluido, así que lo que se veía no era un icono más
+   flojo, era una pastilla medio transparente con la página asomando por
+   detrás. Cuál está abierto ya lo cuentan la cápsula colocada en el hueco y
+   el propio panel, que es donde se mira. */
 
 /* ── El lanzador ──────────────────────────────────────────────────────── */
 .mf-lanzador {
@@ -177,11 +174,6 @@
 }
 .mf-burbuja:hover { transform: translateX(-4px); }
 .mf-burbuja:active { transform: scale(0.96); }
-/* La categoría abierta, por el mismo camino que las casillas: a tinta entera
-   y las demás a media. Sin rellenos. */
-.mf-burbuja { opacity: 0.74; }
-.mf-burbuja:hover,
-.mf-burbuja[data-activa="true"] { opacity: 1; }
 
 .mf-esfera {
   position: relative;
