@@ -465,9 +465,19 @@ const PixelBlast = ({
       const quad = new THREE.Mesh(quadGeom, material);
       scene.add(quad);
       const clock = new THREE.Clock();
+      // Una medida que no ha cambiado no se vuelve a poner. Rehacer los
+      // búferes de la tarjeta gráfica y volver a trazar el cuadro entero por
+      // un aviso que trae el mismo tamaño de antes es trabajo tirado, y en
+      // mitad de un scroll se ve como un parpadeo.
+      let anchoPuesto = 0;
+      let altoPuesto = 0;
+
       const setSize = () => {
         const w = container.clientWidth || 1;
         const h = container.clientHeight || 1;
+        if (w === anchoPuesto && h === altoPuesto) return;
+        anchoPuesto = w;
+        altoPuesto = h;
         renderer.setSize(w, h, false);
         uniforms.uResolution.value.set(renderer.domElement.width, renderer.domElement.height);
         if (threeRef.current?.composer)

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { apuntarAlVaiven } from "./vaiven";
 
 // QUE LAS COSAS APAREZCAN AL LLEGAR A ELLAS.
 //
@@ -87,35 +88,20 @@ export function useParalaje(ref: React.RefObject<HTMLElement | null>) {
     const piezas = Array.from(raiz.querySelectorAll<HTMLElement>("[data-paralaje]"));
     if (!piezas.length) return;
 
-    let raf = 0;
-    let pendiente = false;
-
-    const pintar = () => {
-      pendiente = false;
-      const alto = window.innerHeight;
-      for (const p of piezas) {
-        const r = p.getBoundingClientRect();
+    // Cada pieza se apunta al latido compartido con las figuras. Antes esto
+    // tenía su propio oyente y además medía y escribía pieza por pieza, que
+    // es lo que obligaba al navegador a rehacer la cuenta catorce veces por
+    // fotograma. Ver vaiven.ts.
+    const bajas = piezas.map(p => {
+      const fuerza = Number(p.dataset.paralaje) || 0;
+      return apuntarAlVaiven(p, (r, alto) => {
         // −0.5 abajo del todo, +0.5 arriba del todo. Centrado en cero para que
         // la pieza esté en su sitio justo cuando se la está mirando.
         const avance = 0.5 - (r.top + r.height / 2) / alto;
-        const fuerza = Number(p.dataset.paralaje) || 0;
         p.style.setProperty("--sm-desliz", `${(avance * fuerza).toFixed(1)}px`);
-      }
-    };
+      });
+    });
 
-    const alMover = () => {
-      if (pendiente) return;
-      pendiente = true;
-      raf = requestAnimationFrame(pintar);
-    };
-
-    pintar();
-    window.addEventListener("scroll", alMover, { passive: true });
-    window.addEventListener("resize", alMover);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", alMover);
-      window.removeEventListener("resize", alMover);
-    };
+    return () => bajas.forEach(baja => baja());
   }, [ref]);
 }

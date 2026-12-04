@@ -112,6 +112,34 @@
   will-change: transform;
 }
 
+/* EL MISMO MOVIMIENTO, PERO SIN PASAR POR JAVASCRIPT.
+   Donde el navegador sepa atar una animación al scroll, lo hace él y lo
+   mueve la tarjeta gráfica: el giro deja de depender de que al hilo
+   principal le dé tiempo, que es lo que en un móvil se ve a tirones.
+   Se anima `transform` entero y no las variables sueltas, y es a propósito:
+   una variable se interpola en el hilo principal y haría el viaje para nada.
+   Los extremos los deja puestos FiguraGirando; aquí solo está el camino.
+   Quien no la tenga sigue con el latido de vaiven.ts, igual que hasta ahora. */
+@keyframes fg-vaiven {
+  from {
+    transform: translateX(0) scale(1) rotate(var(--fg-reposo, 0deg));
+  }
+  to {
+    transform:
+      translateX(var(--fg-acercar, 0px))
+      scale(var(--fg-escala-fin, 1))
+      rotate(calc(var(--fg-reposo, 0deg) + var(--fg-vueltas, 0) * 360deg));
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .figura-girando {
+      animation: fg-vaiven linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
 /* ══ Quién soy ═══════════════════════════════════════════════════════════ */
 .sm-portada {
   position: relative;
@@ -120,7 +148,13 @@
   align-items: center;
   justify-content: flex-end;
   min-height: min(620px, 78vh);
-  padding-top: 40px;
+  /* SIN ALMOHADILLA ARRIBA Y CON UN MORDISCO ABAJO. La foto creció de 540 a
+     851 y la portada se fue entera hacia abajo. Los cuarenta de arriba suben
+     la foto; el margen negativo sube además el resumen, y no roba nada
+     porque el último quinto de la foto ya está desvanecido por la máscara:
+     lo que se acerca al texto es papel, no figura. */
+  padding-top: 0;
+  margin-bottom: -40px;
   isolation: isolate;
   /* El nombre es más ancho que la pantalla a propósito y va en una sola línea,
      así que lo que sobra se recorta aquí. `clip` y no `hidden`: hidden habría
@@ -707,7 +741,11 @@ button.sm-pieza {
      arriba abajo: nombre, foto, saludo. */
   .sm-portada {
     min-height: 0;
-    padding-top: 24px;
+    padding-top: 0;
+    /* Aquí el saludo va debajo de la foto, en el flujo, así que el mordisco
+       es la mitad: lo que se acerca al resumen es texto, no el filo
+       desvanecido de la imagen. */
+    margin-bottom: -20px;
     gap: 18px;
   }
   /* Arriba también aquí, y a un cuerpo que QUEPA. Iba a 16vw y a 375 px de

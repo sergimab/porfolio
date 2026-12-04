@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { FIGURAS } from "./figuras";
+import { apuntarAlVaiven } from "./vaiven";
 
 // UNA FIGURA QUE GIRA CON EL SCROLL.
 //
@@ -60,17 +61,57 @@ export default function FiguraGirando({
     // rejillas, para que todo el movimiento de la página se apague a la vez.
     const estrecho = window.matchMedia("(max-width: 700px)").matches;
 
-    let raf = 0;
-    let pendiente = false;
+    // ── LA CINTA DE SCROLL DEL NAVEGADOR, SI LA HAY ──────────────────────
+    //
+    // Mover una cosa con el scroll desde JavaScript tiene un techo que no
+    // depende de lo bien escrito que esté: el cálculo va en el hilo
+    // principal, y en un móvil el scroll por inercia no espera a nadie. Por
+    // muy barata que sea la cuenta, el giro llega un fotograma tarde y se ve
+    // a tirones.
+    //
+    // Los navegadores al día saben hacer esto solos: `animation-timeline:
+    // view()` le dice al compositor «gira esto según dónde esté en la
+    // pantalla», y lo mueve la tarjeta gráfica sin pasar por aquí. Entonces
+    // esta figura no se apunta al latido: deja los tres números puestos y se
+    // aparta.
+    //
+    // Lo que se le deja escrito son los EXTREMOS del recorrido, no la
+    // posición de ahora. El `@keyframes` del CSS los interpola.
+    //
+    // Donde no exista, sigue el camino de siempre. Lo que falta en un
+    // navegador viejo es finura, nunca el movimiento.
+    const haycinta =
+      typeof CSS !== "undefined" &&
+      typeof CSS.supports === "function" &&
+      CSS.supports("animation-timeline", "view()");
+
+    if (haycinta) {
+      el.style.setProperty("--fg-vueltas", String(vueltas));
+      if (!estrecho && (acercar || escala)) {
+        if (acercar) {
+          // El lado hacia el que se arrima se decide UNA vez, con la figura
+          // quieta y antes de que nada la haya movido. Es un dato fijo de
+          // dónde está colgada, no algo que cambie al bajar.
+          const r = el.getBoundingClientRect();
+          const hacia = Math.sign(window.innerWidth / 2 - (r.left + r.width / 2)) || 1;
+          el.style.setProperty("--fg-acercar", `${acercar * hacia}px`);
+        }
+        if (escala) el.style.setProperty("--fg-escala-fin", `${1 + escala}`);
+      }
+      return;
+    }
+
     // Lo que la figura lleva movido en horizontal. Hace falta recordarlo para
     // poder descontarlo al medir; ver más abajo.
     let desvio = 0;
 
-    const pintar = () => {
-      pendiente = false;
-      const r = el.getBoundingClientRect();
+    // No mide: el latido compartido le pasa su rectángulo ya medido y el alto
+    // de la ventana, y aquí dentro solo se escribe. Medir aquí volvería a
+    // encadenar medida y escritura treinta veces por fotograma, que es de
+    // donde salían los trompicones del móvil. Ver vaiven.ts.
+    const pintar = (r: DOMRect, altoVentana: number) => {
       // 0 cuando la figura entra por abajo, 1 cuando sale por arriba.
-      const avance = 1 - (r.top + r.height / 2) / window.innerHeight;
+      const avance = 1 - (r.top + r.height / 2) / altoVentana;
       el.style.setProperty("--fg-giro", `${avance * vueltas * 360}deg`);
 
       if (estrecho || (!acercar && !escala)) return;
@@ -105,6 +146,9 @@ export default function FiguraGirando({
         // cambiaba de signo, volvía atrás, lo cruzaba otra vez... y acababa
         // vibrando. Restando el desvío se decide siempre desde su sitio.
         const centroQuieto = r.left + r.width / 2 - desvio;
+        // `innerWidth` y no `clientWidth`: el primero se contesta de memoria y
+        // el segundo obliga a recalcular la página, que es justo lo que no
+        // puede pasar dentro del tiempo de pintar.
         const hacia = Math.sign(window.innerWidth / 2 - centroQuieto) || 1;
         desvio = centrado * acercar * hacia;
         el.style.setProperty("--fg-x", `${desvio.toFixed(1)}px`);
@@ -114,23 +158,7 @@ export default function FiguraGirando({
       }
     };
 
-    const alMover = () => {
-      // Un solo cálculo por fotograma. El scroll dispara muchos más eventos que
-      // fotogramas tiene la pantalla, y hacer la cuenta en todos ellos es
-      // trabajo que nadie llega a ver.
-      if (pendiente) return;
-      pendiente = true;
-      raf = requestAnimationFrame(pintar);
-    };
-
-    pintar();
-    window.addEventListener("scroll", alMover, { passive: true });
-    window.addEventListener("resize", alMover);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", alMover);
-      window.removeEventListener("resize", alMover);
-    };
+    return apuntarAlVaiven(el, pintar);
   }, [vueltas, acercar, escala]);
 
   const f = FIGURAS.find(x => x.n === n) ?? FIGURAS[0];

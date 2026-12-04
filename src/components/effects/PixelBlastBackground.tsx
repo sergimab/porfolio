@@ -59,7 +59,32 @@ export default function PixelBlastBackground() {
   const color = theme === "dark" ? "#F2EEE2" : "#1C1A16";
 
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 0, pointerEvents: "none" }} aria-hidden="true">
+    <div
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        width: "100%",
+        // EL ALTO GRANDE, NO EL DE AHORA MISMO.
+        //
+        // Con `inset: 0` el lienzo medía la ventana, y en un teléfono la
+        // ventana cambia de alto mientras se baja: la barra de direcciones se
+        // esconde al bajar y vuelve al subir. Cada uno de esos movimientos
+        // redimensionaba el lienzo, que rehace los búferes de la tarjeta
+        // gráfica y vuelve a trazar el cuadro entero. Eso es el parpadeo del
+        // fondo al hacer scroll, y además compite con el scroll justo cuando
+        // más falta hace la máquina.
+        //
+        // `lvh` es el alto de la ventana CON LA BARRA ESCONDIDA, que es el
+        // mayor de los dos y no cambia nunca. Así el lienzo se mide una vez:
+        // cuando la barra está puesta sobra un poco por abajo, y como es un
+        // fondo de puntos sin arriba ni abajo, no se nota.
+        height: "100lvh",
+        zIndex: 0,
+        pointerEvents: "none",
+      }}
+      aria-hidden="true"
+    >
       <PixelBlast
         variant="square"
         pixelSize={2}
