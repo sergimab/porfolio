@@ -332,6 +332,16 @@
 @keyframes dz-asomar {
   to { width: calc(var(--dz-cuerpo) + var(--dz-asoma)); }
 }
+/* La vuelta, al pulsar la X: el mismo recorrido del revés y algo más rápida,
+   porque esconder algo no necesita presentarse. La cápsula no se va hasta que
+   esto termina; el componente mide lo mismo que dura aquí. */
+.dz-pestana.se-recoge {
+  animation: dz-recoger 0.26s cubic-bezier(0.4, 0, 0.9, 0.5) forwards;
+}
+@keyframes dz-recoger {
+  from { width: calc(var(--dz-cuerpo) + var(--dz-asoma)); }
+  to   { width: var(--dz-cuerpo); }
+}
 /* Quien pide menos movimiento la ve ya puesta. */
 @media (prefers-reduced-motion: reduce) {
   .dz-pestana {
@@ -357,7 +367,10 @@
   cursor: pointer;
   transition: transform 0.16s;
 }
-.dz-quitar svg { width: 15px; height: 15px; }
+/* Un pelín hacia dentro. Matemáticamente estaba centrada, pero a la izquierda
+   tiene el filo curvo de la cápsula y a la derecha el de la pestaña, que cierra
+   más cerca: el ojo lee más aire por el lado de la cápsula del que hay. */
+.dz-quitar svg { width: 15px; height: 15px; transform: translateX(-3px); }
 .dz-quitar:hover { transform: scale(1.12); }
 .dz-quitar:active { transform: scale(0.9); }
 .dz-quitar:focus-visible { outline: var(--foco); outline-offset: 2px; }

@@ -718,6 +718,27 @@ export default function SkillDrop() {
     return () => { ro.disconnect(); cleanup?.(); cancelAnimationFrame(rafRef.current); };
   }, [startPhysics]);
 
+  // LA PESTAÑA SE RECOGE ANTES DE QUE LA CÁPSULA SE VAYA. Si se quitan a la vez
+  // el gesto se pierde: desaparecen dos cosas de golpe y no se ve que una
+  // estuviera metida debajo de la otra. Primero vuelve a esconderse bajo la
+  // cápsula y, acabado eso, la cápsula cae al muro.
+  const [recogiendo, setRecogiendo] = useState(false);
+  // Un pelo más que los 260ms de la animación: justo con el mismo número la
+  // cápsula se iba con la pestaña a medio camino y se veía el salto.
+  const RECOGIDA_MS = 310;
+
+  const esconderYQuitar = () => {
+    if (recogiendo) return;
+    setRecogiendo(true);
+    // Quien pide menos movimiento no tiene animación que esperar.
+    const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.setTimeout(() => {
+      setSelectedPanel(PANEL_DE_CASA);
+      handleReset();
+      setRecogiendo(false);
+    }, quieto ? 0 : RECOGIDA_MS);
+  };
+
   const handleReset = async () => {
     const id = dropped;
     if (!id || resettingRef.current) return;
@@ -1040,11 +1061,15 @@ export default function SkillDrop() {
                     sin caja ni fondo: el blanco más pequeño de toda la
                     pantalla justo para la única acción que deshace algo. */}
                 {!falling && (
-                  <span className="dz-pestana" style={{ ["--dz-alto" as string]: `${PILL_H}px`, ["--dz-cuerpo" as string]: `${PILL_W}px` }}>
+                  <span
+                    className={`dz-pestana${recogiendo ? " se-recoge" : ""}`}
+                    style={{ ["--dz-alto" as string]: `${PILL_H}px`, ["--dz-cuerpo" as string]: `${PILL_W}px` }}
+                  >
                     <button
                       type="button"
                       className="dz-quitar"
-                      onClick={() => { setSelectedPanel(PANEL_DE_CASA); handleReset(); }}
+                      disabled={recogiendo}
+                      onClick={esconderYQuitar}
                       aria-label={lang === "en" ? "Remove" : "Quitar"}
                     >
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
