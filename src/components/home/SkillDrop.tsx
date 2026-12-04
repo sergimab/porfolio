@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import type MatterTypes from "matter-js";
 import BounceCards from "./BounceCards";
-import BackToTop from "@/components/layout/BackToTop";
+import MenuFlotante from "./MenuFlotante";
 import DropcapTitle from "@/components/shared/DropcapTitle";
 import PanelSobreMi from "@/components/sobre-mi/Panel";
 import MarcoHormigas from "@/components/shared/MarcoHormigas";
@@ -223,6 +223,10 @@ export default function SkillDrop() {
   // aquí y no en cada atajo para que abrir uno cierre el otro: dos menús
   // abiertos a la vez se solaparían, que están a diez píxeles.
   const [atajoMenu, setAtajoMenu] = useState<"mail"|"tel"|null>(null);
+  // La rejilla de arriba —casillas y cápsulas— y si ya se ha perdido de vista.
+  // Es lo que enciende el menú de abajo. Ver MenuFlotante.
+  const rejillaRef = useRef<HTMLDivElement>(null);
+  const [lejosDeArriba, setLejosDeArriba] = useState(false);
 
   const handleContactSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
@@ -753,6 +757,24 @@ export default function SkillDrop() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedPanel]);
 
+  // ¿SIGUE A LA VISTA LO DE ARRIBA? De eso depende que aparezca el menú de
+  // abajo, y se pregunta por el sitio que ocupan las dos cosas con las que se
+  // navega —las tres casillas y el montón de cápsulas—, que es la rejilla
+  // entera. Con un observador y no con un número de píxeles: el alto de esa
+  // rejilla cambia con la ventana y con el idioma, así que cualquier umbral
+  // escrito a mano estaría mal en casi todas las pantallas.
+  useEffect(() => {
+    const rejilla = rejillaRef.current;
+    if (!rejilla) return;
+    if (typeof IntersectionObserver === "undefined") return;
+    const obs = new IntersectionObserver(
+      ([e]) => setLejosDeArriba(!e.isIntersecting && e.boundingClientRect.top < 0),
+      { threshold: 0 }
+    );
+    obs.observe(rejilla);
+    return () => obs.disconnect();
+  }, []);
+
   // On mobile, jump down to the panel content when a tile is tapped —
   // it lives below the fold otherwise.
   const scrollToPanel = () => {
@@ -765,7 +787,7 @@ export default function SkillDrop() {
 
   return (
     <div className="skill-drop">
-      <div className="skill-grid">
+      <div className="skill-grid" ref={rejillaRef}>
 
         {/* "Sobre mí / Redes / CV" — first in DOM → top on mobile.
             height es dinámico (JS iguala ambas cajas); el resto en CSS. */}
@@ -1150,7 +1172,17 @@ export default function SkillDrop() {
 
       </div>
 
-      <BackToTop />
+      {/* Aquí no va el botón suelto de volver arriba: lo lleva dentro el menú.
+          Dos cosas redondas flotando en la misma esquina, parecidas y de
+          distinta familia, se leen como un descuido. En las páginas de
+          proyecto, donde no hay menú, el botón sigue yendo solo. */}
+      <MenuFlotante
+        ver={lejosDeArriba}
+        lang={lang}
+        activo={selectedPanel}
+        onCategoria={colocarCapsula}
+        onPanel={id => { setSelectedPanel(id); scrollToPanel(); }}
+      />
 
     </div>
   );

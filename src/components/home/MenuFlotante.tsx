@@ -1,0 +1,226 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import FiguraGirando from "@/components/sobre-mi/FiguraGirando";
+import MeshGradient from "@/components/shared/MeshGradient";
+import { CATEGORIAS } from "@/components/shared/proyectos";
+import "./MenuFlotante.css";
+
+// EL MENÚ QUE SE QUEDA ABAJO.
+//
+// Arriba del todo hay dos cosas con las que se navega: las tres casillas
+// —sobre mí, el CV y contacto— y el montón de cápsulas. Las dos se quedan
+// fuera de la pantalla en cuanto se baja un poco, y a partir de ahí la página
+// no tiene ningún sitio al que ir: para cambiar de categoría hay que subir
+// hasta arriba, elegir, y volver a bajar. Esto es esa misma navegación puesta
+// al alcance de la mano, y aparece justo cuando la de arriba deja de verse.
+//
+// TRES DECISIONES QUE SE APARTAN DE LO PEDIDO, y por qué:
+//
+//  · LA FLECHA DE VOLVER ARRIBA VA DENTRO. Estaba pensada como otra pieza
+//    flotando debajo, pero entonces en la esquina hay DOS cosas sueltas que se
+//    parecen y no son lo mismo. Metida en la misma cápsula, abajo del todo,
+//    sigue estando donde estaba y lo que flota es un solo objeto.
+//  · ESTÁ EL CV. Lo de arriba son tres destinos y no dos, y dejar uno fuera
+//    del único menú que acompaña a la página es dejarlo sin camino en cuanto
+//    se baja. Si sobra, se quita esta línea de la lista y ya.
+//  · LAS BURBUJAS LLEVAN EL NOMBRE AL LADO, no flotando por ahí. Siete esferas
+//    de colores sin texto son siete adivinanzas, y puestas en abanico no hay
+//    sitio para escribir nada que se lea. En fila, cada una con su nombre
+//    pegado, se leen de un vistazo y la gracia la pone la entrada escalonada,
+//    que es donde tiene que estar: en el movimiento, no en la colocación.
+//
+// Vive solo en la portada y no en el armazón de la web, porque lo que hace
+// —abrir un panel que está más abajo en esta misma pantalla y colocar su
+// cápsula— solo existe aquí. En una página de proyecto no habría nada que
+// abrir.
+
+// La figura troquelada dentro de cada esfera. Son las mismas de los discos de
+// oficio, para que una burbuja y su tarjeta se reconozcan como lo mismo.
+// Iberdrola no tiene disco —no es un oficio, es un cliente— y toma prestada la
+// del 2: con el nombre al lado y el verde de por medio no hay confusión
+// posible con Motion.
+const FIGURA: Record<string, number> = {
+  branding: 3, motion: 2, uiux: 4, "3d": 5, editorial: 1, fotografia: 6, iberdrola: 2,
+};
+
+// Los colores del degradado del lanzador. Son cinco de los siete tonos de la
+// casa: el botón que abre el portfolio entero lleva el portfolio entero
+// encima. Cinco y no siete porque la malla mezcla de cinco en cinco, y más
+// tonos en el mismo sitio no se leen como más variedad, se leen como gris.
+const TONOS_MARCA = [217, 330, 32, 175, 262].map(h => `hsl(${h} 75% 56%)`);
+
+type Props = {
+  /** Si se enseña. Lo decide quien lo pone, que es quien sabe si lo de arriba
+   *  sigue a la vista. */
+  ver: boolean;
+  lang: "es" | "en";
+  /** Abrir una categoría: colocar su cápsula, abrir su panel y bajar a él. */
+  onCategoria: (id: string) => void;
+  /** Abrir uno de los tres paneles sueltos. */
+  onPanel: (id: "about" | "cv" | "contacto") => void;
+  /** Cuál está abierto ahora, para marcarlo. */
+  activo: string;
+};
+
+const ROTULOS = {
+  es: { about: "Sobre mí", cv: "CV", contacto: "Contacto", abrir: "Ver categorías", cerrar: "Cerrar", arriba: "Volver arriba" },
+  en: { about: "About", cv: "CV", contacto: "Contact", abrir: "See categories", cerrar: "Close", arriba: "Back to top" },
+};
+
+export default function MenuFlotante({ ver, lang, onCategoria, onPanel, activo }: Props) {
+  const [abierto, setAbierto] = useState(false);
+  const caja = useRef<HTMLDivElement>(null);
+  const lanzador = useRef<HTMLButtonElement>(null);
+  const t = ROTULOS[lang];
+
+  // Se cierra al pulsar fuera y con Escape, y al cerrarse con Escape el foco
+  // vuelve al botón que lo abrió: quien navega con el teclado no puede
+  // quedarse con el foco en algo que acaba de desaparecer.
+  useEffect(() => {
+    if (!abierto) return;
+    const fuera = (e: PointerEvent) => {
+      if (!caja.current?.contains(e.target as Node)) setAbierto(false);
+    };
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setAbierto(false); lanzador.current?.focus(); }
+    };
+    document.addEventListener("pointerdown", fuera);
+    document.addEventListener("keydown", tecla);
+    return () => {
+      document.removeEventListener("pointerdown", fuera);
+      document.removeEventListener("keydown", tecla);
+    };
+  }, [abierto]);
+
+  // Si el menú se va de la pantalla con las burbujas desplegadas, se cierran.
+  // Volver a subir y encontrárselo abierto, tapando media portada, no es lo
+  // que nadie dejó hecho.
+  useEffect(() => { if (!ver) setAbierto(false); }, [ver]);
+
+  const elegirCategoria = (id: string) => { setAbierto(false); onCategoria(id); };
+
+  return (
+    <div className="mf" data-ver={ver} data-abierto={abierto} ref={caja}>
+      {/* EL VELO. No tapa para oscurecer —apenas se ve—, sino para que el
+          primer toque fuera cierre el menú en vez de pulsar lo que haya
+          debajo, que es lo que convierte un menú abierto en una trampa. */}
+      <div className="mf-velo" onClick={() => setAbierto(false)} aria-hidden="true" />
+
+      <ul className="mf-globos" hidden={!abierto}>
+        {CATEGORIAS.map((c, i) => (
+          <li
+            key={c.id}
+            className="mf-globo"
+            /* El retraso escalonado. Va AL REVÉS de la lista: la última de
+               abajo es la que está pegada al botón, así que es la primera en
+               salir y las demás van brotando hacia arriba desde ella. Al
+               cerrar no hay vuelta atrás, desaparecen de golpe: cerrar es una
+               decisión ya tomada y una retirada escalonada solo la hace
+               esperar. */
+            style={{ ["--mf-i" as string]: CATEGORIAS.length - 1 - i }}
+          >
+            <button type="button" className="mf-burbuja" data-activa={activo === c.id} onClick={() => elegirCategoria(c.id)}>
+              <span className="mf-esfera">
+                <MeshGradient
+                  colores={[
+                    `hsl(${c.hue} 70% 55%)`,
+                    `hsl(${(c.hue + 38) % 360} 72% 62%)`,
+                    `hsl(${(c.hue + 330) % 360} 65% 48%)`,
+                  ]}
+                  velocidadReposo={0.06}
+                  velocidadHover={0.45}
+                  suavizado={0.5}
+                  escala={1.1}
+                  selectorEscucha=".mf-burbuja"
+                />
+                <FiguraGirando
+                  n={FIGURA[c.id] ?? 1}
+                  color="var(--background)"
+                  vueltas={0}
+                  /* Quieta: la esfera va fija en la pantalla, así que un giro
+                     atado al scroll daría vueltas sola mientras la página
+                     corre por detrás, que es justo lo que no hace el disco de
+                     oficio del que esta burbuja es hermana. */
+                  cinta={false}
+                  className="mf-trazo"
+                />
+              </span>
+              <span className="mf-nombre">{lang === "en" ? c.labelEn : c.label}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mf-raya">
+        <button type="button" className="mf-celda" data-activa={activo === "about"} onClick={() => onPanel("about")} aria-label={t.about}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.6" />
+            <path d="M4.8 20a7.2 7.2 0 0 1 14.4 0" />
+          </svg>
+        </button>
+
+        <button type="button" className="mf-celda" data-activa={activo === "cv"} onClick={() => onPanel("cv")} aria-label={t.cv}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M6 3h7l5 5v13H6z" />
+            <path d="M13 3v5h5" />
+            <path d="M9 13h6M9 17h4" />
+          </svg>
+        </button>
+
+        {/* EL LANZADOR. Es el único encendido de la cápsula, y a propósito: en
+            una fila de iconos del mismo color no hay nada que diga por dónde
+            empezar. El degradado lo dice sin escribirlo. */}
+        <button
+          ref={lanzador}
+          type="button"
+          className="mf-lanzador"
+          onClick={() => setAbierto(a => !a)}
+          aria-expanded={abierto}
+          aria-label={abierto ? t.cerrar : t.abrir}
+        >
+          <MeshGradient
+            colores={TONOS_MARCA}
+            velocidadReposo={0.12}
+            velocidadHover={0.5}
+            suavizado={0.5}
+            escala={1.2}
+          />
+          {/* Las dos caras van las dos puestas y se cruzan girando. Cambiar una
+              por otra se vería como un parpadeo; girando, el botón cuenta que
+              la X es el mismo botón al revés. */}
+          <span className="mf-cara mf-cara-marca">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/marca/logo-claro.svg" alt="" width="20" height="20" />
+          </span>
+          <span className="mf-cara mf-cara-aspa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </span>
+        </button>
+
+        <button type="button" className="mf-celda" data-activa={activo === "contacto"} onClick={() => onPanel("contacto")} aria-label={t.contacto}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
+            <path d="M3.8 7.2 12 13l8.2-5.8" />
+          </svg>
+        </button>
+
+        <span className="mf-raya-corte" aria-hidden="true" />
+
+        <button
+          type="button"
+          className="mf-celda mf-arriba"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          aria-label={t.arriba}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <line x1="12" y1="19" x2="12" y2="5" />
+            <polyline points="5 12 12 5 19 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,215 @@
+/* EL MENÚ QUE SE QUEDA ABAJO. Ver MenuFlotante.tsx para el porqué de cada
+   pieza; aquí está solo cómo se ve. */
+
+.mf {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  /* ENTRA DESDE ABAJO Y SE VA POR ABAJO, no se enciende y se apaga. Aparecer
+     de la nada en medio de la pantalla da un respingo; subiendo desde el filo
+     se entiende de dónde ha salido. */
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition: opacity 0.26s, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mf[data-ver="true"] {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* ── El velo ──────────────────────────────────────────────────────────── */
+.mf-velo {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--background) 55%, transparent);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.26s;
+}
+.mf[data-abierto="true"] .mf-velo {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ── La cápsula ───────────────────────────────────────────────────────── */
+.mf-raya {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--foreground);
+  border-radius: 999px;
+  background: var(--background);
+  /* La misma sombra blanda de siempre: separa la cápsula de lo que pase por
+     detrás sin dibujar un marco más. */
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+
+/* El corte antes de la flecha. Un pelo de línea, no un hueco: la flecha es de
+   la misma cápsula pero no es un destino, es volver sobre tus pasos, y eso se
+   dice separándola un poco. */
+.mf-raya-corte {
+  width: 18px;
+  height: 1px;
+  background: var(--foreground);
+  opacity: 0.22;
+  margin: 2px 0;
+}
+
+.mf-celda {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--foreground);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.16s, color 0.16s, transform 0.16s;
+}
+.mf-celda svg { width: 19px; height: 19px; }
+.mf-celda:hover { background: color-mix(in srgb, var(--foreground) 12%, transparent); }
+.mf-celda:active { transform: scale(0.92); }
+/* El panel abierto se marca en negativo, que es como se marca lo activo en el
+   resto de la página. */
+.mf-celda[data-activa="true"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+/* ── El lanzador ──────────────────────────────────────────────────────── */
+.mf-lanzador {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  margin: 2px 0;
+  border: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  /* Por debajo del degradado, por si no hay WebGL: un botón oscuro con el
+     logo claro encima sigue siendo un botón. */
+  background: #1C1A16;
+  transition: transform 0.18s;
+}
+.mf-lanzador:active { transform: scale(0.93); }
+
+/* Las dos caras ocupan la misma casilla de la rejilla y se cruzan girando. */
+.mf-cara {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  color: #F2EEE2;
+  transition: opacity 0.22s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mf-cara svg { width: 18px; height: 18px; }
+.mf-cara-aspa { opacity: 0; transform: rotate(-90deg) scale(0.7); }
+.mf[data-abierto="true"] .mf-cara-marca { opacity: 0; transform: rotate(90deg) scale(0.7); }
+.mf[data-abierto="true"] .mf-cara-aspa  { opacity: 1; transform: rotate(0) scale(1); }
+
+/* ── Las burbujas ─────────────────────────────────────────────────────── */
+.mf-globos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  /* Si no caben —un teléfono bajo, siete categorías—, la lista rueda por
+     dentro en vez de salirse por arriba de la pantalla. */
+  max-height: calc(100dvh - 220px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.mf-globos::-webkit-scrollbar { display: none; }
+.mf-globos[hidden] { display: none; }
+
+.mf-globo {
+  opacity: 0;
+  transform: translateX(14px) scale(0.86);
+  animation: mf-brotar 0.42s cubic-bezier(0.22, 1.2, 0.4, 1) forwards;
+  /* El escalonado. El índice lo escribe el componente contando desde la de
+     abajo, que es la que sale primero por ser la que toca el botón. */
+  animation-delay: calc(var(--mf-i, 0) * 38ms);
+}
+@keyframes mf-brotar {
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+/* Quien pide menos movimiento las ve puestas, sin brotar. */
+@media (prefers-reduced-motion: reduce) {
+  .mf-globo { opacity: 1; transform: none; animation: none; }
+  .mf { transition: opacity 0.2s; transform: none; }
+}
+
+.mf-burbuja {
+  display: flex;
+  align-items: center;
+  flex-direction: row-reverse;
+  gap: 8px;
+  padding: 4px 4px 4px 14px;
+  border: 1px solid var(--foreground);
+  border-radius: 999px;
+  background: var(--background);
+  color: var(--foreground);
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
+  transition: transform 0.16s, background 0.16s, color 0.16s;
+}
+.mf-burbuja:hover { transform: translateX(-4px); }
+.mf-burbuja:active { transform: scale(0.96); }
+.mf-burbuja[data-activa="true"] { background: var(--foreground); color: var(--background); }
+
+.mf-esfera {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--foreground);
+}
+/* El trazo, troquelado del color del papel sobre el degradado. Es el mismo
+   recurso que la figura de los discos de oficio, a su tamaño. */
+.mf-trazo {
+  position: relative;
+  z-index: 2;
+  width: 76%;
+  height: 76%;
+}
+
+.mf-nombre {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* ── El teléfono ──────────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .mf { right: 14px; bottom: 14px; gap: 10px; }
+  .mf-raya { gap: 2px; padding: 5px; }
+  .mf-celda { width: 36px; height: 36px; }
+  .mf-lanzador { width: 44px; height: 44px; }
+  .mf-globos { max-height: calc(100dvh - 190px); }
+  .mf-esfera { width: 32px; height: 32px; }
+  .mf-nombre { font-size: 13.5px; }
+}
