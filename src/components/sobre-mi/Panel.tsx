@@ -421,6 +421,9 @@ export default function PanelSobreMi({
                       n={s.figura}
                       color="var(--sm-carton)"
                       vueltas={0.5}
+                      // Dentro de un disco recortado la cinta del navegador no
+                      // vale: mediría respecto al disco. Ver FiguraGirando.
+                      cinta={false}
                       className="sm-servicio-hueco"
                     />
                   </span>

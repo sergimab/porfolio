@@ -97,7 +97,14 @@ export function useParalaje(ref: React.RefObject<HTMLElement | null>) {
       return apuntarAlVaiven(p, (r, alto) => {
         // −0.5 abajo del todo, +0.5 arriba del todo. Centrado en cero para que
         // la pieza esté en su sitio justo cuando se la está mirando.
-        const avance = 0.5 - (r.top + r.height / 2) / alto;
+        //
+        // Y ACOTADO A ESE TRAMO. Sin tope, una pieza que está cuatro
+        // pantallas más abajo da un avance de −4 y se desplaza cientos de
+        // píxeles: entra en pantalla desde donde no le toca y se coloca de
+        // un salto, que es parte de los tirones que se veían al bajar. Fuera
+        // de la pantalla el paralaje no tiene nada que contar, así que se
+        // queda esperando en su extremo.
+        const avance = Math.max(-0.5, Math.min(0.5, 0.5 - (r.top + r.height / 2) / alto));
         p.style.setProperty("--sm-desliz", `${(avance * fuerza).toFixed(1)}px`);
       });
     });

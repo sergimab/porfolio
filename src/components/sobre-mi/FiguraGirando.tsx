@@ -25,6 +25,7 @@ export default function FiguraGirando({
   vueltas = 1,
   acercar = 0,
   escala = 0,
+  cinta = true,
   className,
   style,
 }: {
@@ -42,6 +43,14 @@ export default function FiguraGirando({
   /** Cuánto crece o encoge, en tanto por uno. 0,3 la deja un tercio más
    *  grande al final del recorrido; -0,3, un tercio más pequeña. */
   escala?: number;
+  /** Si puede usar la cinta de scroll del navegador. Hay que decirle que NO
+   *  cuando la figura va dentro de una caja recortada —los discos de oficio
+   *  llevan `overflow: hidden` para redondearse—, porque entonces la cinta
+   *  mide respecto a esa caja y no respecto a la página: la figura nunca se
+   *  mueve dentro del disco, así que se quedaría quieta para siempre. Y
+   *  también cuando el sitio de la figura lo pone otro `transform`, que la
+   *  animación de la cinta pisaría. */
+  cinta?: boolean;
   className?: string;
   style?: React.CSSProperties;
 }) {
@@ -81,6 +90,7 @@ export default function FiguraGirando({
     // Donde no exista, sigue el camino de siempre. Lo que falta en un
     // navegador viejo es finura, nunca el movimiento.
     const haycinta =
+      cinta &&
       typeof CSS !== "undefined" &&
       typeof CSS.supports === "function" &&
       CSS.supports("animation-timeline", "view()");
@@ -159,7 +169,7 @@ export default function FiguraGirando({
     };
 
     return apuntarAlVaiven(el, pintar);
-  }, [vueltas, acercar, escala]);
+  }, [vueltas, acercar, escala, cinta]);
 
   const f = FIGURAS.find(x => x.n === n) ?? FIGURAS[0];
 

@@ -133,7 +133,14 @@
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .figura-girando {
+    /* Los huecos de los discos de oficio quedan FUERA, y por dos razones a la
+       vez. Una: el disco se redondea con `overflow: hidden`, y eso lo
+       convierte en caja de scroll, así que la cinta mediría respecto al disco
+       —donde la figura no se mueve nunca— en vez de respecto a la página.
+       Dos: esa figura lleva su centrado dentro del `transform`, y esta
+       animación lo pisaría y la mandaría a la esquina. Siguen con el latido
+       de vaiven.ts, que para seis figuras quietas no cuesta nada. */
+    .figura-girando:not(.sm-servicio-hueco) {
       animation: fg-vaiven linear both;
       animation-timeline: view();
     }
@@ -375,7 +382,16 @@
 .sm-servicios {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  /* ENTRE FILAS HACE FALTA MUCHO MÁS QUE ENTRE COLUMNAS.
+     Cada tarjeta se desliza a su propia velocidad y las dos de una misma
+     columna lo hacen EN SENTIDOS CONTRARIOS —así están repartidas las
+     fuerzas—, así que llegan a acercarse ochenta y tres píxeles respecto a
+     lo que dice la rejilla. Con los veinte de antes, la de abajo le subía
+     encima de la banda a la de arriba y le tapaba el nombre; se veía en
+     tablet, donde el desnivel lo empeoraba, pero pasaba también aquí.
+     Los ciento cuatro son esos ochenta y tres más un palmo de holgura.
+     Medido recorriendo el scroll entero, no a ojo. */
+  gap: 104px 20px;
   /* Las tarjetas se salen de su casilla al deslizarse y al torcerse, y sin
      este respiro la primera fila se metía por debajo del rótulo. Creció con
      el recorrido: ahora se mueven casi cien píxeles de punta a punta. */
@@ -726,8 +742,39 @@ button.sm-pieza {
 
 /* ══ Estrecho ════════════════════════════════════════════════════════════ */
 @media (max-width: 860px) {
-  .sm-servicios { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sm-herramientas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sm-servicios {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* MÁS AIRE ENTRE FILAS QUE ENTRE COLUMNAS, y no por gusto. Cada tarjeta
+       se desliza con el scroll a su propia velocidad, y dos que caen en la
+       misma columna llegan a acercarse veintitrés píxeles más de lo que
+       dice la rejilla. Con los veinte de antes eso se comía media banda y
+       el nombre desaparecía debajo de la tarjeta de abajo. A tres columnas
+       no pasaba porque las vecinas de una columna eran otras. */
+    gap: 76px 20px;
+  }
+  /* EL ESCALONADO TIENE QUE CONTAR LAS MISMAS COLUMNAS QUE LA REJILLA.
+     Aquí pasan a ser dos, pero el desnivel seguía yendo de tres en tres: con
+     ese desfase, la primera y la tercera caían en la misma columna, una con
+     cero y la otra con veintidós píxeles HACIA ARRIBA, y la de abajo se
+     subía encima de la banda de la de arriba. En tablet el nombre de
+     Branding desaparecía debajo de la tarjeta de UI / UX.
+     De dos en dos, cada columna lleva siempre el mismo desnivel y ninguna
+     tarjeta puede treparle a la de encima. */
+  .sm-servicio:nth-child(2n + 1) { --sm-base: 0px; }
+  .sm-servicio:nth-child(2n + 2) { --sm-base: 26px; }
+  /* Cuatro columnas, y el desnivel de cuatro en cuatro para que lo siga.
+     Con el ciclo de cinco sobre cuatro columnas, cada fila caía con un
+     desfase distinto y los iconos se montaban unos encima de otros: en
+     tablet se veían Lr y Blender pisando a los de abajo. Y las filas con
+     más aire, por lo mismo que las tarjetas: al deslizarse se acercan. */
+  .sm-herramientas {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 72px 20px;
+  }
+  .sm-herramienta:nth-child(4n + 1) { --sm-base: 0px; }
+  .sm-herramienta:nth-child(4n + 2) { --sm-base: 26px; }
+  .sm-herramienta:nth-child(4n + 3) { --sm-base: -16px; }
+  .sm-herramienta:nth-child(4n + 4) { --sm-base: 32px; }
   /* El lienzo se hace más alto al estrecharse, que es lo que impide que las
      piezas se amontonen cuando todo encoge a la vez. */
   .sm-archivo { aspect-ratio: 860 / 3332; }
@@ -764,9 +811,10 @@ button.sm-pieza {
   /* DOS Y DOS, no una debajo de otra. A una por fila la tarjeta se iba a los
      340 px de ancho y el disco con su figura se veía como un globo; de dos en
      dos vuelven a leerse como una baraja. */
-  .sm-servicios { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .sm-servicio:nth-child(2n + 1) { --sm-base: 0px; }
-  .sm-servicio:nth-child(2n + 2) { --sm-base: 26px; }
+  /* Las dos columnas y su desnivel vienen ya de la consulta de 860. Las
+     filas se quedan holgadas por lo mismo: las tarjetas se acercan al
+     deslizarse. */
+  .sm-servicios { gap: 62px 14px; }
   /* En el móvil la pared se desarma: la composición por coordenadas dejaría
      cada imagen del tamaño de un sello. Pasa a dos columnas, que es lo que
      deja ver la pieza y seguir teniendo pared. */
@@ -785,7 +833,16 @@ button.sm-pieza {
   }
   /* Y en dos columnas, una sí y otra no van descolgadas, como en ancho. */
   .sm-pieza-caja:nth-child(2n) { --sm-base: 26px; }
-  .sm-herramientas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  /* Tres columnas, y el desnivel de tres en tres, por lo mismo de siempre:
+     si el ciclo no cuenta las mismas columnas que la rejilla, los iconos se
+     montan. Las filas, holgadas. */
+  .sm-herramientas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 56px 14px;
+  }
+  .sm-herramienta:nth-child(3n + 1) { --sm-base: 0px; }
+  .sm-herramienta:nth-child(3n + 2) { --sm-base: 26px; }
+  .sm-herramienta:nth-child(3n + 3) { --sm-base: -16px; }
   /* En el móvil la pared se desarma en dos columnas, así que los huecos
      medidos para la composición de escritorio ya no existen: las figuras
      sobran. */
