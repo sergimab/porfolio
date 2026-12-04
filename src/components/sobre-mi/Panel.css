@@ -383,6 +383,19 @@
   display: flex;
   flex-direction: column;
   gap: 28px;
+  /* EL APARTADO ES SU PROPIO MUNDO. El rótulo se queda clavado por debajo de
+     todo con un z-index de cero; aislando aquí, ese cero solo compite con las
+     tarjetas de este apartado y no se pone a discutir con la cabecera o el
+     menú de abajo, que están mucho más arriba en la pila. */
+  isolation: isolate;
+}
+/* Y LO QUE VIENE DETRÁS DEL RÓTULO LE PASA POR ENCIMA. Sin esto las tarjetas
+   se pintarían en el orden del documento, que ya las deja delante, pero solo
+   mientras ninguna lleve su propio apilado; dejándolo escrito no depende de
+   eso. Lo que hace el efecto es que el rótulo no se mueve y ellas sí. */
+.sm-seccion > :not(.rg-pinza) {
+  position: relative;
+  z-index: 1;
 }
 
 /* ── Qué puedo hacer por ti ─────────────────────────────────────────────── */

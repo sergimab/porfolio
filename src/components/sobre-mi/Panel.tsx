@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import LangText from "@/components/shared/LangText";
-import RotuloSeccion from "@/components/shared/RotuloSeccion";
+import RotuloGrande from "./RotuloGrande";
 import MarcoHormigas from "@/components/shared/MarcoHormigas";
 import MeshGradient from "@/components/shared/MeshGradient";
 import { CATEGORIAS, PROYECTOS, rutaDe } from "@/components/shared/proyectos";
@@ -400,7 +400,7 @@ export default function PanelSobreMi({
 
       {/* ── Qué sé hacer ─────────────────────────────────────────────────── */}
       <section className="sm-seccion" data-revelar>
-        <RotuloSeccion es="¿Qué puedo hacer por ti?" en="What can I do for you?" />
+        <RotuloGrande es="¿Qué puedo hacer por ti?" en="What can I do for you?" />
         <div className="sm-servicios">
           {SERVICIOS.map((s, i) => {
             const cat = CATEGORIAS.find(c => c.id === s.id);
@@ -467,7 +467,7 @@ export default function PanelSobreMi({
 
       {/* ── Qué he hecho ─────────────────────────────────────────────────── */}
       <section className="sm-seccion sm-seccion-archivo" data-revelar>
-        <RotuloSeccion es="Archivo visual" en="Visual archive" />
+        <RotuloGrande es="Archivo visual" en="Visual archive" />
 
         <div className="sm-archivo">
           {PARED.map((pieza, i) => {
@@ -551,7 +551,7 @@ export default function PanelSobreMi({
 
       {/* ── Con qué lo hago ──────────────────────────────────────────────── */}
       <section className="sm-seccion" data-revelar>
-        <RotuloSeccion es="Mis herramientas" en="My creative toolkit" />
+        <RotuloGrande es="Mis herramientas" en="My creative toolkit" />
         <div className="sm-herramientas">
           {HERRAMIENTAS.map((t, i) => (
             // Sin tarjeta y sin nombre: el logo se vale solo. Una caja

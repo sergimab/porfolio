@@ -1,0 +1,80 @@
+/* El rótulo grande de los apartados de la home. Ver RotuloGrande.tsx para el
+   porqué de cada pieza; aquí está solo cómo se ve. */
+
+.rg-pinza {
+  /* CLAVADO, PERO SOLO DENTRO DE SU APARTADO. `sticky` se suelta al llegar al
+     final de su padre, y el padre es la sección: por eso el rótulo aguanta
+     mientras se baja por sus tarjetas y se va justo cuando empieza el
+     siguiente, sin que haya que medir nada ni escuchar el scroll.
+
+     Los 92 son la cabecera —69 y medio— y un poco de aire: el rótulo se para
+     debajo de ella en vez de meterse por detrás. */
+  position: sticky;
+  top: 92px;
+  /* DETRÁS DE LO QUE VENGA. Es lo que hace que las tarjetas le pasen por
+     encima en vez de empujarlo. El apartado lleva `isolation` para que este
+     cero no compita con el resto de la página, solo con sus hermanos. */
+  z-index: 0;
+  /* Sin alto propio: lo que ocupa en el flujo es el renglón del título y nada
+     más, así que el hueco que deja debajo lo sigue mandando el `gap` de la
+     sección. */
+  align-self: flex-start;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+.rg-titulo {
+  margin: 0;
+  /* EL REGISTRO DE «SERGIOSAMENTE», a su escala. Allí el nombre puede pasarse
+     del ancho de la pantalla porque lo que se busca es la mancha; aquí hay
+     que poder leerlo, así que el máximo es bastante menor y se deja partir en
+     dos líneas. */
+  font-size: clamp(34px, 7.4vw, 86px);
+  font-weight: 600;
+  letter-spacing: -0.042em;
+  line-height: 0.95;
+  color: var(--foreground);
+  /* Reparte las líneas en vez de dejar una palabra suelta abajo. */
+  text-wrap: balance;
+}
+
+/* La capitular, como en los titulares del sitio. Más cuerpo que el resto
+   porque la cursiva de la marca tiene el ojo mucho más pequeño que la de palo
+   seco: al mismo tamaño parecía una letra de otra palabra metida en medio. */
+.rg-inicial {
+  font-family: 'Kapakana', 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.5em;
+  letter-spacing: 0;
+  /* La cursiva barre hacia la derecha y se montaba sobre la letra siguiente. */
+  margin-right: 0.04em;
+}
+
+/* LA ENTRADA: sube y se enciende. Más recorrido y más despacio que el revelado
+   normal de la portada —son dieciocho píxeles y medio segundo— porque una
+   pieza de este tamaño con ese gesto corto parece que da un respingo en vez de
+   aparecer.
+
+   Va con la especificidad subida a propósito: la regla general de la portada
+   deja `transform: none` al revelarse, y sin ganarle aquí el título entraría a
+   plomo. */
+@media (prefers-reduced-motion: no-preference) {
+  .sobremi-portada .rg-titulo[data-revelar] {
+    opacity: 0;
+    transform: translateY(54px);
+    transition:
+      opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sobremi-portada .rg-titulo[data-revelar][data-visible] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── El teléfono ──────────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .rg-pinza { top: 78px; }
+  .rg-inicial { font-size: 1.35em; }
+}
