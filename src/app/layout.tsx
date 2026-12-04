@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import HoverTrail from "@/components/effects/HoverTrail";
 import PixelBlastBackground from "@/components/effects/PixelBlastBackground";
+import ScrollSuave from "@/components/effects/ScrollSuave";
 import { EFFECTS } from "@/config/effects";
 import "./globals.css";
 
@@ -79,6 +80,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Kapakana&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet" />
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+        <ScrollSuave />
         <PixelBlastBackground />
         {EFFECTS.hover === "beam" && <HoverTrail />}
         <div style={{ position: "relative", zIndex: 1 }}>{children}</div>
