@@ -805,6 +805,27 @@ export default function SkillDrop() {
     }
   };
 
+  // ABRIR UNA CASILLA, Y CERRARLA SI YA ESTABA ABIERTA.
+  //
+  // Pulsar lo que ya está puesto no puede no hacer nada: quien lo hace está
+  // pidiendo salir de ahí, igual que al pulsar la pestaña en la que ya estás.
+  // Antes el CV y contacto no tenían puerta de salida propia —para dejar de
+  // verlos había que entrar en OTRA cosa—, así que el botón hacía la mitad de
+  // su trabajo.
+  //
+  // Y SIEMPRE SE VUELVE A CASA, nunca al panel anterior. Un botón que a veces
+  // te deja en un sitio y a veces en otro, según por dónde hayas pasado, no
+  // se puede aprender; este siempre te deja en el mismo.
+  const abrirPanel = (id: string) => {
+    const destino = selectedPanel === id ? PANEL_DE_CASA : id;
+    setSelectedPanel(destino);
+    // La casa sube del todo, en cualquier pantalla: volver a casa no es abrir
+    // una sección más abajo, es empezar otra vez. Lo demás baja al panel solo
+    // en el móvil, que es donde queda fuera de la vista.
+    if (destino === PANEL_DE_CASA) window.scrollTo({ top: 0, behavior: "smooth" });
+    else scrollToPanel();
+  };
+
   return (
     <div className="skill-drop">
       <div className="skill-grid" ref={rejillaRef}>
@@ -817,7 +838,7 @@ export default function SkillDrop() {
             href="#"
             className="panel-btn panel-btn-tile"
             data-active={selectedPanel === "about"}
-            onClick={(e) => { e.preventDefault(); setSelectedPanel("about"); scrollToPanel(); }}
+            onClick={(e) => { e.preventDefault(); abrirPanel("about"); }}
           >
             <span className="panel-btn-label">
               {lang==="en" ? "About me" : "Sobre mí"}
@@ -829,7 +850,7 @@ export default function SkillDrop() {
             href="#"
             className="panel-btn panel-btn-tile"
             data-active={selectedPanel === "cv"}
-            onClick={(e) => { e.preventDefault(); setSelectedPanel("cv"); scrollToPanel(); }}
+            onClick={(e) => { e.preventDefault(); abrirPanel("cv"); }}
           >
             <span className="panel-btn-label">CV</span>
           </a>
@@ -839,7 +860,7 @@ export default function SkillDrop() {
             href="#"
             className="panel-btn panel-btn-tile"
             data-active={selectedPanel === "contacto"}
-            onClick={(e) => { e.preventDefault(); setSelectedPanel("contacto"); scrollToPanel(); }}
+            onClick={(e) => { e.preventDefault(); abrirPanel("contacto"); }}
           >
             <span className="panel-btn-label">
               {lang==="en" ? "Contact" : "Contacto"}
@@ -1221,15 +1242,10 @@ export default function SkillDrop() {
         lang={lang}
         activo={selectedPanel}
         onCategoria={colocarCapsula}
-        /* La casa sube siempre, y en cualquier pantalla: volver a casa no es
-           abrir una sección más abajo, es empezar otra vez. Los otros dos
-           bajan al panel solo en el móvil, que es donde queda fuera de la
-           vista; ver scrollToPanel. */
-        onPanel={id => {
-          setSelectedPanel(id);
-          if (id === "home") window.scrollTo({ top: 0, behavior: "smooth" });
-          else scrollToPanel();
-        }}
+        /* El mismo trato que las casillas de arriba, y a propósito: el menú de
+           abajo es esa misma navegación al alcance de la mano, así que pulsar
+           lo que ya está abierto también cierra. Ver abrirPanel. */
+        onPanel={abrirPanel}
       />
 
     </div>
