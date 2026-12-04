@@ -131,15 +131,20 @@ const PARED: Muro[] = [
   // por los lados, que en esta pieza es donde menos pasa nada.
   { ruta: "/branding/yelmo-cines", video: "/archivo/yelmo-brand.mp4", formato: "4 / 5", izq: 58, alto: 15, ancho: 36 },
   { ruta: "/branding/espacio-vacio", foto: "/archivo/espacio-vacio-movil.webp", formato: "661 / 900", fondo: "negro", encaje: "pie", izq: 4, alto: 34.9, ancho: 36 },
-  { ruta: "/branding/el-arte-del-miedo", foto: "/archivo/arte-del-miedo-cartel.webp", formato: "839 / 1100", izq: 36, alto: 49.7, ancho: 36 },
-  { ruta: "/branding/sala-equis", bucle: [1, 2, 3, 4, 5].map(n => `/archivo/equix-${n}.webp`), formato: "1100 / 880", izq: 2, alto: 64, ancho: 32 },
-  { ruta: "/fotografia/afiche-orquesta-tokio", foto: "/archivo/tokio-cabaret.webp", formato: "1100 / 764", izq: 56, alto: 64, ancho: 42 },
-  { ruta: "/fotografia/galeria-orquesta-tokio", foto: "/covers/orquesta-tokio-fotos.webp", formato: "1000 / 800", izq: 6, alto: 72.1, ancho: 42 },
   // IBERDROLA ENTERO EN UNA CARD. Los doce trabajos del cliente se ven en su
   // panel, no aquí: tres piezas sueltas en la pared repetían el mismo verde
   // corporativo y contaban peor lo que es, que es una relación larga con una
   // marca y no tres encargos.
-  { ruta: "/iberdrola", categoria: "iberdrola", foto: "/archivo/iberdrola.webp", formato: "1 / 1", izq: 62, alto: 73.1, ancho: 32 },
+  //
+  // Va en el vacío grande de la derecha, a la altura del móvil de Espacio
+  // Vacío. Abajo quedaba justo encima de la app de Espacio Vacío y la tapaba
+  // entera, que es lo que pasa cuando se mete una pieza en una pared ya
+  // cerrada sin volver a medir los huecos.
+  { ruta: "/iberdrola", categoria: "iberdrola", foto: "/archivo/iberdrola.webp", formato: "1 / 1", izq: 63, alto: 36.2, ancho: 32 },
+  { ruta: "/branding/el-arte-del-miedo", foto: "/archivo/arte-del-miedo-cartel.webp", formato: "839 / 1100", izq: 36, alto: 49.7, ancho: 36 },
+  { ruta: "/branding/sala-equis", bucle: [1, 2, 3, 4, 5].map(n => `/archivo/equix-${n}.webp`), formato: "1100 / 880", izq: 2, alto: 64, ancho: 32 },
+  { ruta: "/fotografia/afiche-orquesta-tokio", foto: "/archivo/tokio-cabaret.webp", formato: "1100 / 764", izq: 56, alto: 64, ancho: 42 },
+  { ruta: "/fotografia/galeria-orquesta-tokio", foto: "/covers/orquesta-tokio-fotos.webp", formato: "1000 / 800", izq: 6, alto: 72.1, ancho: 42 },
   // La web de Elysium, con los símbolos en movimiento de su propia página.
   { ruta: "/uiux/web-de-elysium", video: "/proyectos/elysium/simbolos-home-video.mp4", formato: "16 / 9", izq: 4, alto: 82.5, ancho: 44 },
   { ruta: "/uiux/espacio-vacio", foto: "/archivo/espacio-vacio-app.webp", formato: "817 / 1100", izq: 58, alto: 73.8, ancho: 34 },
@@ -169,7 +174,7 @@ const ADORNOS_PARED: { n: number; izq: number; alto: number; ancho: number; vuel
   // bajar la figura se arrima treinta y cinco píxeles hacia el centro. Si
   // cambia el orden de PARED hay que volver a buscarlos.
   { n: 2, izq: 67.6, alto: 8.6, ancho: 12.5, vueltas: -0.7 },
-  { n: 1, izq: 43.4, alto: 32.0, ancho: 12.5, vueltas: 0.6 },
+  { n: 1, izq: 46, alto: 36.5, ancho: 12.5, vueltas: 0.6 },
   { n: 6, izq: 86.8, alto: 48.5, ancho: 12.5, vueltas: -0.8 },
   { n: 4, izq: 0, alto: 56.0, ancho: 12.5, vueltas: 0.9 },
   { n: 3, izq: 37.6, alto: 68.0, ancho: 12.5, vueltas: 1.0 },
