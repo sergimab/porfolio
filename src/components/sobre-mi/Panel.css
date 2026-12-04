@@ -171,7 +171,20 @@
   position: relative;
   z-index: 1;
   display: block;
-  width: min(540px, 84%);
+  /* 851 PÍXELES PARA UNA PERSONA QUE MIDE LO MISMO QUE ANTES.
+     El archivo se cambió por otro con más aire a los lados, para que los
+     degradados del recorte se vean enteros en vez de llegar cortados al
+     filo. El lienzo pasó de 1400 × 1400 a 1835 × 1530 y, dentro de él, la
+     figura se quedó en 0,832 de lo que medía. Las dos cosas van en el mismo
+     sentido: a 540 px la persona salía un tercio más pequeña.
+     540 × (1835 / 1400) × (1 / 0,832) = 851. Lo que se conserva no es el
+     ancho de la caja, que ahora es mucho mayor porque buena parte es aire
+     transparente, sino el tamaño con que se ve la persona.
+     Y el 132 % del caso estrecho es el mismo 84 % de antes por ese 1,575.
+     Pasa del ancho del padre a propósito: lo que se sale es el margen
+     transparente, y `overflow-x: clip` de la sección lo recorta sin abrir
+     barra. */
+  width: min(851px, 132%);
   height: auto;
   /* La foto es un recorte con sombra propia: no lleva marco ni fondo, se apoya
      sobre el papel. */
@@ -703,7 +716,7 @@ button.sm-pieza {
   /* No a cero: la cabecera flota por encima y a cero el nombre se le metía
      por debajo. A este alto asoma entero antes de que empiece la foto. */
   .sm-nombre { top: 5%; font-size: clamp(26px, 10.2vw, 70px); }
-  .sm-foto { width: 86%; }
+  .sm-foto { width: 135%; }
   .sm-saludo {
     position: static;
     max-width: none;

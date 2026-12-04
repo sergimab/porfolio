@@ -315,8 +315,8 @@ export default function PanelSobreMi({
           className="sm-foto"
           src="/sobre-mi/figura-grande.webp"
           alt="Sergio, con cascos y gafas de sol"
-          width={1400}
-          height={1400}
+          width={1835}
+          height={1530}
         />
 
         {DELANTE.map(a => (
