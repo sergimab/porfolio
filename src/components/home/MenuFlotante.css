@@ -170,7 +170,14 @@
    tomada y no hay nada que presentar. El escalonado también va al revés del
    de salida: empieza por la de arriba, la última que brotó. */
 .mf-globos.se-cierra .mf-globo {
-  animation: mf-irse 0.3s cubic-bezier(0.4, 0, 0.9, 0.5) forwards;
+  /* `both` Y NO `forwards`, que es de donde salía el parpadeo al cerrar.
+     Con `forwards` a secas, la animación de entrada deja de rellenar en
+     cuanto esta la sustituye, y durante su espera escalonada la pastilla
+     volvía a su estado de partida: apagada y corrida. Es decir, las que
+     tenían retraso se apagaban de golpe, reaparecían al arrancar su turno y
+     entonces se iban. Con `both` el relleno de atrás las mantiene puestas
+     hasta que les toca. */
+  animation: mf-irse 0.3s cubic-bezier(0.4, 0, 0.9, 0.5) both;
   animation-delay: calc(var(--mf-j, 0) * 26ms);
 }
 @keyframes mf-irse {
@@ -289,14 +296,21 @@
 
        El ancho se le pone AL CONJUNTO y no a cada pieza: así la lámina, la
        barra y la flecha comparten los mismos dos filos sin repetir el
-       número en tres sitios. */
+       número en tres sitios.
+
+       Y ES EL DE LA PÁGINA, el mismo que la cabecera y el pie: veinticuatro
+       de calle a cada lado. Con una medida propia el menú quedaba metido por
+       dentro de esas dos y se leía como algo añadido encima; alineado con
+       ellas, las tres piezas fijas del sitio comparten los mismos filos. */
     left: 0;
     right: 0;
     bottom: 12px;
-    width: min(300px, calc(100% - 24px));
+    width: min(var(--ancho-contenido), calc(100% - 48px));
     margin-inline: auto;
     align-items: stretch;
-    gap: 10px;
+    /* Sin hueco: la lámina se pega ella sola al filo de la esfera con su
+       propio margen, que es lo único que hay entre las dos. */
+    gap: 0;
   }
 
   /* LA CÁPSULA, TUMBADA Y DE LADO A LADO. */
@@ -326,7 +340,17 @@
     width: 68px;
     margin: 0;
     transform: translateX(-50%);
-    border: 5px solid var(--background);
+    /* EL ARO, DEL MISMO GROSOR PERO VACÍO. Era papel opaco, y papel opaco
+       sobre una cápsula de cristal es un parche: se veía el disco de fondo
+       recortado alrededor de la esfera. Dejándolo transparente, el hueco
+       enseña lo que haya detrás —el cristal de la cápsula abajo, la página
+       arriba— y sigue separando la esfera del filo exactamente igual.
+
+       `background-clip: padding-box` es lo que lo hace posible: sin eso el
+       color de reserva del botón se pinta también por debajo del borde y el
+       aro volvería a ser opaco. */
+    border: 5px solid transparent;
+    background-clip: padding-box;
     box-sizing: content-box;
   }
   .mf-cara svg { width: 24px; height: 24px; }
@@ -341,23 +365,24 @@
      abierta, que es cuando se está eligiendo a dónde ir y no desde dónde
      volver. */
   .mf-celda-about { display: none; }
+  /* LA FLECHA, FLOTANDO SOBRE EL EXTREMO DERECHO Y FUERA DEL FLUJO. Estuvo
+     un rato siendo un renglón más entre la lámina y la barra, y eso impedía
+     lo que se pedía: que la lámina llegue hasta la esfera. Sacada del flujo
+     no empuja nada y la lámina baja hasta donde tiene que bajar. */
   .mf-arriba {
-    /* Entre la lámina y la barra, y pegada al filo derecho. En el árbol va
-       después de la cápsula, que es su sitio en el escritorio; aquí se
-       adelanta con `order` en vez de moverla, para no tener dos órdenes
-       distintos del mismo menú. */
-    order: 1;
-    align-self: flex-end;
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 10px);
     width: 44px;
     height: 44px;
-    flex: none;
     transition: opacity 0.2s, transform 0.16s;
   }
-  .mf-raya { order: 2; }
-  /* Mientras la lámina está abierta se aparta: ahí se está eligiendo a dónde
-     ir, no desde dónde volver. Se queda ocupando su hueco a propósito, que es
-     lo que mantiene la lámina por encima de la esfera. */
-  .mf[data-abierto="true"] .mf-arriba { opacity: 0; pointer-events: none; }
+  /* Y se aparta mientras la lámina está puesta: ahí se está eligiendo a dónde
+     ir, no desde dónde volver. También durante la retirada —de ahí el
+     segundo selector—, porque volver a encenderla mientras las casillas se
+     van era el parpadeo que se veía al cerrar. */
+  .mf[data-abierto="true"] .mf-arriba,
+  .mf[data-cerrando="true"] .mf-arriba { opacity: 0; pointer-events: none; }
 
   /* La retirada, también hacia donde salió. */
   @keyframes mf-irse {
@@ -384,6 +409,10 @@
     align-items: stretch;
     max-height: calc(100dvh - 220px);
     padding: 0;
+    /* Pegada al filo de la esfera: veintinueve es lo que esta sobresale por
+       encima de la cápsula —veinticuatro de subida y cinco de aro—, así que
+       la lámina acaba justo donde empieza. */
+    margin-bottom: 29px;
     border-radius: 20px;
     /* El mismo cristal que la barra. */
     border: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent);

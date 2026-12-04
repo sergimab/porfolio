@@ -142,7 +142,7 @@ export default function MenuFlotante({ ver, lang, onCategoria, onPanel, activo }
     // `data-abierto` se apaga en cuanto empieza la retirada y no al acabarla:
     // el aspa tiene que volver a ser la marca mientras las pastillas se van,
     // que es lo que cuenta que el botón ya ha hecho caso.
-    <div className="mf" data-ver={ver} data-abierto={abierto && !cerrando} ref={caja}>
+    <div className="mf" data-ver={ver} data-abierto={abierto && !cerrando} data-cerrando={cerrando} ref={caja}>
       {/* Aquí iba un velo que atenuaba la página al desplegar. Fuera: lo que
           se abre son siete pastillas con su propio fondo y su propio filo, que
           se leen igual de bien sin apagar lo de detrás, y oscurecer media
