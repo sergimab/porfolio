@@ -1028,7 +1028,33 @@ export default function SkillDrop() {
                 position:"relative", display:"flex", alignItems:"center", pointerEvents:"all",
                 animation: falling ? "dropExit 0.45s ease-in forwards" : "none",
               }}>
+                {/* LA PESTAÑA DE QUITAR. Sale de DEBAJO de la cápsula hacia
+                    la derecha, como una etiqueta que asomara por detrás.
+                    Mide lo que la cápsula más lo que asoma, y empieza
+                    corrida justo esos píxeles hacia la izquierda: ahí su filo
+                    derecho coincide con el de la cápsula y queda entera
+                    tapada por ella. Al volver a su sitio, lo que se ve
+                    aparecer es solo la parte que sobra.
+
+                    Antes esto era un «×» de veinte píxeles flotando al lado,
+                    sin caja ni fondo: el blanco más pequeño de toda la
+                    pantalla justo para la única acción que deshace algo. */}
+                {!falling && (
+                  <span className="dz-pestana" style={{ ["--dz-alto" as string]: `${PILL_H}px`, ["--dz-cuerpo" as string]: `${PILL_W}px` }}>
+                    <button
+                      type="button"
+                      className="dz-quitar"
+                      onClick={() => { setSelectedPanel(PANEL_DE_CASA); handleReset(); }}
+                      aria-label={lang === "en" ? "Remove" : "Quitar"}
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                        <path d="M7 7l10 10M17 7L7 17" />
+                      </svg>
+                    </button>
+                  </span>
+                )}
                 <div style={{
+                  position:"relative", zIndex:1,
                   width:`${PILL_W}px`, height:`${PILL_H}px`,
                   borderRadius:"999px",
                   padding:"2px",
@@ -1046,10 +1072,6 @@ export default function SkillDrop() {
                     {droppedSkill ? getLabel(droppedSkill) : ""}
                   </div>
                 </div>
-                {!falling && (
-                  // En absoluto para no desplazar la cápsula del centro
-                  <button onClick={() => { setSelectedPanel(PANEL_DE_CASA); handleReset(); }} style={{ position:"absolute", left:"calc(100% + 10px)", background:"none", border:"none", cursor:"pointer", color:"var(--muted)", fontSize:"20px", lineHeight:1, padding:0 }} aria-label="Quitar">×</button>
-                )}
               </div>
             ) : (
               <div style={{ position:"relative", display:"flex", alignItems:"center" }}>

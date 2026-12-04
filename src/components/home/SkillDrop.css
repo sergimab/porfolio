@@ -301,6 +301,56 @@
   }
 }
 
+/* LA PESTAÑA DE QUITAR LA CÁPSULA DEL HUECO.
+   Ver el porqué en SkillDrop.tsx; aquí está el truco de que parezca salir de
+   debajo. La pestaña mide la cápsula MÁS lo que asoma, y arranca corrida
+   exactamente esos píxeles hacia la izquierda: en ese sitio su filo derecho
+   coincide con el de la cápsula, así que la tapa entera. Volviendo a cero,
+   lo único que aparece es el trozo que sobra por la derecha. Y va detrás en
+   el apilado, que es lo que hace que se lea como «por debajo». */
+.dz-pestana {
+  --dz-asoma: 42px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: calc(var(--dz-cuerpo) + var(--dz-asoma));
+  height: var(--dz-alto);
+  padding-right: 4px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--foreground);
+  transform: translateX(calc(var(--dz-asoma) * -1));
+  animation: dz-asomar 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+}
+@keyframes dz-asomar {
+  to { transform: translateX(0); }
+}
+/* Quien pide menos movimiento la ve ya puesta. */
+@media (prefers-reduced-motion: reduce) {
+  .dz-pestana { transform: translateX(0); animation: none; }
+}
+
+.dz-quitar {
+  width: calc(var(--dz-asoma) - 10px);
+  height: calc(var(--dz-asoma) - 10px);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--background);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.16s;
+}
+.dz-quitar svg { width: 15px; height: 15px; }
+.dz-quitar:hover { transform: scale(1.12); }
+.dz-quitar:active { transform: scale(0.9); }
+.dz-quitar:focus-visible { outline: var(--foco); outline-offset: 2px; }
+
 .panel-muted { font-size: 13px; color: var(--muted); }
 /* Sin borde propio: lo pone el marco de guiones, que se pinta por delante. Y
    `position: relative`, que es lo que ese marco necesita para estirarse a los
