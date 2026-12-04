@@ -758,8 +758,9 @@ button.sm-pieza {
      cada ficha tiene su talla, su altura y su ladeo. */
   grid-template-columns: repeat(5, 1fr);
   /* El hueco entre renglones es ancho porque es el que paga el revoltijo:
-     una ficha bajada y la de debajo subida se comen la mitad cada una. */
-  gap: 54px 8px;
+     una ficha bajada y la de debajo subida se comen la mitad cada una. Subio
+     con las fichas: al crecer ellas, el hueco que dejaban se encogio. */
+  gap: 68px 8px;
   padding: 0 0 8px;
 }
 
@@ -799,7 +800,10 @@ button.sm-pieza {
      El tamaño va en el ANCHO y no en una escala: una escala las encogería
      sin soltar el sitio que ocupaban, y lo que se busca es justo que se
      junten. */
-  width: calc(var(--sm-tamano, 1) * clamp(46px, 5.4vw, 74px));
+  /* Más grandes que los 46–74 con que nacieron. Aquel tamaño venía de cuando
+     las quince se apretaban en una caja de 420 en mitad de la página; sueltas
+     por todo el ancho se quedaban en quince motas en mucho papel. */
+  width: calc(var(--sm-tamano, 1) * clamp(56px, 7.2vw, 96px));
   max-width: none;
   aspect-ratio: 1 / 1;
   object-fit: contain;
@@ -987,8 +991,8 @@ button.sm-pieza {
      —ocho pares, hasta veintiocho píxeles de solape—. */
   .sm-herramientas {
     grid-template-columns: repeat(4, 1fr);
-    gap: 40px 4px;
-    --sm-dispersa: 0.62;
+    gap: 48px 2px;
+    --sm-dispersa: 0.34;
   }
   /* En el móvil la pared se desarma en dos columnas, así que los huecos
      medidos para la composición de escritorio ya no existen: las figuras
