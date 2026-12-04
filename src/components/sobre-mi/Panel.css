@@ -716,10 +716,24 @@ button.sm-pieza {
    si mañana entra o sale una herramienta.
    El ladeo va en el `transform`, no en la caja: así dos fichas pueden
    arrimarse sin que ninguna empuje a la de al lado. */
+/* LOS AIRES DE ESTE APARTADO, MEDIDOS DE PIEZA A PIEZA Y NO DE CAJA A CAJA.
+   Las láminas del archivo llegan justo hasta el filo de su sección, así que
+   los 68 generales eran todo lo que separaba la última lámina del rótulo de
+   abajo y el salto de un apartado a otro no se notaba. En cambio por dentro
+   sobraba: entre el rótulo y los logos había el hueco de la sección MÁS 48 de
+   relleno, y debajo del montón otros 56 antes de los 68 de siempre.
+
+   Así que el aire se mueve de dentro a fuera: más arriba, para que se vea que
+   empieza otra cosa, y menos entre el rótulo y sus fichas, que son lo que el
+   rótulo anuncia y tienen que ir con él. */
+.sm-seccion-util {
+  margin-top: 44px;
+  gap: 16px;
+}
+
 .sm-herramientas {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  justify-items: center;
   align-items: center;
   /* Los huecos son cortos a propósito, y los desniveles de la rueda más
      cortos todavía. Empezaron en veinte arriba y abajo y tapaban medio
@@ -727,15 +741,24 @@ button.sm-pieza {
      cualquier hueco razonable. El revoltijo lo lleva sobre todo el TAMAÑO,
      que va de treinta y ocho a cincuenta y nueve y ya desbarata cualquier
      columna; la subida y el ladeo solo rematan. */
-  gap: 24px 7px;
-  /* EL MONTÓN TIENE QUE SER UN MONTÓN, no una tira. Sueltas en los mil
-     veinticuatro de ancho, las quince caben casi todas en una fila y las
-     dos que sobran se quedan descolgadas debajo, que es peor que la
-     rejilla de antes. Acotado a este ancho se amontonan en tres o cuatro
-     filas cortas y la última se centra sola. */
-  max-width: 420px;
-  margin-inline: auto;
-  padding: 48px 0 56px;
+  /* REPARTIDAS POR EL ANCHO Y NO APELOTONADAS EN EL CENTRO. Estaban metidas
+     en una caja de 420 para que se amontonaran en tres o cuatro filas cortas,
+     y lo que se conseguía era un bulto en mitad de una página que es ancha:
+     a los lados quedaban trescientos píxeles de nada a cada lado y el montón
+     parecía un apartado a medio cargar.
+
+     Ahora ocupan el ancho entero y el reparto lo hace `space-evenly`, que
+     deja el mismo aire entre fichas y en los extremos; el hueco de columna es
+     solo el mínimo que no deja que se toquen. Quedan dos filas. */
+  /* Y EL REPARTO ES UNA REJILLA Y NO UNA FILA QUE SE PARTE SOLA. Dejándolas
+     fluir, las fichas se apelotonaban en una primera fila llena y las tres
+     que sobraban quedaban descolgadas: el ancho se ocupaba, pero mal. Quince
+     en cinco columnas dan tres filas exactas, sin nadie suelto, y el aire se
+     reparte igual de arriba abajo. Lo que les quita la cuadrícula es que
+     cada ficha tiene su talla, su altura y su ladeo. */
+  grid-template-columns: repeat(5, 1fr);
+  gap: 30px 8px;
+  padding: 0 0 8px;
 }
 
 .sm-herramienta:nth-child(7n + 1) { --sm-tamano: 0.92; --sm-base: 0px;  --sm-ladeo: 0px; }
@@ -763,8 +786,10 @@ button.sm-pieza {
      pensados para fichas de 112, y en una de 38 dejaban la esquina casi
      redonda y además distinta en cada talla. */
   border-radius: 22%;
-  filter: drop-shadow(0 6px 14px rgba(28, 26, 22, 0.16));
-  transition: filter 0.22s;
+  /* SIN SOMBRA. La llevaban para despegarse del papel, pero quince sombras
+     pequeñas y muy juntas no leen como quince fichas levantadas: leen como
+     suciedad debajo del montón. Los logos ya vienen casi todos en su propia
+     pastilla de color, que es lo que los recorta contra el fondo. */
 }
 /* Los tres que vienen recortados. Se les pone el plato blanco y un respiro por
    dentro, para que la marca no llegue al filo como sí llega en los que traen

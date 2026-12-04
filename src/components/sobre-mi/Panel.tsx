@@ -550,7 +550,7 @@ export default function PanelSobreMi({
       </section>
 
       {/* ── Con qué lo hago ──────────────────────────────────────────────── */}
-      <section className="sm-seccion" data-revelar>
+      <section className="sm-seccion sm-seccion-util" data-revelar>
         <RotuloGrande es="Mis herramientas" en="My creative toolkit" />
         <div className="sm-herramientas">
           {HERRAMIENTAS.map((t, i) => (
