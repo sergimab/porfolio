@@ -388,12 +388,19 @@
      tarjetas de este apartado y no se pone a discutir con la cabecera o el
      menú de abajo, que están mucho más arriba en la pila. */
   isolation: isolate;
+  /* Para que la marca que avisa del final del apartado pueda clavarse a su
+     filo de abajo. */
+  position: relative;
 }
 /* Y LO QUE VIENE DETRÁS DEL RÓTULO LE PASA POR ENCIMA. Sin esto las tarjetas
    se pintarían en el orden del documento, que ya las deja delante, pero solo
    mientras ninguna lleve su propio apilado; dejándolo escrito no depende de
-   eso. Lo que hace el efecto es que el rótulo no se mueve y ellas sí. */
-.sm-seccion > :not(.rg-pinza) {
+   eso. Lo que hace el efecto es que el rótulo no se mueve y ellas sí.
+
+   Las dos marcas del rótulo quedan fuera: no se ven, y a la del final darle
+   `position: relative` la descolgaría del filo de abajo, que es su único
+   trabajo. */
+.sm-seccion > :not(.rg-pinza, .rg-marca, .rg-fin) {
   position: relative;
   z-index: 1;
 }

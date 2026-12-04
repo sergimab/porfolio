@@ -50,17 +50,41 @@ export default function RotuloGrande({ es, en }: { es: string; en: string }) {
   // es, exactamente, el momento en que el rótulo se para ahí. Un listener de
   // scroll habría hecho el mismo trabajo preguntando en cada fotograma.
   const marcaRef = useRef<HTMLSpanElement>(null);
+  const finRef = useRef<HTMLSpanElement>(null);
   const [pegado, setPegado] = useState(false);
+  const [yendose, setYendose] = useState(false);
 
   useEffect(() => {
     const marca = marcaRef.current;
-    if (!marca || typeof IntersectionObserver === "undefined") return;
+    const fin = finRef.current;
+    if (!marca || !fin || typeof IntersectionObserver === "undefined") return;
+
     const obs = new IntersectionObserver(
       ([e]) => setPegado(!e.isIntersecting),
       { rootMargin: "-50% 0px 0px 0px", threshold: 0 }
     );
     obs.observe(marca);
-    return () => obs.disconnect();
+
+    // Y CUÁNDO SE VA. La segunda marca está pegada al final del apartado, y
+    // en cuanto entra en la franja que hay justo debajo del centro es que el
+    // final está cerca: el rótulo empieza a irse ahí, antes de que llegue el
+    // siguiente, en vez de desengancharse de golpe.
+    //
+    // LA FRANJA ES ESTRECHA —del centro a poco más abajo, unos doscientos
+    // píxeles— y no la mitad de abajo entera. Con media pantalla de aviso,
+    // «Mis herramientas», que mide menos que eso, tenía el final siempre
+    // dentro y su rótulo no llegaba a verse nunca.
+    //
+    // La condición lleva un «o ya ha pasado» porque si no, al cruzar la marca
+    // el centro dejaría de verse y el rótulo volvería a encenderse justo
+    // mientras se va, que es el parpadeo que se quería evitar.
+    const obsFin = new IntersectionObserver(
+      ([e]) => setYendose(e.isIntersecting || e.boundingClientRect.top < window.innerHeight / 2),
+      { rootMargin: "-50% 0px -22% 0px", threshold: 0 }
+    );
+    obsFin.observe(fin);
+
+    return () => { obs.disconnect(); obsFin.disconnect(); };
   }, []);
 
   return (
@@ -72,7 +96,9 @@ export default function RotuloGrande({ es, en }: { es: string; en: string }) {
           Si se juntaran, el `transform` de una le borraría el de la otra, y el
           de la entrada además convertiría al rótulo en el marco de referencia
           de sí mismo y `sticky` dejaría de agarrarse a la pantalla. */}
-      <div className={`rg-pinza${pegado ? " esta-pegado" : ""}`}>
+      {/* Pegada al final del apartado, para avisar de que se acaba. */}
+      <span className="rg-fin" ref={finRef} aria-hidden="true" />
+      <div className={`rg-pinza${pegado ? " esta-pegado" : ""}${yendose ? " se-va" : ""}`}>
         <div className="rg-centro">
           <h2 className="rg-titulo" data-revelar aria-label={texto}>
             <span aria-hidden="true">

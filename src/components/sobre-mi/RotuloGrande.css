@@ -7,6 +7,15 @@
   display: block;
   height: 0;
 }
+/* La segunda marca, clavada al filo de abajo del apartado. Absoluta para no
+   ocupar sitio en la columna: solo tiene que estar donde el apartado acaba. */
+.rg-fin {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+}
 
 .rg-pinza {
   /* CLAVADO EN MEDIO DE LA PANTALLA, PERO SOLO DENTRO DE SU APARTADO. `sticky`
@@ -42,6 +51,14 @@
 }
 .rg-pinza.esta-pegado .rg-centro {
   opacity: 0.16;
+}
+/* Y SE VA ANTES DE QUE LLEGUE EL SIGUIENTE. Desenganchándose sin más, el
+   rótulo salía por arriba arrastrado por la página justo cuando el apartado
+   de abajo estaba entrando, y durante un tramo se veían dos. Ahora se apaga
+   mientras todavía está clavado y lo que se desengancha ya no se ve. Va
+   después de la regla de arriba para ganarle sin subir la especificidad. */
+.rg-pinza.se-va .rg-centro {
+  opacity: 0;
 }
 
 .rg-titulo {
