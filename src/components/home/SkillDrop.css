@@ -317,28 +317,39 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  width: calc(var(--dz-cuerpo) + var(--dz-asoma));
   height: var(--dz-alto);
-  padding-right: 4px;
   box-sizing: border-box;
   border-radius: 999px;
   background: var(--foreground);
-  transform: translateX(calc(var(--dz-asoma) * -1));
+  /* CRECE, NO SE DESPLAZA. Antes arrancaba corrida hacia la izquierda y volvia
+     a su sitio: como la pestana es mas ancha que la capsula, ese arranque le
+     sacaba un bulto por el lado izquierdo y parecia que salia primero por ahi.
+     Dejando el borde izquierdo clavado y estirando solo el ancho, lo unico que
+     se mueve es el lado derecho, que es por donde tiene que aparecer. */
+  width: var(--dz-cuerpo);
   animation: dz-asomar 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
 }
 @keyframes dz-asomar {
-  to { transform: translateX(0); }
+  to { width: calc(var(--dz-cuerpo) + var(--dz-asoma)); }
 }
 /* Quien pide menos movimiento la ve ya puesta. */
 @media (prefers-reduced-motion: reduce) {
-  .dz-pestana { transform: translateX(0); animation: none; }
+  .dz-pestana {
+    width: calc(var(--dz-cuerpo) + var(--dz-asoma));
+    animation: none;
+  }
 }
 
+/* OCUPA EL TROZO QUE ASOMA ENTERO, asi queda centrado en el por su propia
+   cuenta. Con un boton mas estrecho pegado al borde habia que repartir el
+   sobrante a mano y se notaba: mas aire por el lado de la capsula que por
+   fuera. */
 .dz-quitar {
-  width: calc(var(--dz-asoma) - 10px);
-  height: calc(var(--dz-asoma) - 10px);
+  width: var(--dz-asoma);
+  height: 100%;
+  flex: none;
   border: 0;
-  border-radius: 50%;
+  border-radius: 999px;
   background: transparent;
   color: var(--background);
   display: grid;
