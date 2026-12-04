@@ -6,6 +6,7 @@ import BounceCards from "./BounceCards";
 import MenuFlotante from "./MenuFlotante";
 import DropcapTitle from "@/components/shared/DropcapTitle";
 import PanelSobreMi from "@/components/sobre-mi/Panel";
+import SobreMi from "./SobreMi";
 import MarcoHormigas from "@/components/shared/MarcoHormigas";
 import { seeded, paletaLegible, degradadoLegible, paletaClara, degradadoClaro, CAPSULE_DRIFT_SIZE, drift } from "@/components/shared/organico";
 import MeshGradient from "@/components/shared/MeshGradient";
@@ -14,15 +15,19 @@ import "./SkillDrop.css";
 
 const skills = CATEGORIAS;
 
-// EL PANEL AL QUE SE VUELVE, y el que se abre al llegar. «Sobre mí» y no
-// contacto: quien entra por primera vez no viene a escribir, viene a saber
-// quién eres.
+// EL PANEL AL QUE SE VUELVE, y el que se abre al llegar. La casa: el nombre,
+// la foto, los oficios y la pared. Quien entra por primera vez no viene a
+// escribir ni a leer una carta, viene a ver si hay algo que mirar.
+//
+// Se llamaba «about» y ahora se llama «home», que no es un cambio de nombre
+// sino de reparto: «about» pasó a ser la carta larga, y lo que se enseña al
+// llegar dejó de ser una sección para ser, sencillamente, la página.
 //
 // Está en una constante y no escrito en los dos sitios porque son dos: el que
 // se abre al cargar y el que se recupera al quitar una cápsula de la zona. Al
 // cambiarlo la primera vez solo se cambió uno, y quitar una cápsula seguía
 // dejando a la vista el formulario de contacto.
-const PANEL_DE_CASA = "about";
+const PANEL_DE_CASA = "home";
 const projects = PROYECTOS;
 
 
@@ -272,7 +277,7 @@ export default function SkillDrop() {
   // parrilla que abrir: solo se cambia el panel y se baja hasta él.
   useEffect(() => {
     const panel = new URLSearchParams(window.location.search).get("panel");
-    if (!panel || !["about", "cv", "contacto"].includes(panel)) return;
+    if (!panel || !["home", "about", "cv", "contacto"].includes(panel)) return;
     setSelectedPanel(panel);
     // Un respiro antes de bajar: el panel acaba de montarse y hasta que no
     // ocupa su sitio, bajar hasta él es bajar hasta donde estaba antes.
@@ -763,6 +768,21 @@ export default function SkillDrop() {
   // entera. Con un observador y no con un número de píxeles: el alto de esa
   // rejilla cambia con la ventana y con el idioma, así que cualquier umbral
   // escrito a mano estaría mal en casi todas las pantallas.
+  // VOLVER A CASA DESDE EL LOGO DE LA CABECERA.
+  //
+  // El logo es un enlace a «/» y desde cualquier otra página hace lo suyo.
+  // Estando YA en «/» no hace nada: el navegador no recarga una dirección que
+  // es la que tiene puesta, así que el panel abierto se quedaría abierto.
+  // Allí el logo avisa por este aviso, y lo que vuelve a casa es esto.
+  useEffect(() => {
+    const aCasa = () => {
+      setSelectedPanel(PANEL_DE_CASA);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    window.addEventListener("ir-a-casa", aCasa);
+    return () => window.removeEventListener("ir-a-casa", aCasa);
+  }, []);
+
   useEffect(() => {
     const rejilla = rejillaRef.current;
     if (!rejilla) return;
@@ -1046,7 +1066,14 @@ export default function SkillDrop() {
         />
       )}
 
-      {selectedPanel === "about" && (
+      {/* LA CASA. Es la portada de siempre —el nombre, la foto, los oficios y
+          la pared—, pero ya no es «Sobre mí»: es lo que hay cuando no has
+          pedido nada. La carta larga, que es lo que de verdad contesta a
+          «¿quién eres?», se fue al botón de Sobre mí, que es donde alguien la
+          va a buscar. Antes esto estaba cruzado: el botón de Sobre mí traía la
+          portada y la carta se escondía detrás de un segundo botón al final
+          de ella, dos pasos para llegar a lo que el primer botón prometía. */}
+      {selectedPanel === "home" && (
         <div className="home-panel panel-about">
           {/* La portada decide QUÉ enseñar; quién lo enseña sigue siendo esta
               pantalla, que es la dueña del panel abierto. Por eso sube los dos
@@ -1061,6 +1088,19 @@ export default function SkillDrop() {
             }}
             onContacto={() => setSelectedPanel("contacto")}
           />
+        </div>
+      )}
+
+      {/* SOBRE MÍ: LA CARTA LARGA. Es el mismo componente que servía la página
+          /mas-sobre-mi, traído aquí tal cual. Como panel y no como página
+          porque es de la misma familia que el CV y que contacto: tres maneras
+          de contestar a quién soy, y las tres se abren sin irse de la
+          pantalla, con las casillas y las cápsulas donde estaban. Mandar a
+          otra dirección para leer un párrafo largo rompe esa baraja y obliga
+          a volver. */}
+      {selectedPanel === "about" && (
+        <div className="home-panel panel-carta">
+          <SobreMi />
         </div>
       )}
 
@@ -1181,7 +1221,15 @@ export default function SkillDrop() {
         lang={lang}
         activo={selectedPanel}
         onCategoria={colocarCapsula}
-        onPanel={id => { setSelectedPanel(id); scrollToPanel(); }}
+        /* La casa sube siempre, y en cualquier pantalla: volver a casa no es
+           abrir una sección más abajo, es empezar otra vez. Los otros dos
+           bajan al panel solo en el móvil, que es donde queda fuera de la
+           vista; ver scrollToPanel. */
+        onPanel={id => {
+          setSelectedPanel(id);
+          if (id === "home") window.scrollTo({ top: 0, behavior: "smooth" });
+          else scrollToPanel();
+        }}
       />
 
     </div>

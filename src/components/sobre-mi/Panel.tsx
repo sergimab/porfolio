@@ -380,21 +380,22 @@ export default function PanelSobreMi({
             después de la foto, así que tiene que pesar lo mismo que ella.
             
             Y dice lo que SÉ HACER, no de dónde vengo. La historia personal
-            —el niño que miraba las portadas— es buena y está entera en
-            /mas-sobre-mi, pero quien llega aquí por un encargo necesita antes
-            saber qué sale de trabajar conmigo. */}
+            —el niño que miraba las portadas— es buena y vive en el panel de
+            «Sobre mí», pero quien llega aquí por un encargo necesita antes
+            saber qué sale de trabajar conmigo.
+
+            AQUÍ IBA UN BOTÓN de «Más sobre mí» que llevaba a esa carta. Se ha
+            ido porque sobraba: la carta está ahora en la casilla de «Sobre
+            mí», arriba, que es donde alguien que quiere saber quién eres va a
+            mirar primero. Tenerla además escondida al final de la portada era
+            pedir dos pasos —entrar en Sobre mí, bajar, pulsar otra vez— para
+            llegar a lo que el primer botón ya prometía. */}
         <p className="sm-resumen-texto">
           <LangText
             es="Identidad, movimiento y producto. Hago que una idea se vea, se entienda y se recuerde, en ese orden."
             en="Identity, motion and product. I make an idea get seen, get understood and get remembered, in that order."
           />
         </p>
-        <Link href="/mas-sobre-mi" className="sm-boton">
-          <LangText es="Más sobre mí" en="More about me" />
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M5 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </Link>
       </section>
 
       {/* ── Qué sé hacer ─────────────────────────────────────────────────── */}

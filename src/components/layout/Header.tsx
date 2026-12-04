@@ -132,7 +132,21 @@ export default function Header() {
   const t = labels[lang];
 
   const iconNode = (
-    <Link href="/" aria-label={lang === "es" ? "Volver al inicio" : "Back to home"} style={{
+    <Link
+      href="/"
+      aria-label={lang === "es" ? "Volver al inicio" : "Back to home"}
+      /* ESTANDO YA EN LA PORTADA el enlace no hace nada: el navegador no
+         recarga la dirección que ya tiene puesta, y la portada se quedaría
+         con el panel que estuviera abierto. Así que allí el logo no navega,
+         avisa, y quien lleva los paneles se encarga de cerrar lo que haya y
+         subir. En cualquier otra página sigue siendo un enlace de los de
+         siempre. */
+      onClick={e => {
+        if (window.location.pathname !== "/") return;
+        e.preventDefault();
+        window.dispatchEvent(new Event("ir-a-casa"));
+      }}
+      style={{
       width: "36px", height: "36px", borderRadius: "50%", overflow: "hidden",
       display: "flex", alignItems: "center", justifyContent: "center",
       background: "transparent", flexShrink: 0,

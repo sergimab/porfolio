@@ -277,6 +277,30 @@
      fondo se notaba como un rectángulo a su alrededor. */
   background: none;
 }
+/* LA CARTA LARGA, dentro del panel de «Sobre mí». Lleva su propio sitio
+   porque el componente viene de haber vivido en una página aparte, donde el
+   ancho y el aire se los daba aquella; aquí se los tiene que dar el panel.
+   Son los mismos dos arreglos que tenía allí, y por las mismas razones. */
+.panel-carta {
+  padding: 8px 0 32px;
+  background: none;
+  /* Las figuras de la foto se salen del cuadro a propósito —es lo que hace
+     que parezcan pintadas en la pared de detrás—. Sin recortar, en el móvil
+     eso abre barra horizontal; con `clip` se corta lo que asoma sin que la
+     página se pueda arrastrar de lado. */
+  overflow-x: clip;
+}
+/* En estrecho la foto deja de flotar y se pone encima del texto, a todo el
+   ancho: con 375 px de pantalla, una foto al 46 % y el texto rodeándola en la
+   mitad que queda daría renglones de cuatro palabras. */
+@media (max-width: 700px) {
+  .panel-carta .sobremi-foto {
+    float: none;
+    width: 100%;
+    margin: 0 0 20px;
+  }
+}
+
 .panel-muted { font-size: 13px; color: var(--muted); }
 /* Sin borde propio: lo pone el marco de guiones, que se pinta por delante. Y
    `position: relative`, que es lo que ese marco necesita para estirarse a los

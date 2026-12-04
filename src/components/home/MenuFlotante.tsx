@@ -57,15 +57,15 @@ type Props = {
   lang: "es" | "en";
   /** Abrir una categoría: colocar su cápsula, abrir su panel y bajar a él. */
   onCategoria: (id: string) => void;
-  /** Abrir uno de los dos paneles sueltos. */
-  onPanel: (id: "about" | "contacto") => void;
+  /** Volver a casa o abrir uno de los dos paneles sueltos. */
+  onPanel: (id: "home" | "about" | "contacto") => void;
   /** Cuál está abierto ahora, para marcarlo. */
   activo: string;
 };
 
 const ROTULOS = {
-  es: { about: "Sobre mí", contacto: "Contacto", abrir: "Ver categorías", cerrar: "Cerrar", arriba: "Volver arriba" },
-  en: { about: "About", contacto: "Contact", abrir: "See categories", cerrar: "Close", arriba: "Back to top" },
+  es: { casa: "Inicio", about: "Sobre mí", contacto: "Contacto", abrir: "Ver categorías", cerrar: "Cerrar", arriba: "Volver arriba" },
+  en: { casa: "Home", about: "About", contacto: "Contact", abrir: "See categories", cerrar: "Close", arriba: "Back to top" },
 };
 
 export default function MenuFlotante({ ver, lang, onCategoria, onPanel, activo }: Props) {
@@ -187,6 +187,16 @@ export default function MenuFlotante({ ver, lang, onCategoria, onPanel, activo }
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </span>
+        </button>
+
+        {/* LA CASA. Arriba del todo la cabecera tiene el logo, que hace esto
+            mismo; pero la cabecera se va con el scroll y este menú aparece
+            justo cuando ella desaparece, así que es el relevo. */}
+        <button type="button" className="mf-celda" data-activa={activo === "home"} onClick={() => onPanel("home")} aria-label={t.casa}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3.6 10.6 12 4l8.4 6.6" />
+            <path d="M5.8 12.3V19a1 1 0 0 0 1 1h10.4a1 1 0 0 0 1-1v-6.7" />
+          </svg>
         </button>
 
         <button type="button" className="mf-celda" data-activa={activo === "about"} onClick={() => onPanel("about")} aria-label={t.about}>
