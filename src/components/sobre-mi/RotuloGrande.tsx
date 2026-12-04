@@ -45,10 +45,15 @@ export default function RotuloGrande({ es, en }: { es: string; en: string }) {
   // SABER SI ESTÁ CLAVADO, SIN ESCUCHAR EL SCROLL.
   //
   // Delante del rótulo va una marca vacía que sí corre con la página. El
-  // observador mira solo la mitad de abajo de la pantalla —de ahí el margen
-  // negativo—, así que en cuanto la marca cruza el centro deja de verse y eso
-  // es, exactamente, el momento en que el rótulo se para ahí. Un listener de
-  // scroll habría hecho el mismo trabajo preguntando en cada fotograma.
+  // observador mira una franja que empieza más arriba que el centro —de ahí
+  // el margen negativo—, así que la marca deja de verse cuando ya ha subido
+  // bastante por encima de donde el rótulo se paró. Un listener de scroll
+  // habría hecho el mismo trabajo preguntando en cada fotograma.
+  //
+  // LA FRANJA LLEGA AL 28 % Y NO AL 50 %, que sería el sitio exacto donde el
+  // rótulo se clava, porque apagarlo justo al clavarse era apagarlo nada más
+  // terminar de aparecer: se leía un instante y ya estaba gris. Con la franja
+  // más alta aguanta a plena tinta un cuarto de pantalla más de recorrido.
   const marcaRef = useRef<HTMLSpanElement>(null);
   const finRef = useRef<HTMLSpanElement>(null);
   const [pegado, setPegado] = useState(false);
@@ -61,7 +66,7 @@ export default function RotuloGrande({ es, en }: { es: string; en: string }) {
 
     const obs = new IntersectionObserver(
       ([e]) => setPegado(!e.isIntersecting),
-      { rootMargin: "-50% 0px 0px 0px", threshold: 0 }
+      { rootMargin: "-28% 0px 0px 0px", threshold: 0 }
     );
     obs.observe(marca);
 

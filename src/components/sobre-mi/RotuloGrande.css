@@ -47,7 +47,9 @@
      suyo, y a plena tinta asomando por los huecos competía con ellas. El
      0,16 es el mismo del nombre de la portada, para que las dos manchas de
      letra grande de la página pesen igual. */
-  transition: opacity 0.5s ease;
+  /* Y el apagado es lento a propósito: medio segundo en una pieza de este
+     cuerpo se veía como un corte de luz. */
+  transition: opacity 0.9s ease;
 }
 .rg-pinza.esta-pegado .rg-centro {
   opacity: 0.16;

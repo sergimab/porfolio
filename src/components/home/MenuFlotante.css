@@ -237,12 +237,100 @@
 .mf-arriba:hover { background: var(--foreground); color: var(--background); }
 .mf-arriba:active { transform: scale(0.93); }
 
-/* ── El teléfono ──────────────────────────────────────────────────────── */
+/* ── El teléfono ──────────────────────────────────────────────────────────
+   AQUÍ NO ES UNA COLUMNA EN LA ESQUINA, ES LA BARRA DE ABAJO DE UNA APP.
+   La columna funciona con un ratón, que llega igual a cualquier esquina; con
+   el pulgar no: el borde derecho de un teléfono grande es justo donde peor se
+   llega, y encima la columna se come una banda vertical de la pantalla
+   entera. Tumbada abajo cae en la franja del pulgar y solo ocupa su propio
+   alto.
+
+   Y SE QUEDA EN TRES: casa, la marca y contacto. «Sobre mí» se va porque una
+   barra de abajo se lee de un golpe y con cuatro deja de leerse; el panel
+   sigue a un toque desde la casa. La flecha de volver arriba también se va,
+   que es la pieza que no lleva a ningún sitio sino que deshace camino, y
+   aquí no cabe sin desequilibrar la barra: subir se sigue haciendo con el
+   gesto de siempre. */
 @media (max-width: 600px) {
-  .mf { right: 14px; bottom: 14px; gap: 8px; --mf-ancho: 46px; }
-  .mf-raya { gap: 2px; padding: 0 0 5px; }
-  .mf-celda { width: 34px; height: 34px; }
-  .mf-globos { max-height: calc(100dvh - 190px); }
-  .mf-esfera { width: 32px; height: 32px; }
-  .mf-nombre { font-size: 13.5px; }
+  .mf {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    align-items: stretch;
+    /* El hueco lo manda la esfera, que sobresale veintinueve por encima de la
+       cápsula: con menos, la lámina le quedaba por debajo y el aspa se comía
+       el nombre de la última categoría. */
+    gap: 34px;
+  }
+
+  /* LA CÁPSULA, TUMBADA Y DE LADO A LADO. */
+  .mf-raya {
+    position: relative;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: auto;
+    gap: 0;
+    padding: 9px 30px;
+    /* Se va el recorte que hacía la tapa en la columna: aquí la esfera tiene
+       que poder salirse por arriba, que es lo que la hace el botón principal
+       en vez de uno más de la fila. */
+    overflow: visible;
+  }
+
+  /* EL LANZADOR, FUERA DE LA FILA Y ASOMANDO POR ENCIMA. No comparte sitio
+     con los otros dos: va absoluto en el centro, de modo que la fila se
+     reparte a sus lados sin tener que contarlo. Más grande que ellos y con
+     un aro del color del papel, que es lo que lo despega del filo de la
+     cápsula en vez de dejarlo pegado como una pegatina. */
+  .mf-lanzador {
+    position: absolute;
+    left: 50%;
+    top: -24px;
+    width: 68px;
+    margin: 0;
+    transform: translateX(-50%);
+    border: 5px solid var(--background);
+    box-sizing: content-box;
+  }
+  .mf-cara svg { width: 24px; height: 24px; }
+
+  .mf-celda { width: 44px; height: 44px; }
+  .mf-celda svg { width: 22px; height: 22px; }
+  /* El del medio sobra en la barra —se dijo arriba— y la flecha también. */
+  .mf-celda-about,
+  .mf-arriba { display: none; }
+
+  /* LAS CATEGORÍAS, EN UNA LÁMINA SOBRE LA BARRA. En la columna salían en
+     fila india porque había sitio a lo alto y ninguno a lo ancho; aquí es al
+     revés, así que se reparten en dos como la pared de arriba. Son siete: las
+     seis van de dos en dos y la última ocupa el renglón entero, que es lo que
+     evita el hueco suelto al final. */
+  .mf-globos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    align-items: stretch;
+    max-height: calc(100dvh - 220px);
+    padding: 10px;
+    border: 1px solid var(--foreground);
+    border-radius: 22px;
+    background: var(--background);
+  }
+  .mf-globo:last-child { grid-column: 1 / -1; }
+
+  /* Brotan hacia arriba y no desde la derecha: es por donde ha salido la
+     lámina. */
+  .mf-globo { transform: translateY(10px) scale(0.9); }
+
+  .mf-burbuja {
+    flex-direction: row;
+    justify-content: flex-start;
+    width: 100%;
+    gap: 9px;
+    padding: 5px 12px 5px 5px;
+  }
+  .mf-burbuja:hover { transform: none; }
+  .mf-esfera { width: 34px; height: 34px; }
+  .mf-nombre { font-size: 13px; }
 }
