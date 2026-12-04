@@ -950,11 +950,30 @@ button.sm-pieza {
 
      De ahí salen estos cuatro sitios: cada uno es lo más cerca del filo que
      puede estar su figura sin que el trazo lo toque en ningún momento del
-     recorrido. */
-  .sm-portada .sm-adorno-1 { top: 22.3cqw; left: 1cqw;  right: auto; bottom: auto; width: 48cqw; min-width: 0; }
-  .sm-portada .sm-adorno-2 { top: 9.1cqw;  left: auto;  right: 5cqw; bottom: auto; width: 52cqw; min-width: 0; }
-  .sm-portada .sm-adorno-3 { top: 70.8cqw; left: 6cqw;  right: auto; bottom: auto; width: 50cqw; min-width: 0; }
-  .sm-portada .sm-adorno-4 { top: 62.6cqw; left: auto;  right: 1cqw; bottom: auto; width: 48cqw; min-width: 0; }
+     recorrido. Y ES LO MÁS CERCA A PROPÓSITO, no por apurar: aquí el centro
+     lo ocupa la persona, así que cada píxel que una figura se aparta del filo
+     se le echa encima.
+
+     EL TAMAÑO SALE DE AHÍ, y no al revés. Puesta en su tope, el filo de
+     dentro de una figura cae en `margen + 2 · medio ancho`, y ese número no
+     depende de dónde esté: depende SOLO de lo grande que sea. Dicho de otra
+     manera, separarlas de la persona y agrandarlas son la misma palanca en
+     sentidos contrarios, y no hay colocación que arregle eso. A lo que están
+     —un treinta por ciento menos que cuando solo mandaba el tamaño— ninguna
+     de las cuatro cruza el eje de la portada en ningún momento del recorrido,
+     que es la manera corta de decir que ninguna se le sube encima. Siguen
+     siendo bastante más grandes que las de 90 px que había antes de todo
+     esto.
+
+     Y NO SE MIDEN MUESTREANDO. Recorrer el scroll tomando fotos se salta el
+     peor ángulo —la figura da una vuelta entera y entre muestra y muestra se
+     pasa diez o quince grados—, y por ahí se colaron treinta píxeles de
+     margen que no existían. El peor caso tiene fórmula y es el de arriba: la
+     diagonal del trazo por lo que llegue a crecer. */
+  .sm-portada .sm-adorno-1 { top: 29.3cqw; left: 0.7cqw; right: auto;   bottom: auto; width: 34cqw; min-width: 0; }
+  .sm-portada .sm-adorno-2 { top: 17.1cqw; left: auto;   right: 3.9cqw; bottom: auto; width: 36cqw; min-width: 0; }
+  .sm-portada .sm-adorno-3 { top: 78.3cqw; left: 4.8cqw; right: auto;   bottom: auto; width: 35cqw; min-width: 0; }
+  .sm-portada .sm-adorno-4 { top: 69.6cqw; left: auto;   right: 0.9cqw; bottom: auto; width: 34cqw; min-width: 0; }
 
   .sm-conectar { padding: 40px 18px 44px; }
 }

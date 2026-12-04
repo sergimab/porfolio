@@ -37,14 +37,20 @@ import "./Panel.css";
 // averiguan solas— y dos crecen mientras las otras dos encogen. Si todas
 // hicieran lo mismo sería un zoom; haciendo lo contrario, es profundidad.
 //
-// Y EN EL MÓVIL TAMBIÉN, a cuatro décimas. Allí estas dos cosas estaban
+// Y EN EL MÓVIL TAMBIÉN, a algo más de un cuarto. Allí estas dos cosas estaban
 // apagadas y las figuras solo giraban, que es la mitad del movimiento y se
 // notaba: la misma portada, plana. Enteras no caben —arrimarse ciento
 // cincuenta píxeles es cruzar media pantalla, y crecer casi la mitad es salirse
-// por el filo—, pero a cuatro décimas el gesto se lee igual y cabe. La fracción
-// está medida contra el sitio que hay, no elegida: ver el ancho y la colocación
-// de las figuras en el móvil, en Panel.css.
-const EN_ESTRECHO = 0.4;
+// por el filo—, pero recortadas el gesto se lee igual y cabe.
+//
+// BAJÓ DE CUATRO DÉCIMAS A ALGO MÁS DE UN CUARTO, y no por el filo sino por la
+// persona. Lo que hace `acercar` es llevar las cuatro figuras al centro de la
+// pantalla, y en un teléfono el centro de la pantalla es la cara y el torso:
+// cincuenta y seis píxeles de viaje sobre una portada de trescientos las
+// dejaba a media bajada apiladas encima de él. A treinta y nueve se arriman lo
+// justo para que se note que se mueven y se quedan en el aire que las rodea,
+// que es donde tienen que estar.
+const EN_ESTRECHO = 0.28;
 
 const DETRAS = [
   { n: 3, vueltas: 0.6, clase: "sm-adorno-1", acercar: 140, escala: -0.34 },
