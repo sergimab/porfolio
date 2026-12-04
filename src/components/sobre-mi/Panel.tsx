@@ -204,6 +204,13 @@ const TITULOS: Record<string, string> = Object.fromEntries(
 // píxeles no se ve. En negativo va al revés que la página.
 const VAIVEN = [78, -58, 104, -86, 48];
 
+// Y cuánto se descuelga cada ficha de programa. Aquí la regla es otra: banda
+// corta y todas al mismo lado. Son quince fichas amontonadas y a dos dedos
+// unas de otras, así que lo que en la pared es vaivén aquí sería que se
+// pisaran. Cinco valores contra quince fichas y siete pasos de tamaño: los
+// tres ciclos desencajan entre sí, que es lo que hace que no se vea ninguno.
+const DERIVA_FICHAS = [30, 22, 34, 26, 18];
+
 // LAS HERRAMIENTAS, con su logo de verdad.
 //
 // Antes eran dibujos monocromos míos —los que llevan las fichas de cada
@@ -543,7 +550,14 @@ export default function PanelSobreMi({
               height={96}
               loading="lazy"
               data-revelar
-              data-paralaje={VAIVEN[(i + 2) % VAIVEN.length] / 2}
+              // LA DERIVA DE LAS FICHAS VA TODA HACIA EL MISMO LADO.
+              // Antes tomaban el vaivén general, que alterna signo, y en un
+              // montón tan apretado eso no es vaivén sino desgarro: dos
+              // fichas vecinas se separaban cuarenta y siete píxeles y la de
+              // abajo acababa tapando media cara de la de arriba. Con la
+              // banda corta y el signo único el montón se descuelga entero y
+              // respira por dentro, que es lo que se quería.
+              data-paralaje={DERIVA_FICHAS[i % DERIVA_FICHAS.length]}
               style={{
                 ["--sm-retraso" as string]: `${(i % 5) * 60}ms`,
                 // El giro va aquí y no en el CSS porque es un número por

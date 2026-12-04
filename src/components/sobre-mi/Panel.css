@@ -80,8 +80,13 @@
      anularse a secas: el ángulo lo pone el componente en el atributo `style`,
      y un estilo en línea gana a cualquier regla de la hoja, así que desde aquí
      no había manera de enderezar nada en el móvil. Multiplicando por cero, sí. */
+  /* Y un tercer sumando en horizontal, que casi siempre vale cero. Lo usan
+     las fichas de programas para romper las columnas. */
   transform:
-    translateY(calc(var(--sm-base, 0px) + var(--sm-desliz, 0px)))
+    translate(
+      var(--sm-ladeo, 0px),
+      calc(var(--sm-base, 0px) + var(--sm-desliz, 0px))
+    )
     rotate(calc(var(--sm-rot, 0deg) * var(--sm-torcer, 1)));
 }
 
@@ -673,30 +678,66 @@ button.sm-pieza {
 /* Fichas sueltas, como si estuvieran echadas sobre la mesa: cada una torcida
    a su ángulo, sin filo dibujado y con el logo a su color de siempre. Antes
    iban en una rejilla de cajas con borde y parecían un panel de control. */
+/* UN PUÑADO DE FICHAS, NO UNA REJILLA.
+   Eran cinco columnas a plomo con un desnivel por columna, y se leía como
+   una tabla de iconos: ordenada y muerta. Son herramientas, no un catálogo,
+   así que van en montón, pequeñas y apretadas, como las pegatinas del
+   portátil.
+   El desorden no es aleatorio ni está puesto a mano ficha por ficha: hay
+   siete pasos —tamaño, subida y ladeo— que se reparten en rueda. Siete y
+   quince fichas no tienen divisor común, así que ninguna fila repite el
+   patrón de la de arriba y no se forma columna por ningún lado. Y aguanta
+   si mañana entra o sale una herramienta.
+   El ladeo va en el `transform`, no en la caja: así dos fichas pueden
+   arrimarse sin que ninguna empuje a la de al lado. */
 .sm-herramientas {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 34px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  /* Los huecos son cortos a propósito, y los desniveles de la rueda más
+     cortos todavía. Empezaron en veinte arriba y abajo y tapaban medio
+     logo: una ficha subida veinte contra otra bajada diecisiete se comen
+     cualquier hueco razonable. El revoltijo lo lleva sobre todo el TAMAÑO,
+     que va de treinta y ocho a cincuenta y nueve y ya desbarata cualquier
+     columna; la subida y el ladeo solo rematan. */
+  gap: 24px 7px;
+  /* EL MONTÓN TIENE QUE SER UN MONTÓN, no una tira. Sueltas en los mil
+     veinticuatro de ancho, las quince caben casi todas en una fila y las
+     dos que sobran se quedan descolgadas debajo, que es peor que la
+     rejilla de antes. Acotado a este ancho se amontonan en tres o cuatro
+     filas cortas y la última se centra sola. */
+  max-width: 420px;
+  margin-inline: auto;
   padding: 48px 0 56px;
 }
-.sm-herramienta:nth-child(5n + 1) { --sm-base: 0px; }
-.sm-herramienta:nth-child(5n + 2) { --sm-base: 26px; }
-.sm-herramienta:nth-child(5n + 3) { --sm-base: -16px; }
-.sm-herramienta:nth-child(5n + 4) { --sm-base: 32px; }
-.sm-herramienta:nth-child(5n + 5) { --sm-base: -10px; }
+
+.sm-herramienta:nth-child(7n + 1) { --sm-tamano: 0.92; --sm-base: 0px;  --sm-ladeo: 0px; }
+.sm-herramienta:nth-child(7n + 2) { --sm-tamano: 1.14; --sm-base: 6px;  --sm-ladeo: -4px; }
+.sm-herramienta:nth-child(7n + 3) { --sm-tamano: 0.78; --sm-base: -5px; --sm-ladeo: 3px; }
+.sm-herramienta:nth-child(7n + 4) { --sm-tamano: 1.02; --sm-base: 7px;  --sm-ladeo: -2px; }
+.sm-herramienta:nth-child(7n + 5) { --sm-tamano: 0.86; --sm-base: -3px; --sm-ladeo: 5px; }
+.sm-herramienta:nth-child(7n + 6) { --sm-tamano: 1.2;  --sm-base: 4px;  --sm-ladeo: -3px; }
+.sm-herramienta:nth-child(7n + 7) { --sm-tamano: 0.96; --sm-base: -6px; --sm-ladeo: 2px; }
 
 .sm-herramienta {
-  width: 100%;
-  max-width: 112px;
+  /* Bastante más pequeñas que los 112 de antes, y cada una con su talla.
+     El tamaño va en el ANCHO y no en una escala: una escala las encogería
+     sin soltar el sitio que ocupaban, y lo que se busca es justo que se
+     junten. */
+  width: calc(var(--sm-tamano, 1) * clamp(46px, 5.4vw, 74px));
+  max-width: none;
   aspect-ratio: 1 / 1;
-  justify-self: center;
   object-fit: contain;
   display: block;
   /* Las esquinas, redondeadas. Los logos de Adobe ya vienen en su pastilla
      redonda y esto no les hace nada; el de Figma viene en un cuadrado negro
      a escuadra, y al lado de los otros cantaba. */
-  border-radius: 16px;
-  filter: drop-shadow(0 10px 20px rgba(28, 26, 22, 0.16));
+  /* En tanto por ciento y no en píxeles: los dieciséis de antes estaban
+     pensados para fichas de 112, y en una de 38 dejaban la esquina casi
+     redonda y además distinta en cada talla. */
+  border-radius: 22%;
+  filter: drop-shadow(0 6px 14px rgba(28, 26, 22, 0.16));
   transition: filter 0.22s;
 }
 /* Los tres que vienen recortados. Se les pone el plato blanco y un respiro por
@@ -704,7 +745,12 @@ button.sm-pieza {
    el suyo dibujado. */
 .sm-herramienta.es-plato {
   background: #fff;
-  padding: 14px;
+  /* Escalado con la talla de la ficha. Los catorce fijos eran para fichas
+     de 112 y en una de 38 no dejaban dibujo. Y no en tanto por ciento: el
+     relleno porcentual se mide contra el ancho del PADRE, no contra el de
+     la ficha, así que un 13 % daba cuarenta y dos píxeles y se comía el
+     logo entero. */
+  padding: calc(var(--sm-tamano, 1) * 6px);
   box-sizing: border-box;
 }
 
@@ -762,19 +808,8 @@ button.sm-pieza {
      tarjeta puede treparle a la de encima. */
   .sm-servicio:nth-child(2n + 1) { --sm-base: 0px; }
   .sm-servicio:nth-child(2n + 2) { --sm-base: 26px; }
-  /* Cuatro columnas, y el desnivel de cuatro en cuatro para que lo siga.
-     Con el ciclo de cinco sobre cuatro columnas, cada fila caía con un
-     desfase distinto y los iconos se montaban unos encima de otros: en
-     tablet se veían Lr y Blender pisando a los de abajo. Y las filas con
-     más aire, por lo mismo que las tarjetas: al deslizarse se acercan. */
-  .sm-herramientas {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 72px 20px;
-  }
-  .sm-herramienta:nth-child(4n + 1) { --sm-base: 0px; }
-  .sm-herramienta:nth-child(4n + 2) { --sm-base: 26px; }
-  .sm-herramienta:nth-child(4n + 3) { --sm-base: -16px; }
-  .sm-herramienta:nth-child(4n + 4) { --sm-base: 32px; }
+  /* Las fichas ya no son rejilla, así que no hay columnas que cuadrar: se
+     reparten solas y aquí solo caben menos por fila. */
   /* El lienzo se hace más alto al estrecharse, que es lo que impide que las
      piezas se amontonen cuando todo encoge a la vez. */
   .sm-archivo { aspect-ratio: 860 / 3332; }
@@ -794,14 +829,41 @@ button.sm-pieza {
        desvanecido de la imagen. */
     margin-bottom: -20px;
     gap: 18px;
+    /* TODO LO DE AQUÍ DENTRO SE MIDE EN ANCHOS DE SECCIÓN, no en altos.
+       En ancho el saludo baja de estar encima de la foto a ir debajo, así
+       que el alto de la sección deja de ser el de la foto y pasa a depender
+       de en cuántas líneas parta una frase. Colocar las figuras en tanto por
+       ciento de ESE alto las mueve cada vez que cambia el texto.
+       `cqw` es el uno por ciento del ancho de la sección, que es lo que
+       manda aquí: la foto se mide con él y las figuras también, así que la
+       composición es la misma caiga el saludo en dos líneas o en tres. */
+    container-type: inline-size;
   }
-  /* Arriba también aquí, y a un cuerpo que QUEPA. Iba a 16vw y a 375 px de
-     pantalla la palabra medía más que el ancho, así que se cortaba por los dos
-     lados: con el nombre a medias no se lee ni se adivina. */
-  /* No a cero: la cabecera flota por encima y a cero el nombre se le metía
-     por debajo. A este alto asoma entero antes de que empiece la foto. */
-  .sm-nombre { top: 5%; font-size: clamp(26px, 10.2vw, 70px); }
-  .sm-foto { width: 135%; }
+  /* EL NOMBRE, COMO EN ESCRITORIO: ancho de pared a pared y con la foto
+     comiéndosele la mitad de abajo. Estaba pequeño y por encima de la foto,
+     que es otra composición distinta: se leía entero pero había dejado de
+     ser la mancha de letra grande sobre la que se recorta la figura.
+     El cuerpo sale de la cuenta, no del ojo: la palabra mide 6,83 veces el
+     cuerpo, así que 15,5 la deja en el 106 % del ancho, el mismo desborde
+     corto que arriba. Y el −6,5 es el −5 % de escritorio traducido: allí es
+     un cinco por ciento del alto de la foto, y aquí la foto mide 131,8. */
+  .sm-nombre {
+    top: -6.5cqw;
+    font-size: 14.5cqw;
+  }
+  /* MÁS GRANDE, y hacía falta QUITARLE EL TOPE para que creciera.
+     El 135 % que ponía aquí antes no se aplicaba nunca: una regla general
+     limita las imágenes al ancho de su caja, así que la foto se quedaba
+     clavada en el 100 % y el número de al lado no hacía nada.
+     El 147 % está medido: por encima, el filo desvanecido de la izquierda
+     empieza a salirse de la pantalla, que es justo lo que se arregló al
+     cambiar el archivo. Lo que sí se sale es el margen transparente de la
+     derecha, que no se ve. La persona pasa de ocupar la mitad del ancho de
+     la pantalla a ocupar siete décimas. */
+  .sm-foto {
+    width: 147cqw;
+    max-width: none;
+  }
   .sm-saludo {
     position: static;
     max-width: none;
@@ -833,16 +895,9 @@ button.sm-pieza {
   }
   /* Y en dos columnas, una sí y otra no van descolgadas, como en ancho. */
   .sm-pieza-caja:nth-child(2n) { --sm-base: 26px; }
-  /* Tres columnas, y el desnivel de tres en tres, por lo mismo de siempre:
-     si el ciclo no cuenta las mismas columnas que la rejilla, los iconos se
-     montan. Las filas, holgadas. */
-  .sm-herramientas {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 56px 14px;
-  }
-  .sm-herramienta:nth-child(3n + 1) { --sm-base: 0px; }
-  .sm-herramienta:nth-child(3n + 2) { --sm-base: 26px; }
-  .sm-herramienta:nth-child(3n + 3) { --sm-base: -16px; }
+  /* El montón se aprieta un poco más: en un teléfono el aire entre fichas
+     se lee como hueco, no como respiro. */
+  .sm-herramientas { gap: 20px 5px; }
   /* En el móvil la pared se desarma en dos columnas, así que los huecos
      medidos para la composición de escritorio ya no existen: las figuras
      sobran. */
@@ -850,13 +905,23 @@ button.sm-pieza {
   /* Las fichas sí se quedan torcidas: son pequeñas y es justo lo que las
      salva de parecer una rejilla de iconos. */
 
-  /* Las cuatro figuras también aquí, solo que más pequeñas y arrimadas a los
-     filos: con la foto a casi todo el ancho, el sitio que queda está en los
-     cuatro bordes y no alrededor del cuerpo. */
-  .sm-adorno-1 { top: 15%;    left: 0;     width: 24%; }
-  .sm-adorno-2 { top: 14%;    right: 0;    width: 27%; }
-  .sm-adorno-3 { bottom: 14%; left: 1%;    width: 23%; }
-  .sm-adorno-4 { bottom: 20%; right: 1%;   width: 22%; }
+  /* LAS CUATRO FIGURAS, EN LA MISMA COLOCACIÓN QUE EN ESCRITORIO.
+     Estaban mucho más pequeñas y pegadas a los cuatro filos, que es otra
+     composición: allí enmarcan a la persona y aquí solo rellenaban esquinas.
+     Las medidas salen de MEDIR la portada ancha y traducirla. Lo que se
+     conserva no es su sitio en la sección —que aquí es más estrecha— sino
+     dónde caen RESPECTO A LA PERSONA, que es lo que se mira: arriba a la
+     izquierda junto a la sien, arriba a la derecha pasada la cabeza, abajo a
+     la izquierda en el antebrazo y abajo a la derecha junto al codo. Y el
+     tamaño, media anchura de persona cada una, como allí.
+     Lo único que no se puede copiar es el aire: en escritorio las dos de la
+     derecha flotan despejadas a un lado del cuerpo, y en una pantalla de
+     teléfono ese hueco no existe. Se arriman al filo, que es lo más cerca
+     que se puede estar de aquello sin cortarlas por la mitad. */
+  .sm-adorno-1 { top: 25.8cqw; left: -6.1cqw; right: auto;   bottom: auto; width: 40.8cqw; }
+  .sm-adorno-2 { top: 12.3cqw; left: auto;    right: -5cqw;  bottom: auto; width: 45.5cqw; }
+  .sm-adorno-3 { top: 73.8cqw; left: -9.2cqw; right: auto;   bottom: auto; width: 43.9cqw; }
+  .sm-adorno-4 { top: 65.4cqw; left: auto;    right: -4cqw;  bottom: auto; width: 42.4cqw; }
 
   .sm-conectar { padding: 40px 18px 44px; }
 }
