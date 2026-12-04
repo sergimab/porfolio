@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import BackToTop from "@/components/layout/BackToTop";
+import MenuSitio from "@/components/layout/MenuSitio";
 import SobreMi from "@/components/home/SobreMi";
 import BackCapsule from "@/components/shared/BackCapsule";
 import "../page.css";
@@ -49,7 +49,7 @@ export default function PaginaMasSobreMi() {
         <Footer />
       </div>
 
-      <BackToTop />
+      <MenuSitio />
     </div>
   );
 }

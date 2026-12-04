@@ -97,6 +97,12 @@ export default function PixelBlastBackground() {
            techo, ninguna zona pasa de encender uno de cada seis. Las ondas
            del clic van por otro camino y no se tocan. */
         techoAmbiente={0.12}
+        /* Y que no se coma el texto. La página no tiene papel propio por
+           debajo de los apartados, así que una frase puede caer justo encima
+           de una zona encendida y ahí compiten dos cosas blancas. A poco más
+           de media tinta el fondo se sigue viendo y deja leer lo de delante.
+           Las ondas del clic salen enteras. */
+        tintaAmbiente={0.55}
         pixelSizeJitter={0.1}
         enableRipples
         rippleSpeed={0.4}

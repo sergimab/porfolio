@@ -322,10 +322,39 @@
     width: auto;
     gap: 0;
     padding: 9px 26px;
+    /* EL CRISTAL SE VA A UNA CAPA APARTE, y aquí está el porqué. El agujero
+       por donde se ve la página se recorta con una máscara, y una máscara
+       se aplica al elemento Y A TODO LO QUE LLEVA DENTRO: puesta en la
+       cápsula se llevaba por delante la propia esfera, que vive dentro de
+       ella. Pintando el cristal en una capa de adorno, el recorte solo se
+       come esa capa y los botones quedan intactos. */
+    border: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    isolation: isolate;
     /* Se va el recorte que hacía la tapa en la columna: aquí la esfera tiene
        que poder salirse por arriba, que es lo que la hace el botón principal
        en vez de uno más de la fila. */
     overflow: visible;
+  }
+
+  /* La capa de cristal, con su agujero. Los números salen de la esfera: sube
+     24 sobre el filo de la cápsula y mide 78 con su aro, así que su centro
+     cae 15 por debajo de ese filo y su radio es 39. El uno por ciento de
+     transición es lo que suaviza el canto del recorte. */
+  .mf-raya::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    border: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent);
+    background: color-mix(in srgb, var(--background) 62%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(170%);
+    backdrop-filter: blur(16px) saturate(170%);
+    -webkit-mask-image: radial-gradient(circle 39px at 50% 15px, transparent 99%, #000 100%);
+    mask-image: radial-gradient(circle 39px at 50% 15px, transparent 99%, #000 100%);
   }
 
   /* EL LANZADOR, FUERA DE LA FILA Y ASOMANDO POR ENCIMA. No comparte sitio

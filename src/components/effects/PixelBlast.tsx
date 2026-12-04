@@ -50,6 +50,16 @@ export type PixelBlastProps = {
    *  por el máximo, así que pulsar sigue encendiendo todo lo que encendía.
    *  Por defecto 1, que es no tocar nada. */
   techoAmbiente?: number;
+  /** TINTA DE LA MANCHA QUE SE GENERA SOLA, de 0 a 1.
+   *
+   *  Hermana del techo: aquel limita CUÁNTOS píxeles se encienden y esta,
+   *  cuánto pintan. Sirve para que el fondo siga estando sin pelearse con el
+   *  texto que tiene encima, que es lo que pasa cuando una frase cae justo
+   *  sobre una zona encendida.
+   *
+   *  Tampoco toca al clic: la onda se reconoce porque sube el campo por
+   *  encima de lo que el ruido pedía, y esos píxeles salen a tinta entera. */
+  tintaAmbiente?: number;
   /** Color de las partículas dentro del elemento `tintSelector`. */
   tintColor?: string;
   /** Selector del elemento cuya zona pinta las partículas de `tintColor`. */
@@ -190,6 +200,7 @@ uniform float uPixelSize;
 uniform float uScale;
 uniform float uDensity;
 uniform float uTechoAmbiente;
+uniform float uTintaAmbiente;
 uniform float uPixelJitter;
 uniform int   uEnableRipples;
 uniform float uRippleSpeed;
@@ -302,6 +313,9 @@ void main(){
   // El techo de la mancha de fondo. Va ANTES de las ondas del clic a
   // propósito: lo que se recorta es lo que sale solo, no lo que se pide.
   feed = min(feed, uTechoAmbiente);
+  // Y se guarda aparte para saber luego, píxel a píxel, si lo que lo encendió
+  // fue el ruido o una onda.
+  float feedAmbiente = feed;
 
   float speed     = uRippleSpeed;
   float thickness = uRippleThickness;
@@ -329,6 +343,11 @@ void main(){
   float h = fract(sin(dot(floor(fragCoord / uPixelSize), vec2(127.1, 311.7))) * 43758.5453);
   float jitterScale = 1.0 + (h - 0.5) * uPixelJitter;
   float coverage = bw * jitterScale;
+  // La tinta del fondo. Si una onda ha subido el campo por encima de lo que
+  // pedía el ruido, el píxel es del clic y sale entero; si no, es del fondo y
+  // va a la tinta que se le haya puesto.
+  float esOnda = step(0.0005, feed - feedAmbiente);
+  coverage *= mix(uTintaAmbiente, 1.0, esOnda);
   float M;
   if      (uShapeType == SHAPE_CIRCLE)   M = maskCircle (pixelUV, coverage);
   else if (uShapeType == SHAPE_TRIANGLE) M = maskTriangle(pixelUV, pixelId, coverage);
@@ -369,6 +388,7 @@ const PixelBlast = ({
   patternScale = 2,
   patternDensity = 1,
   techoAmbiente = 1,
+  tintaAmbiente = 1,
   liquid = false,
   liquidStrength = 0.1,
   liquidRadius = 1,
@@ -457,6 +477,7 @@ const PixelBlast = ({
         uScale: { value: patternScale },
         uDensity: { value: patternDensity },
         uTechoAmbiente: { value: techoAmbiente },
+        uTintaAmbiente: { value: tintaAmbiente },
         uPixelJitter: { value: pixelSizeJitter },
         uEnableRipples: { value: enableRipples ? 1 : 0 },
         uRippleSpeed: { value: rippleSpeed },
@@ -657,6 +678,7 @@ const PixelBlast = ({
       t.uniforms.uScale.value = patternScale;
       t.uniforms.uDensity.value = patternDensity;
       t.uniforms.uTechoAmbiente.value = techoAmbiente;
+      t.uniforms.uTintaAmbiente.value = tintaAmbiente;
       t.uniforms.uPixelJitter.value = pixelSizeJitter;
       t.uniforms.uEnableRipples.value = enableRipples ? 1 : 0;
       t.uniforms.uRippleIntensity.value = rippleIntensityScale;
@@ -688,7 +710,7 @@ const PixelBlast = ({
     };
   }, [
     antialias, liquid, noiseAmount, pixelSize, patternScale, patternDensity, enableRipples,
-    rippleIntensityScale, rippleThickness, rippleSpeed, pixelSizeJitter, edgeFade, transparent, techoAmbiente,
+    rippleIntensityScale, rippleThickness, rippleSpeed, pixelSizeJitter, edgeFade, transparent, techoAmbiente, tintaAmbiente,
     liquidStrength, liquidRadius, liquidWobbleSpeed, autoPauseOffscreen, variant, color, speed, maxPixelRatio,
     maxFps, tintColor, tintSelector,
   ]);

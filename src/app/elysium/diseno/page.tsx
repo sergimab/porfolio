@@ -1,6 +1,6 @@
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import BackToTop from "@/components/layout/BackToTop";
+import MenuSitio from "@/components/layout/MenuSitio";
 import DisenoLanding from "@/components/proyectos/elysium-web/DisenoLanding";
 import "../../page.css";
 import "@/components/home/SkillDrop.css";
@@ -21,7 +21,7 @@ export default function Page() {
       <div className="header-wrap">
         <Footer />
       </div>
-      <BackToTop />
+      <MenuSitio />
     </div>
   );
 }

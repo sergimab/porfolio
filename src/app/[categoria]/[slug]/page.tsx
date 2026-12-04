@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import BackCapsule from "@/components/shared/BackCapsule";
-import BackToTop from "@/components/layout/BackToTop";
+import MenuSitio from "@/components/layout/MenuSitio";
 import { buscarPorRuta, todasLasRutas } from "@/components/shared/proyectos";
 import "../../page.css";
 import "@/components/home/SkillDrop.css";
@@ -114,7 +114,7 @@ export default async function PaginaProyecto({
         <Footer />
       </div>
 
-      <BackToTop />
+      <MenuSitio />
     </div>
   );
 }
