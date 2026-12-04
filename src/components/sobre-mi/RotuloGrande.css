@@ -1,16 +1,21 @@
 /* El rótulo grande de los apartados de la home. Ver RotuloGrande.tsx para el
    porqué de cada pieza; aquí está solo cómo se ve. */
 
-.rg-pinza {
-  /* CLAVADO, PERO SOLO DENTRO DE SU APARTADO. `sticky` se suelta al llegar al
-     final de su padre, y el padre es la sección: por eso el rótulo aguanta
-     mientras se baja por sus tarjetas y se va justo cuando empieza el
-     siguiente, sin que haya que medir nada ni escuchar el scroll.
+/* La marca que avisa de cuándo el rótulo se clava. No se ve ni ocupa: solo
+   necesita correr con la página para que el observador la mire. */
+.rg-marca {
+  display: block;
+  height: 0;
+}
 
-     Los 92 son la cabecera —69 y medio— y un poco de aire: el rótulo se para
-     debajo de ella en vez de meterse por detrás. */
+.rg-pinza {
+  /* CLAVADO EN MEDIO DE LA PANTALLA, PERO SOLO DENTRO DE SU APARTADO. `sticky`
+     se suelta al llegar al final de su padre, y el padre es la sección: por
+     eso el rótulo aguanta mientras se baja por sus tarjetas y se va justo
+     cuando empieza el siguiente, sin que haya que medir nada ni escuchar el
+     scroll. */
   position: sticky;
-  top: 92px;
+  top: 50vh;
   /* DETRÁS DE LO QUE VENGA. Es lo que hace que las tarjetas le pasen por
      encima en vez de empujarlo. El apartado lleva `isolation` para que este
      cero no compita con el resto de la página, solo con sus hermanos. */
@@ -18,9 +23,25 @@
   /* Sin alto propio: lo que ocupa en el flujo es el renglón del título y nada
      más, así que el hueco que deja debajo lo sigue mandando el `gap` de la
      sección. */
-  align-self: flex-start;
-  max-width: 100%;
+  align-self: stretch;
   pointer-events: none;
+}
+
+/* Medio rótulo hacia arriba: así lo que cae en el centro de la pantalla es el
+   centro del texto y no su línea de arriba. Con dos líneas —el caso del
+   teléfono— esto se ajusta solo, que es la ventaja de hacerlo en tanto por
+   ciento de su propio alto y no con un número. */
+.rg-centro {
+  transform: translateY(-50%);
+  /* LA TINTA FLOJA DE «SERGIOSAMENTE» CUANDO YA ESTÁ DETRÁS. Mientras entra es
+     un título y se lee entero; clavado detrás de las tarjetas ya ha dicho lo
+     suyo, y a plena tinta asomando por los huecos competía con ellas. El
+     0,16 es el mismo del nombre de la portada, para que las dos manchas de
+     letra grande de la página pesen igual. */
+  transition: opacity 0.5s ease;
+}
+.rg-pinza.esta-pegado .rg-centro {
+  opacity: 0.16;
 }
 
 .rg-titulo {
@@ -34,6 +55,7 @@
   letter-spacing: -0.042em;
   line-height: 0.95;
   color: var(--foreground);
+  text-align: center;
   /* Reparte las líneas en vez de dejar una palabra suelta abajo. */
   text-wrap: balance;
 }
@@ -75,6 +97,5 @@
 
 /* ── El teléfono ──────────────────────────────────────────────────────── */
 @media (max-width: 600px) {
-  .rg-pinza { top: 78px; }
   .rg-inicial { font-size: 1.35em; }
 }

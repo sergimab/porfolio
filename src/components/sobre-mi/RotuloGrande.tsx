@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { useLang } from "@/components/shared/useLang";
 import "./RotuloGrande.css";
 
@@ -11,21 +12,25 @@ import "./RotuloGrande.css";
 // lee, se recorre, y el nombre del apartado tiene que verse de lejos y
 // aguantar hasta el siguiente, como la pestaña de un archivador.
 //
-// De ahí las tres decisiones:
+// De ahí las cuatro decisiones:
 //
 //  · TAMAÑO DE PORTADA. El mismo registro que «sergiosamente», que es la voz
 //    con la que esta página habla de sí misma.
 //  · LA PRIMERA LETRA EN LA CURSIVA DE LA MARCA, igual que los titulares con
 //    capitular del resto del sitio. Es lo que lo ata al conjunto y evita que
 //    sea solo texto grande.
-//  · SE QUEDA CLAVADO. El rótulo es pegajoso dentro de su apartado, así que
-//    las tarjetas le pasan por encima mientras se baja y lo suelta justo al
-//    empezar el siguiente. La página gana una referencia de dónde se está sin
-//    tener que poner ningún índice.
+//  · SE QUEDA CLAVADO EN MEDIO DE LA PANTALLA. El rótulo es pegajoso dentro de
+//    su apartado, así que las tarjetas le pasan por encima mientras se baja y
+//    lo suelta justo al empezar el siguiente. La página gana una referencia de
+//    dónde se está sin tener que poner ningún índice.
+//  · Y AL CLAVARSE SE APAGA, hasta la misma tinta floja que «sergiosamente».
+//    Mientras entra es un título y se lee; una vez detrás de las tarjetas ya
+//    ha dicho lo que tenía que decir, y a plena tinta asomando entre los
+//    huecos competía con ellas.
 //
-// Es cliente y no servidor porque la capitular hay que recortarla del texto
-// del idioma que esté puesto, y eso solo se sabe aquí: LangText entrega una
-// cadena ya elegida, no deja partirla.
+// Es cliente y no servidor por dos cosas: la capitular hay que recortarla del
+// texto del idioma que esté puesto, y hay que saber cuándo el rótulo se ha
+// quedado clavado, que es lo que CSS por sí solo no cuenta.
 export default function RotuloGrande({ es, en }: { es: string; en: string }) {
   const lang = useLang();
   const texto = lang === "en" ? en : es;
@@ -37,20 +42,47 @@ export default function RotuloGrande({ es, en }: { es: string; en: string }) {
   const i = texto.search(/\p{L}/u);
   const corte = i < 0 ? 0 : i;
 
+  // SABER SI ESTÁ CLAVADO, SIN ESCUCHAR EL SCROLL.
+  //
+  // Delante del rótulo va una marca vacía que sí corre con la página. El
+  // observador mira solo la mitad de abajo de la pantalla —de ahí el margen
+  // negativo—, así que en cuanto la marca cruza el centro deja de verse y eso
+  // es, exactamente, el momento en que el rótulo se para ahí. Un listener de
+  // scroll habría hecho el mismo trabajo preguntando en cada fotograma.
+  const marcaRef = useRef<HTMLSpanElement>(null);
+  const [pegado, setPegado] = useState(false);
+
+  useEffect(() => {
+    const marca = marcaRef.current;
+    if (!marca || typeof IntersectionObserver === "undefined") return;
+    const obs = new IntersectionObserver(
+      ([e]) => setPegado(!e.isIntersecting),
+      { rootMargin: "-50% 0px 0px 0px", threshold: 0 }
+    );
+    obs.observe(marca);
+    return () => obs.disconnect();
+  }, []);
+
   return (
-    // DOS CAJAS Y NO UNA, por la misma razón que en las piezas del archivo: la
-    // de fuera es la que se queda clavada y la de dentro la que se anima. Si
-    // fueran la misma, el `transform` de la entrada convertiría al rótulo en
-    // el marco de referencia de sí mismo y `sticky` dejaría de agarrarse a la
-    // pantalla.
-    <div className="rg-pinza">
-      <h2 className="rg-titulo" data-revelar aria-label={texto}>
-        <span aria-hidden="true">
-          {texto.slice(0, corte)}
-          <span className="rg-inicial">{texto.slice(corte, corte + 1)}</span>
-          {texto.slice(corte + 1)}
-        </span>
-      </h2>
-    </div>
+    <>
+      <span className="rg-marca" ref={marcaRef} aria-hidden="true" />
+      {/* TRES CAJAS. La de fuera es la que se queda clavada, la de en medio la
+          que sube el rótulo media altura para que el centro del texto caiga en
+          el centro de la pantalla, y la de dentro la que se anima al entrar.
+          Si se juntaran, el `transform` de una le borraría el de la otra, y el
+          de la entrada además convertiría al rótulo en el marco de referencia
+          de sí mismo y `sticky` dejaría de agarrarse a la pantalla. */}
+      <div className={`rg-pinza${pegado ? " esta-pegado" : ""}`}>
+        <div className="rg-centro">
+          <h2 className="rg-titulo" data-revelar aria-label={texto}>
+            <span aria-hidden="true">
+              {texto.slice(0, corte)}
+              <span className="rg-inicial">{texto.slice(corte, corte + 1)}</span>
+              {texto.slice(corte + 1)}
+            </span>
+          </h2>
+        </div>
+      </div>
+    </>
   );
 }
