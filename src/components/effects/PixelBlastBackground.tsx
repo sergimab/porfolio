@@ -8,7 +8,7 @@ import { vigilarFotogramas, yaSeSabeQueVaLento } from "./vigilante";
 // Fondo global con el PixelBlast real (WebGL). Fijo, detrás del contenido.
 
 export default function PixelBlastBackground() {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {

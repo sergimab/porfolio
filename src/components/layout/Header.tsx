@@ -82,7 +82,10 @@ function useTypewriter(words: string[], typingSpeed = 45, deletingSpeed = 25, pa
 }
 
 export default function Header() {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  // Oscuro de salida, igual que el atributo que ya trae el HTML del servidor.
+  // Si aquí dijera «claro», el primer efecto lo escribiría encima y volvería el
+  // fogonazo que ese atributo evita.
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [lang, setLang] = useState<Lang>("es");
   // Inicia en null: así SSR y primer render del cliente coinciden (sin hora);
   // la hora real se pone tras montar, evitando el mismatch de hidratación.

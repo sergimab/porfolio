@@ -66,7 +66,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" suppressHydrationWarning>
+    // EL OSCURO ES EL TEMA DE CASA, y se escribe aquí, en el HTML que llega del
+    // servidor, no al montar. Puesto desde JavaScript se vería primero la página
+    // en claro y al instante en oscuro: un fogonazo blanco en cada carga.
+    //
+    // El claro sigue estando, pero solo si alguien lo pide con el interruptor:
+    // entonces se guarda y el Header lo aplica al montar.
+    <html lang="es" data-theme="dark" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

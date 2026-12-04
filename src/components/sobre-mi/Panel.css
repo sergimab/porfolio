@@ -917,11 +917,22 @@ button.sm-pieza {
      Lo único que no se puede copiar es el aire: en escritorio las dos de la
      derecha flotan despejadas a un lado del cuerpo, y en una pantalla de
      teléfono ese hueco no existe. Se arriman al filo, que es lo más cerca
-     que se puede estar de aquello sin cortarlas por la mitad. */
-  .sm-adorno-1 { top: 25.8cqw; left: -6.1cqw; right: auto;   bottom: auto; width: 40.8cqw; }
-  .sm-adorno-2 { top: 12.3cqw; left: auto;    right: -5cqw;  bottom: auto; width: 45.5cqw; }
-  .sm-adorno-3 { top: 73.8cqw; left: -9.2cqw; right: auto;   bottom: auto; width: 43.9cqw; }
-  .sm-adorno-4 { top: 65.4cqw; left: auto;    right: -4cqw;  bottom: auto; width: 42.4cqw; }
+     que se puede estar de aquello sin cortarlas por la mitad.
+
+     Y CRECEN DESDE SU CENTRO, no desde su esquina. Son trazos grandes y
+     sueltos, y lo que las hace enmarcar a la persona es dónde cae el dibujo
+     respecto a ella: estirando solo el ancho se iban todas hacia dentro y se
+     le echaban encima de la cara. Así que cada una lleva descontada del `top`
+     y del lado la mitad de lo que ha crecido, y el dibujo se queda donde
+     estaba, solo más grande.
+
+     Las dos de la izquierda se arriman un poco hacia dentro respecto a ese
+     centro. Al crecer, el filo izquierdo se las comía: del trazo quedaba una
+     uña. Un trazo no se lee por su caja sino por lo que se ve de él. */
+  .sm-adorno-1 { top: 18.7cqw; left: -8cqw;    right: auto;     bottom: auto; width: 55.1cqw; }
+  .sm-adorno-2 { top: 4.4cqw;  left: auto;     right: -13cqw;   bottom: auto; width: 61.4cqw; }
+  .sm-adorno-3 { top: 66.1cqw; left: -11cqw;   right: auto;     bottom: auto; width: 59.3cqw; }
+  .sm-adorno-4 { top: 58cqw;   left: auto;     right: -11.4cqw; bottom: auto; width: 57.2cqw; }
 
   .sm-conectar { padding: 40px 18px 44px; }
 }

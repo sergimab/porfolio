@@ -202,7 +202,8 @@ export default function SkillDrop() {
   const [isOver, setIsOver]       = useState(false);
   const [falling, setFalling]     = useState(false);
   const [lang, setLang]           = useState<"es"|"en">("es");
-  const [theme, setTheme]         = useState<"light"|"dark">("light");
+  // Oscuro de salida, como el atributo que trae el HTML. Ver layout.tsx.
+  const [theme, setTheme]         = useState<"light"|"dark">("dark");
   const [selectedPanel, setSelectedPanel] = useState<string>(PANEL_DE_CASA);
   // Dos maneras de elegir categoría: las cápsulas que se arrastran, y un menú
   // vertical corriente. Lo segundo no es un modo «de repuesto»: arrastrar pide
@@ -277,6 +278,37 @@ export default function SkillDrop() {
     return () => clearTimeout(id);
   }, []);
 
+  // PONER UNA CÁPSULA EN EL HUECO SIN ARRASTRARLA.
+  //
+  // Es lo mismo que hace el ratón al soltarla: la cápsula sale de la caja de
+  // física —si siguiera allí se vería a la vez dentro del montón y encajada— y
+  // se queda puesta como elegida. El panel lo cambia luego el efecto de
+  // `dropped`, que ya estaba.
+  //
+  // Hay DOS maneras de llegar aquí sin arrastrar nada: entrando con
+  // /?cat=iberdrola desde la página de un proyecto, y pulsando una tarjeta de
+  // la pared de «Sobre mí». Antes solo la primera dejaba la cápsula puesta y la
+  // segunda cambiaba el panel a secas, así que el hueco se quedaba vacío
+  // enseñando los proyectos de una categoría que nada decía estar elegida.
+  //
+  // La espera es por si todavía no hay cápsula que mover: al cargar la página,
+  // esto puede correr antes de que la física las haya creado.
+  const colocarCapsula = useCallback(async (cat: string, sigueValiendo: () => boolean = () => true) => {
+    for (let i = 0; i < 60 && sigueValiendo(); i++) {
+      const pill = pillsRef.current.find(p => p.id === cat);
+      if (pill && engineRef.current) {
+        const { Composite } = await import("matter-js");
+        Composite.remove(engineRef.current.world, pill.body);
+        pillsRef.current = pillsRef.current.filter(p => p.id !== cat);
+        droppedRef.current = cat;
+        setDropped(cat);
+        panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      await new Promise(r => setTimeout(r, 50));
+    }
+  }, []);
+
   // Arriving from a project page (e.g. /?cat=iberdrola): dock that category's
   // capsule in the drop zone (as if dropped), open its projects and scroll to them.
   useEffect(() => {
@@ -284,26 +316,9 @@ export default function SkillDrop() {
     if (!cat || !(cat in projects)) return;
     let cancelled = false;
     setSelectedPanel(cat);
-
-    (async () => {
-      // Wait until the physics pill for this category has been created.
-      for (let i = 0; i < 60 && !cancelled; i++) {
-        const pill = pillsRef.current.find(p => p.id === cat);
-        if (pill && engineRef.current) {
-          const { Composite } = await import("matter-js");
-          Composite.remove(engineRef.current.world, pill.body);
-          pillsRef.current = pillsRef.current.filter(p => p.id !== cat);
-          droppedRef.current = cat;
-          setDropped(cat);
-          panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-          return;
-        }
-        await new Promise(r => setTimeout(r, 50));
-      }
-    })();
-
+    colocarCapsula(cat, () => !cancelled);
     return () => { cancelled = true; };
-  }, []);
+  }, [colocarCapsula]);
 
   // El ancho de la maqueta del CV: 780 de página y 20 de aire a cada lado. Es
   // lo que hay que llevar de un borde al otro del panel.
@@ -1015,7 +1030,13 @@ export default function SkillDrop() {
               pantalla, que es la dueña del panel abierto. Por eso sube los dos
               avisos en vez de cambiar nada por su cuenta. */}
           <PanelSobreMi
-            onCategoria={id => setSelectedPanel(id)}
+            onCategoria={id => {
+              // Si la categoría tiene cápsula, se pone en el hueco y el panel
+              // va detrás. Las que no la tienen —un panel suelto— cambian el
+              // panel a secas, como antes.
+              if (id in projects) colocarCapsula(id);
+              else setSelectedPanel(id);
+            }}
             onContacto={() => setSelectedPanel("contacto")}
           />
         </div>
