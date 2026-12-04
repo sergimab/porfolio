@@ -320,10 +320,16 @@
 /* Las dos de arriba van METIDAS sobre la foto desde el principio, no rozando
    el filo: son las que se esconden tras los hombros, y ese efecto no existe
    hasta que hay hombro por delante que las tape. */
-.sm-adorno-1 { top: 21%;    left: 13%;  width: 26%; }
-.sm-adorno-2 { top: 10%;    right: 9%;  width: 29%; }
-.sm-adorno-3 { bottom: 4%;  left: 11%;  width: 28%; }
-.sm-adorno-4 { bottom: 12%; right: 6%;  width: 27%; }
+/* El tamaño no va aquí: lo pone la regla de arriba, igual para las cuatro.
+   Llevaban cada una el suyo —del 26 al 29 %— y no servía de nada, porque
+   `.sm-portada .figura-girando` pesa más que una clase sola y ganaba su 22 %
+   sin decir nada. Se han quitado en vez de subirles el peso: cuatro tamaños
+   distintos que nadie ha visto nunca no son una decisión de diseño, y la
+   portada ancha está dada por buena tal y como se ve. */
+.sm-adorno-1 { top: 21%;    left: 13%; }
+.sm-adorno-2 { top: 10%;    right: 9%; }
+.sm-adorno-3 { bottom: 4%;  left: 11%; }
+.sm-adorno-4 { bottom: 12%; right: 6%; }
 
 /* ══ El resumen ══════════════════════════════════════════════════════════ */
 .sm-resumen {
@@ -919,20 +925,36 @@ button.sm-pieza {
      teléfono ese hueco no existe. Se arriman al filo, que es lo más cerca
      que se puede estar de aquello sin cortarlas por la mitad.
 
-     Y CRECEN DESDE SU CENTRO, no desde su esquina. Son trazos grandes y
-     sueltos, y lo que las hace enmarcar a la persona es dónde cae el dibujo
-     respecto a ella: estirando solo el ancho se iban todas hacia dentro y se
-     le echaban encima de la cara. Así que cada una lleva descontada del `top`
-     y del lado la mitad de lo que ha crecido, y el dibujo se queda donde
-     estaba, solo más grande.
+     EL ANCHO VA CON LA SECCIÓN DELANTE, y no por gusto. El tamaño lo pone
+     `.sm-portada .figura-girando`, que son dos clases: escrito aquí con una
+     sola, como estaba, el ancho no llegaba a aplicarse nunca y las figuras se
+     quedaban en los 90 px del mínimo se pusiera lo que se pusiese. El
+     `min-width` también hay que apagarlo, que si no pone un suelo por debajo
+     del cual este ancho no baja.
 
-     Las dos de la izquierda se arriman un poco hacia dentro respecto a ese
-     centro. Al crecer, el filo izquierdo se las comía: del trazo quedaba una
-     uña. Un trazo no se lee por su caja sino por lo que se ve de él. */
-  .sm-adorno-1 { top: 18.7cqw; left: -8cqw;    right: auto;     bottom: auto; width: 55.1cqw; }
-  .sm-adorno-2 { top: 4.4cqw;  left: auto;     right: -13cqw;   bottom: auto; width: 61.4cqw; }
-  .sm-adorno-3 { top: 66.1cqw; left: -11cqw;   right: auto;     bottom: auto; width: 59.3cqw; }
-  .sm-adorno-4 { top: 58cqw;   left: auto;     right: -11.4cqw; bottom: auto; width: 57.2cqw; }
+     Y NINGUNA ASOMA POR LOS FILOS. La sección recorta por los lados, así que
+     lo que sobresalía se cortaba en seco contra el margen de la web y se veía
+     el tajo. Caben enteras, pero hay que contar lo que de verdad ocupan, que
+     no es lo que miden:
+
+      · El trazo va CENTRADO y MÁS PEQUEÑO que su cuadro. Cada figura dibuja
+        su `escala` del lado —del 61 % al 95 %, según la hechura—, así que
+        entre el filo del cuadro y el dibujo ya hay aire.
+      · Pero GIRA UNA VUELTA ENTERA al bajar, y un trazo apaisado puesto en
+        diagonal ocupa a lo ancho su DIAGONAL. Es el caso malo y es el que
+        manda: de ancho real hay que contar `escala · √(1 + alto²/ancho²)`
+        del lado del cuadro, que para los cuatro sale entre el 93 % y el 105 %.
+      · Y DOS DE ELLAS CRECEN al bajar, un 18 y un 16 %. Eso multiplica lo
+        anterior, y por eso las dos que crecen van más adentro que las dos
+        que encogen aunque midan parecido.
+
+     De ahí salen estos cuatro sitios: cada uno es lo más cerca del filo que
+     puede estar su figura sin que el trazo lo toque en ningún momento del
+     recorrido. */
+  .sm-portada .sm-adorno-1 { top: 22.3cqw; left: 1cqw;  right: auto; bottom: auto; width: 48cqw; min-width: 0; }
+  .sm-portada .sm-adorno-2 { top: 9.1cqw;  left: auto;  right: 5cqw; bottom: auto; width: 52cqw; min-width: 0; }
+  .sm-portada .sm-adorno-3 { top: 70.8cqw; left: 6cqw;  right: auto; bottom: auto; width: 50cqw; min-width: 0; }
+  .sm-portada .sm-adorno-4 { top: 62.6cqw; left: auto;  right: 1cqw; bottom: auto; width: 48cqw; min-width: 0; }
 
   .sm-conectar { padding: 40px 18px 44px; }
 }

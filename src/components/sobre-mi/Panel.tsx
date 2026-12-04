@@ -36,6 +36,16 @@ import "./Panel.css";
 // al bajar, las cuatro se arriman al centro —cada una desde su lado, que lo
 // averiguan solas— y dos crecen mientras las otras dos encogen. Si todas
 // hicieran lo mismo sería un zoom; haciendo lo contrario, es profundidad.
+//
+// Y EN EL MÓVIL TAMBIÉN, a cuatro décimas. Allí estas dos cosas estaban
+// apagadas y las figuras solo giraban, que es la mitad del movimiento y se
+// notaba: la misma portada, plana. Enteras no caben —arrimarse ciento
+// cincuenta píxeles es cruzar media pantalla, y crecer casi la mitad es salirse
+// por el filo—, pero a cuatro décimas el gesto se lee igual y cabe. La fracción
+// está medida contra el sitio que hay, no elegida: ver el ancho y la colocación
+// de las figuras en el móvil, en Panel.css.
+const EN_ESTRECHO = 0.4;
+
 const DETRAS = [
   { n: 3, vueltas: 0.6, clase: "sm-adorno-1", acercar: 140, escala: -0.34 },
   { n: 5, vueltas: -0.5, clase: "sm-adorno-2", acercar: 145, escala: 0.46 },
@@ -313,6 +323,7 @@ export default function PanelSobreMi({
             vueltas={a.vueltas}
             acercar={a.acercar}
             escala={a.escala}
+            enEstrecho={EN_ESTRECHO}
             className={`${a.clase} es-detras`}
           />
         ))}
@@ -333,6 +344,7 @@ export default function PanelSobreMi({
             vueltas={a.vueltas}
             acercar={a.acercar}
             escala={a.escala}
+            enEstrecho={EN_ESTRECHO}
             className={`${a.clase} es-delante`}
           />
         ))}

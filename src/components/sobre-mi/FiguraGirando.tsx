@@ -25,6 +25,7 @@ export default function FiguraGirando({
   vueltas = 1,
   acercar = 0,
   escala = 0,
+  enEstrecho = 0,
   cinta = true,
   className,
   style,
@@ -43,6 +44,18 @@ export default function FiguraGirando({
   /** Cuánto crece o encoge, en tanto por uno. 0,3 la deja un tercio más
    *  grande al final del recorrido; -0,3, un tercio más pequeña. */
   escala?: number;
+  /** Cuánto de `acercar` y `escala` se conserva en pantalla estrecha, en tanto
+   *  por uno. Cero, que es lo de siempre, deja la figura solo girando.
+   *
+   *  No es lo mismo una pantalla que otra y por eso no vale el número entero:
+   *  arrimarse ciento cincuenta píxeles es un gesto pequeño en una portada de
+   *  mil y es cruzarse media pantalla en un teléfono, y crecer la mitad es
+   *  salirse por el filo. Pero apagarlo del todo tampoco: entonces en el móvil
+   *  las figuras solo giran, que es la mitad del movimiento, y la portada se
+   *  queda plana justo donde más se mira. Con una fracción se conserva el
+   *  gesto —dos se arriman creciendo y dos encogiendo, que es lo que da
+   *  profundidad— a la escala del sitio que hay. */
+  enEstrecho?: number;
   /** Si puede usar la cinta de scroll del navegador. Hay que decirle que NO
    *  cuando la figura va dentro de una caja recortada —los discos de oficio
    *  llevan `overflow: hidden` para redondearse—, porque entonces la cinta
@@ -63,12 +76,15 @@ export default function FiguraGirando({
     // inclinación de reposo. El adorno sigue estando; lo que no hay es baile.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    // En estrecho, la figura solo GIRA. Arrimarse al centro y crecer son
-    // movimientos pensados para una pantalla ancha, donde sobra sitio a los
-    // lados; a 375 px lo que hacen es salirse por el borde y abrir barra
-    // horizontal. Es la misma frontera que usa el deslizamiento de las
-    // rejillas, para que todo el movimiento de la página se apague a la vez.
+    // En estrecho, arrimarse al centro y crecer van a la baja, y por defecto
+    // ni van. Son movimientos medidos para una pantalla ancha, donde sobra
+    // sitio a los lados; a 375 px, enteros, se salen por el borde. Quien
+    // quiera conservarlos allí lo pide con `enEstrecho` y dice en cuánto. Es
+    // la misma frontera que usa el deslizamiento de las rejillas.
     const estrecho = window.matchMedia("(max-width: 700px)").matches;
+    const recorte = estrecho ? enEstrecho : 1;
+    const acercarReal = acercar * recorte;
+    const escalaReal = escala * recorte;
 
     // ── LA CINTA DE SCROLL DEL NAVEGADOR, SI LA HAY ──────────────────────
     //
@@ -97,16 +113,16 @@ export default function FiguraGirando({
 
     if (haycinta) {
       el.style.setProperty("--fg-vueltas", String(vueltas));
-      if (!estrecho && (acercar || escala)) {
-        if (acercar) {
+      if (acercarReal || escalaReal) {
+        if (acercarReal) {
           // El lado hacia el que se arrima se decide UNA vez, con la figura
           // quieta y antes de que nada la haya movido. Es un dato fijo de
           // dónde está colgada, no algo que cambie al bajar.
           const r = el.getBoundingClientRect();
           const hacia = Math.sign(window.innerWidth / 2 - (r.left + r.width / 2)) || 1;
-          el.style.setProperty("--fg-acercar", `${acercar * hacia}px`);
+          el.style.setProperty("--fg-acercar", `${acercarReal * hacia}px`);
         }
-        if (escala) el.style.setProperty("--fg-escala-fin", `${1 + escala}`);
+        if (escalaReal) el.style.setProperty("--fg-escala-fin", `${1 + escalaReal}`);
       }
       return;
     }
@@ -124,7 +140,7 @@ export default function FiguraGirando({
       const avance = 1 - (r.top + r.height / 2) / altoVentana;
       el.style.setProperty("--fg-giro", `${avance * vueltas * 360}deg`);
 
-      if (estrecho || (!acercar && !escala)) return;
+      if (!acercarReal && !escalaReal) return;
 
       // MOVERSE Y CRECER VAN SIEMPRE EN EL MISMO SENTIDO, y empiezan donde
       // está la figura.
@@ -146,7 +162,7 @@ export default function FiguraGirando({
       // final va por el ocho— y sin el tope salía con un tamaño del 4 % y
       // pegaba un salto al entrar.
       const centrado = Math.max(0, Math.min(1, avance));
-      if (acercar) {
+      if (acercarReal) {
         // Hacia dónde está el centro de la pantalla desde ella. No se le pasa
         // como dato porque ella ya sabe dónde está.
         //
@@ -160,16 +176,16 @@ export default function FiguraGirando({
         // el segundo obliga a recalcular la página, que es justo lo que no
         // puede pasar dentro del tiempo de pintar.
         const hacia = Math.sign(window.innerWidth / 2 - centroQuieto) || 1;
-        desvio = centrado * acercar * hacia;
+        desvio = centrado * acercarReal * hacia;
         el.style.setProperty("--fg-x", `${desvio.toFixed(1)}px`);
       }
-      if (escala) {
-        el.style.setProperty("--fg-escala", `${(1 + centrado * escala).toFixed(3)}`);
+      if (escalaReal) {
+        el.style.setProperty("--fg-escala", `${(1 + centrado * escalaReal).toFixed(3)}`);
       }
     };
 
     return apuntarAlVaiven(el, pintar);
-  }, [vueltas, acercar, escala, cinta]);
+  }, [vueltas, acercar, escala, enEstrecho, cinta]);
 
   const f = FIGURAS.find(x => x.n === n) ?? FIGURAS[0];
 
