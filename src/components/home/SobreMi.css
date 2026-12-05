@@ -303,7 +303,10 @@
   font-size: clamp(30px, 5vw, 68px);
   font-weight: 600;
   letter-spacing: -0.042em;
-  line-height: 0.98;
+  /* Los renglones, muy juntos. Un título de dos o tres palabras a este
+     cuerpo tiene que leerse como un bloque de letra, y con el interlineado
+     normal los renglones se sueltan y parecen dos títulos seguidos. */
+  line-height: 0.86;
   color: var(--foreground);
   /* Reparte los renglones en vez de dejar una palabra suelta abajo. */
   text-wrap: balance;
