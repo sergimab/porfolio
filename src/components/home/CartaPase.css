@@ -26,6 +26,11 @@
      fuera por abajo. Con el mínimo a cero manda el reparto y el pie no se
      sale nunca. */
   grid-template-rows: minmax(0, 1fr) auto auto;
+  /* Y la columna, también con el mínimo a cero: el bolso del pie saca su
+     ancho de su alto, y eso le daba a la columna un ancho «natural» mayor
+     que la escena. La columna crecía a ese ancho y se llevaba con ella a
+     las tarjetas, que se salían de la pantalla por la derecha. */
+  grid-template-columns: minmax(0, 1fr);
   row-gap: 14px;
 }
 
@@ -37,8 +42,11 @@
   /* ARRIBA Y NO EN EL MEDIO. Centrado, un apartado de tres renglones
      quedaba flotando en mitad de la pantalla con un palmo de blanco por
      arriba y otro por abajo. Pegado arriba, todas las tarjetas arrancan a
-     la misma altura y lo que cambia entre una y otra es solo el texto. */
+     la misma altura y lo que cambia entre una y otra es solo el texto.
+     Arriba, pero no pegado al filo: un poco de aire por encima, que es lo
+     que hace que el texto se lea apoyado en algo y no colgando. */
   align-items: start;
+  padding-top: clamp(8px, 2.4vh, 30px);
   /* La que no toca no se ve NI SE TOCA: con solo la opacidad a cero, el
      enlace del final seguía estando ahí para el ratón, invisible y por
      encima de lo que sí se ve. */
@@ -118,7 +126,12 @@
      salía de la pantalla por abajo. Aquí se le da el alto que sobra y es
      el ANCHO el que sale de él, así que la escena encoge entera y guarda
      sus proporciones en vez de recortarse. */
-  height: clamp(170px, 33vh, 330px);
+  /* MÁS SITIO DEL QUE PIDE EL TEXTO. El reparto de antes dejaba una franja
+     de blanco entre el apartado y el bolso del alto de un párrafo: los
+     apartados son cortos y el 1fr de arriba se quedaba con todo lo que
+     sobraba. Dándole al bolso la mitad larga de la pantalla, el hueco se
+     reparte y las dos mitades pesan parecido. */
+  height: clamp(190px, 44vh, 440px);
   display: flex;
   justify-content: center;
 }
@@ -132,6 +145,9 @@
 .cp-pie .bolso-escena {
   height: 100%;
   width: auto;
+  /* Y si por lo estrecho de la pantalla el ancho que le toca no cabe, manda
+     el ancho y el alto se queda corto: antes que salirse, encoge. */
+  max-width: 100%;
 }
 
 /* ══ Estrecho ════════════════════════════════════════════════════════════ */
@@ -139,6 +155,13 @@
   .cp-escena {
     top: var(--cp-aire-arriba, 76px);
     height: calc(100svh - var(--cp-aire-arriba, 76px) - 16px);
+  }
+  /* El pie, más bajo que en grande. En un teléfono la tarjeta es una
+     columna —la foto encima del texto y no a su lado—, así que necesita
+     bastante más alto que en escritorio; dejándole al bolso la misma
+     tajada, el texto no cabía y se salía por encima de las rayas. */
+  .cp-pie {
+    height: clamp(160px, 30vh, 260px);
   }
   .cp-raya { width: 16px; }
   .cp-escena[data-tarjeta="0"] .cp-raya[data-indice="0"],

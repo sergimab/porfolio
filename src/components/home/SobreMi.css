@@ -22,13 +22,23 @@
    columnas de las demás. Aquí presenta y deja paso. */
 .sobremi-cabecera {
   display: grid;
-  grid-template-columns: 30% 1fr;
-  gap: clamp(22px, 3vw, 40px);
-  align-items: center;
-  margin-bottom: clamp(18px, 2.4vw, 30px);
+  /* El mismo reparto que los apartados, para que la primera tarjeta y las
+     otras cinco caigan en la misma retícula: la foto ocupa la columna del
+     título y la presentación la del texto. */
+  grid-template-columns: 1fr 1.15fr;
+  gap: clamp(26px, 3.6vw, 60px);
+  align-items: start;
+  width: 100%;
 }
 
 .sobremi-foto {
+  /* LLENA SU COLUMNA, PERO CON TOPE. La columna es la misma que la de los
+     títulos de los apartados, y a pantalla ancha eso son más de
+     cuatrocientos píxeles de retrato: la foto se comía la tarjeta y se
+     metía por debajo en el bolso. Con el tope se queda en un retrato y le
+     deja el sitio al saludo, que es quien manda en esta tarjeta. */
+  width: 100%;
+  max-width: clamp(180px, 20vw, 270px);
   /* La proporción del archivo, ni un pelo más ni menos: 975 × 1200. Con un
      4:5 redondeado se recortaba una franja de la cara por arriba o por abajo
      según el retrato. */
@@ -254,9 +264,14 @@
    Ver CartaPase. */
 .sm-tramo {
   display: grid;
-  grid-template-columns: 0.9fr 1fr;
-  gap: clamp(26px, 3.4vw, 54px);
+  /* LAS DOS COLUMNAS SE REPARTEN TODO EL ANCHO, como el bolso de abajo. Con
+     el texto topado en su medida y la fila a la mitad, quedaba un tercio de
+     la derecha en blanco y la tarjeta pesaba menos que el bolso, que llega
+     de filo a filo. */
+  grid-template-columns: 1fr 1.15fr;
+  gap: clamp(26px, 3.6vw, 60px);
   align-items: start;
+  width: 100%;
 }
 
 .sm-tramo-titulo {
@@ -289,15 +304,17 @@
 }
 
 .sm-tramo-texto {
-  /* Alineado con la primera línea del título y no con su caja: el título
-     tiene los renglones apretados y arrancaban descuadrados. */
-  padding-top: 0.5em;
+  /* A RAS DEL TÍTULO. Los dos empiezan en el mismo renglón, que es lo que
+     ata las dos columnas; el pelín de arriba es porque el título tiene los
+     renglones muy apretados y su primera línea cae un poco más alta que la
+     del texto. */
+  padding-top: 0.2em;
   font-size: clamp(15px, 1.35vw, 17px);
   line-height: 1.65;
   /* La medida del texto. Sin tope, en una pantalla ancha el párrafo daba
      renglones de más de cien caracteres, que es el doble de lo que el ojo
      sigue sin perder la línea. */
-  max-width: 34em;
+  max-width: 42em;
 }
 .sm-tramo-texto p {
   margin: 0;
