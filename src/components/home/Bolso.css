@@ -7,6 +7,12 @@
    nada que lo encuadre: solo el hueco que lo separa de la carta. */
 .bolso {
   margin-top: 24px;
+  /* SE SALEN, Y POR ESO ESTO LLEVA APILADO PROPIO. Ya no hay recuadro que
+     los encierre: una cosa arrastrada hacia arriba se va encima de la carta
+     y hacia abajo encima del pie. Sin un apilado aquí, cualquiera de las dos
+     se la comería. */
+  position: relative;
+  z-index: 2;
 }
 
 /* LA CAJA. Su alto sale de su ancho y no de lo que haya dentro: los objetos
@@ -15,13 +21,13 @@
    queda algo vaciado encima de una mesa. */
 .bolso-escena {
   position: relative;
+  /* La proporción se queda, pero ya no se ve: no es una bandeja dibujada,
+     es solo el sistema de coordenadas del que cuelga el reparto de salida y
+     lo que hace que los tamaños en centímetros salgan iguales de alto que de
+     ancho. 132 de ancho por 58 de alto son los mismos centímetros en los dos
+     sentidos, y de ahí que un portátil tumbado mida lo que tiene que medir.
+     Lo que se ha ido es el recuadro: el fondo, el redondeo y la tijera. */
   aspect-ratio: 132 / 58;
-  /* Que no se pueda arrastrar nada fuera de su sitio. */
-  overflow: hidden;
-  /* Papel propio, muy suave: los recortes son oscuros y sobre el fondo
-     oscuro del tema se perdían los cantos. */
-  border-radius: var(--r-caja);
-  background: color-mix(in srgb, var(--foreground) 4%, transparent);
   /* AQUÍ NO VA `touch-action: none`, y es a propósito. Puesto en la bandeja
      entera dejaba cuatrocientos píxeles de alto por los que el dedo no podía
      bajar la página: casi media pantalla de móvil convertida en un agujero
@@ -40,8 +46,6 @@
   height: auto;
   user-select: none;
   pointer-events: none;
-  /* Apoyado, no flotando: la sombra es lo que lo pone encima de la mesa. */
-  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.35));
 }
 
 /* CADA COSA. Es un botón de verdad —se puede tabular y mover con las
@@ -65,11 +69,15 @@
   user-select: none;
   -webkit-user-drag: none;
   touch-action: none;
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.32));
-  /* `translate` y `rotate` van sueltas y no dentro de un `transform` por esto
+  /* SIN SOMBRA. La llevaban el bolso y cada cosa, para que parecieran
+     apoyados en una mesa. Pero la mesa se fue con el recuadro: ahora están
+     sobre el papel de la página, y una sombra proyectada sin superficie
+     donde caer es un adorno que promete una profundidad que no hay.
+     Los recortes se defienden solos contra el papel.
+     `translate` y `rotate` van sueltas y no dentro de un `transform` por esto
      mismo: así el realce del dedo puede usar `scale` sin tener que repetir
      las otras dos ni pisarlas. */
-  transition: scale 0.18s ease, filter 0.18s ease;
+  transition: scale 0.18s ease;
 }
 .bolso-cosa img {
   display: block;
@@ -86,7 +94,6 @@
 .bolso-cosa[data-agarrado] {
   cursor: grabbing;
   scale: 1.08;
-  filter: drop-shadow(0 20px 26px rgba(0, 0, 0, 0.42));
   /* Lo que se tiene en la mano va por encima de todo lo demás. */
   z-index: 5;
   /* Sin transición mientras se arrastra: el objeto tiene que ir pegado al

@@ -54,47 +54,53 @@ const OBJETOS: Objeto[] = [
   // canto, y si se le pusiera un número mayor para que «se viera mejor»
   // dejaría de encajar con todo lo demás, que es lo único que hace que el
   // montón parezca un montón de cosas de verdad.
-  { id: "cascos",   archivo: "cascos",   nombre: { es: "Cascos", en: "Headphones" },     cm: 18,  x: 46, y: 26, giro: -9 },
-  { id: "ipad",     archivo: "ipad",     nombre: { es: "iPad", en: "iPad" },             cm: 18,  x: 64, y: 54, giro: 6 },
-  { id: "mac",      archivo: "mac",      nombre: { es: "Portátil", en: "Laptop" },       cm: 35,  x: 47, y: 72, giro: -4 },
-  { id: "nintendo", archivo: "nintendo", nombre: { es: "Consola", en: "Console" },       cm: 24,  x: 85, y: 24, giro: 5 },
-  { id: "botella",  archivo: "botella",  nombre: { es: "Botella", en: "Bottle" },        cm: 9,   x: 72, y: 24, giro: 12 },
-  { id: "camara",   archivo: "camara",   nombre: { es: "Cámara", en: "Camera" },         cm: 9.5, x: 56, y: 15, giro: 7 },
-  { id: "chicles",  archivo: "chicles",  nombre: { es: "Chicles", en: "Chewing gum" },   cm: 10,  x: 81, y: 50, giro: -17 },
-  { id: "iphone",   archivo: "iphone",   nombre: { es: "Móvil", en: "Phone" },           cm: 7.8, x: 74, y: 76, giro: -14 },
-  { id: "raton",    archivo: "raton",    nombre: { es: "Ratón", en: "Mouse" },           cm: 7,   x: 94, y: 70, giro: 16 },
-  { id: "pencil",   archivo: "pencil",   nombre: { es: "Apple Pencil", en: "Apple Pencil" }, cm: 0.9, x: 89, y: 52, giro: 24 },
+  { id: "cascos",   archivo: "cascos",   nombre: { es: "Cascos", en: "Headphones" },     cm: 18,  x: 44, y: 27, giro: -9 },
+  { id: "ipad",     archivo: "ipad",     nombre: { es: "iPad", en: "iPad" },             cm: 18,  x: 62.5, y: 52, giro: 6 },
+  { id: "mac",      archivo: "mac",      nombre: { es: "Portátil", en: "Laptop" },       cm: 35,  x: 49, y: 77, giro: -4 },
+  { id: "nintendo", archivo: "nintendo", nombre: { es: "Consola", en: "Console" },       cm: 24,  x: 86, y: 21, giro: 5 },
+  { id: "botella",  archivo: "botella",  nombre: { es: "Botella", en: "Bottle" },        cm: 9,   x: 68, y: 21, giro: 12 },
+  { id: "camara",   archivo: "camara",   nombre: { es: "Cámara", en: "Camera" },         cm: 9.5, x: 54, y: 13, giro: 7 },
+  { id: "chicles",  archivo: "chicles",  nombre: { es: "Chicles", en: "Chewing gum" },   cm: 10,  x: 80, y: 48, giro: -17 },
+  { id: "perfume",  archivo: "perfume",  nombre: { es: "Perfume", en: "Perfume" },       cm: 8,   x: 46, y: 53, giro: -6 },
+  { id: "laca",     archivo: "laca",     nombre: { es: "Laca", en: "Hairspray" },        cm: 5.3, x: 71, y: 73, giro: 15 },
+  // EL MÓVIL VENÍA A LA MITAD DE SU TAMAÑO, y no era este número: era que su
+  // recorte llegaba dentro de un lienzo cuadrado en el que el teléfono solo
+  // ocupaba el 48 % del ancho, así que los 7,8 cm se repartían entre el
+  // teléfono y el aire de los lados. El lienzo está recortado a ras y ahora
+  // estos 7,8 son los del teléfono. Ojo con esto al añadir objetos nuevos:
+  // el recorte tiene que ir pegado a la cosa, sin margen.
+  { id: "iphone",   archivo: "iphone",   nombre: { es: "Móvil", en: "Phone" },           cm: 7.8, x: 80, y: 78, giro: -14 },
+  { id: "raton",    archivo: "raton",    nombre: { es: "Ratón", en: "Mouse" },           cm: 7,   x: 93, y: 73, giro: 16 },
+  { id: "pencil",   archivo: "pencil",   nombre: { es: "Apple Pencil", en: "Apple Pencil" }, cm: 0.9, x: 89, y: 53, giro: 24 },
 ];
 
 /** Cuánto se mueve con cada flecha del teclado, en % de la caja. */
 const PASO_TECLA = 1.5;
 
-/** HASTA DÓNDE PUEDE LLEGAR UNA COSA.
+/** LA ÚNICA RAYA QUE QUEDA, Y NO ES UNA CAJA.
  *
- *  El tope no puede ser un número fijo: las coordenadas son el CENTRO del
- *  objeto, así que topar el centro al 2 % deja que al portátil se le salga
- *  medio cuerpo por el filo y la bandeja se lo recorte. El tope de cada uno
- *  depende de lo que mide él, y por eso se calcula con su media anchura y su
- *  media altura puestas en tanto por ciento de la caja.
+ *  Las cosas se mueven por donde quieran: por encima de la carta, por debajo,
+ *  a donde sea. No hay bandeja que las encierre. Lo único que se vigila es
+ *  que ninguna se salga por un lado de la PÁGINA, y no por capricho: un
+ *  elemento que asoma por la derecha ensancha el documento, y el navegador
+ *  responde poniéndole una barra horizontal al sitio entero. Se arrastra un
+ *  ratón de mentira y se descoloca la web.
  *
- *  Y SE MIDE CON EL RECTÁNGULO, no con `offsetWidth`, aunque parezca lo
- *  contrario. `offsetWidth` da la caja del elemento sin contar que está
- *  torcido ni que al cogerlo crece un 8 %, y el hueco que dejan esas dos
- *  cosas se veía: tirando una cosa contra el filo le asomaba una esquina de
- *  hasta veintidós píxeles, que la bandeja recortaba. El rectángulo es lo
- *  que de verdad ocupa en pantalla, giro y realce incluidos.
+ *  Arriba y abajo no hace falta vigilar nada. El objeto va donde va el dedo
+ *  y el dedo no se sale de la ventana, así que solo, como mucho, asoma media
+ *  cosa; y por arriba y por abajo asomar no ensancha nada, porque para eso
+ *  ya está el scroll de siempre.
  *
- *  Es una medida por movimiento, que es justo lo que el vaivén de la portada
- *  existe para evitar. Aquí vale: allí eran treinta elementos en cada
- *  fotograma de un scroll, y esto es uno solo mientras una mano lo arrastra. */
-function atar(el: HTMLElement, caja: DOMRect, x: number, y: number) {
-  const propio = el.getBoundingClientRect();
-  const medioX = (propio.width / 2 / caja.width) * 100;
-  const medioY = (propio.height / 2 / caja.height) * 100;
-  return {
-    x: Math.max(medioX, Math.min(100 - medioX, x)),
-    y: Math.max(medioY, Math.min(100 - medioY, y)),
-  };
+ *  Se mide con el rectángulo y no con `offsetWidth` porque es el que sabe que
+ *  el objeto está torcido y que al cogerlo crece un 8 %. Es una medida por
+ *  movimiento, que es justo lo que el vaivén de la portada existe para
+ *  evitar; aquí vale, porque allí eran treinta elementos en cada fotograma de
+ *  un scroll y esto es uno solo mientras una mano lo arrastra. */
+function noSalirsePorUnLado(el: HTMLElement, caja: DOMRect, x: number) {
+  const medio = el.getBoundingClientRect().width / 2;
+  const ancho = document.documentElement.clientWidth;
+  const aPorCiento = (px: number) => ((px - caja.left) / caja.width) * 100;
+  return Math.max(aPorCiento(medio + 2), Math.min(aPorCiento(ancho - medio - 2), x));
 }
 
 export default function Bolso() {
@@ -151,13 +157,8 @@ export default function Bolso() {
 
     const mover = (ev: PointerEvent) => {
       const c = raiz.getBoundingClientRect();
-      // Atado a la bandeja: nada se puede tirar fuera ni asomar por el filo.
-      const { x, y } = atar(
-        el,
-        c,
-        ((ev.clientX - c.left) / c.width) * 100 - desvioX,
-        ((ev.clientY - c.top) / c.height) * 100 - desvioY
-      );
+      const x = noSalirsePorUnLado(el, c, ((ev.clientX - c.left) / c.width) * 100 - desvioX);
+      const y = ((ev.clientY - c.top) / c.height) * 100 - desvioY;
       sitios.current.set(id, { x, y });
       colocar(el, x, y);
     };
@@ -191,7 +192,8 @@ export default function Bolso() {
     const sitio = sitios.current.get(id);
     const caja = escena.current?.getBoundingClientRect();
     if (!sitio || !caja) return;
-    const { x, y } = atar(e.currentTarget, caja, sitio.x + paso[0], sitio.y + paso[1]);
+    const x = noSalirsePorUnLado(e.currentTarget, caja, sitio.x + paso[0]);
+    const y = sitio.y + paso[1];
     sitios.current.set(id, { x, y });
     colocar(e.currentTarget, x, y);
   };
