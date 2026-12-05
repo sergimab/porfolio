@@ -320,16 +320,22 @@
   .mf-raya {
     position: relative;
     flex-direction: row;
-    /* LOS DOS ICONOS, CERCA DE LA ESFERA Y NO EN LAS PUNTAS. Repartidos a los
-       extremos quedaban a medio palmo de ella, con un vacío enorme en medio
-       y la barra partida en tres trozos que no se tocan. Juntos alrededor
-       del centro, los tres botones se leen como un grupo; el hueco es el
-       justo para que la esfera pase entre ellos sin rozarlos. */
-    justify-content: center;
+    /* CADA ICONO, EN EL MEDIO DE SU MITAD.
+       La barra tiene tres cosas pero solo dos en la fila: la esfera va suelta
+       por encima, en el centro. Así que a cada icono le toca el trozo que va
+       de la punta de la barra al filo de la esfera, y lo que se quiere es que
+       quede clavado en medio de ese trozo, con el mismo aire a un lado que al
+       otro. Con una separación fija entre los dos no salía: quedaban pegados
+       a la esfera y con un palmo de vacío hacia fuera.
+       El truco es decirle al hueco del medio que mide lo que mide la esfera
+       —78— y dejar que `space-around` reparta lo que sobra: le da a cada
+       icono la misma mitad a cada lado, que es exactamente el medio de su
+       trozo. Se mueve solo con el ancho de la pantalla, sin números a mano. */
+    justify-content: space-around;
     align-items: center;
     width: auto;
-    gap: clamp(100px, 30vw, 132px);
-    padding: 9px 26px;
+    gap: 78px;
+    padding: 9px 0;
     /* EL CRISTAL SE VA A UNA CAPA APARTE, y aquí está el porqué. El agujero
        por donde se ve la página se recorta con una máscara, y una máscara
        se aplica al elemento Y A TODO LO QUE LLEVA DENTRO: puesta en la
