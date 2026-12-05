@@ -80,6 +80,13 @@ const OBJETOS: Objeto[] = [
   { id: "iphone",   archivo: "iphone",   nombre: { es: "Móvil", en: "Phone" },           cm: 7.8, x: 73, y: 78, giro: -14 },
   { id: "raton",    archivo: "raton",    nombre: { es: "Ratón", en: "Mouse" },           cm: 7,   x: 95, y: 73, giro: 16 },
   { id: "pencil",   archivo: "pencil",   nombre: { es: "Apple Pencil", en: "Apple Pencil" }, cm: 0.9, x: 91, y: 53, giro: 24 },
+  // Las cuatro últimas son las más grandes del montón después del portátil, y
+  // por eso van donde había hueco de verdad: una gorra tumbada ocupa lo que
+  // ocupan tres móviles juntos.
+  { id: "gorra",    archivo: "gorra",    nombre: { es: "Gorra", en: "Cap" },             cm: 27,  x: 60, y: 76, giro: -12 },
+  { id: "vans",     archivo: "vans",     nombre: { es: "Zapatillas", en: "Sneakers" },   cm: 23,  x: 84, y: 65, giro: -6 },
+  { id: "libro",    archivo: "libro",    nombre: { es: "Libro", en: "Book" },            cm: 15.5, x: 46, y: 33, giro: 5 },
+  { id: "tarot",    archivo: "tarot",    nombre: { es: "Tarot", en: "Tarot cards" },     cm: 19,  x: 70, y: 36, giro: 10 },
 ];
 
 /** Cuánto se mueve con cada flecha del teclado, en % de la caja. */
