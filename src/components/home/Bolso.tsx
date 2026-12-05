@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import LangText from "@/components/shared/LangText";
+import { useLang } from "@/components/shared/useLang";
 import "./Bolso.css";
 
 // LO QUE LLEVO EN EL BOLSO.
@@ -49,13 +49,21 @@ type Objeto = {
 };
 
 const OBJETOS: Objeto[] = [
-  { id: "cascos",   archivo: "cascos",   nombre: { es: "Cascos", en: "Headphones" },       cm: 18,  x: 47, y: 31, giro: -9 },
-  { id: "camara",   archivo: "camara",   nombre: { es: "Cámara", en: "Camera" },           cm: 9.5, x: 61, y: 19, giro: 7 },
-  { id: "mac",      archivo: "mac",      nombre: { es: "Portátil", en: "Laptop" },         cm: 35,  x: 58, y: 68, giro: -4 },
-  { id: "botella",  archivo: "botella",  nombre: { es: "Botella", en: "Bottle" },          cm: 9,   x: 72, y: 36, giro: 12 },
-  { id: "iphone",   archivo: "iphone",   nombre: { es: "Móvil", en: "Phone" },             cm: 7.8, x: 79, y: 70, giro: -14 },
-  { id: "nintendo", archivo: "nintendo", nombre: { es: "Consola", en: "Console" },         cm: 24,  x: 88, y: 30, giro: 5 },
-  { id: "raton",    archivo: "raton",    nombre: { es: "Ratón", en: "Mouse" },             cm: 7,   x: 93, y: 72, giro: 16 },
+  // Los centímetros son los de verdad, no los de la imagen. El lápiz mide
+  // nueve milímetros DE GRUESO y por eso sale tan fino: es un lápiz visto de
+  // canto, y si se le pusiera un número mayor para que «se viera mejor»
+  // dejaría de encajar con todo lo demás, que es lo único que hace que el
+  // montón parezca un montón de cosas de verdad.
+  { id: "cascos",   archivo: "cascos",   nombre: { es: "Cascos", en: "Headphones" },     cm: 18,  x: 46, y: 26, giro: -9 },
+  { id: "ipad",     archivo: "ipad",     nombre: { es: "iPad", en: "iPad" },             cm: 18,  x: 64, y: 54, giro: 6 },
+  { id: "mac",      archivo: "mac",      nombre: { es: "Portátil", en: "Laptop" },       cm: 35,  x: 47, y: 72, giro: -4 },
+  { id: "nintendo", archivo: "nintendo", nombre: { es: "Consola", en: "Console" },       cm: 24,  x: 85, y: 24, giro: 5 },
+  { id: "botella",  archivo: "botella",  nombre: { es: "Botella", en: "Bottle" },        cm: 9,   x: 72, y: 24, giro: 12 },
+  { id: "camara",   archivo: "camara",   nombre: { es: "Cámara", en: "Camera" },         cm: 9.5, x: 56, y: 15, giro: 7 },
+  { id: "chicles",  archivo: "chicles",  nombre: { es: "Chicles", en: "Chewing gum" },   cm: 10,  x: 81, y: 50, giro: -17 },
+  { id: "iphone",   archivo: "iphone",   nombre: { es: "Móvil", en: "Phone" },           cm: 7.8, x: 74, y: 76, giro: -14 },
+  { id: "raton",    archivo: "raton",    nombre: { es: "Ratón", en: "Mouse" },           cm: 7,   x: 94, y: 70, giro: 16 },
+  { id: "pencil",   archivo: "pencil",   nombre: { es: "Apple Pencil", en: "Apple Pencil" }, cm: 0.9, x: 89, y: 52, giro: 24 },
 ];
 
 /** Cuánto se mueve con cada flecha del teclado, en % de la caja. */
@@ -90,6 +98,7 @@ function atar(el: HTMLElement, caja: DOMRect, x: number, y: number) {
 }
 
 export default function Bolso() {
+  const lang = useLang();
   const escena = useRef<HTMLDivElement>(null);
   // Dónde está cada cosa AHORA. Vive en una caja aparte y no en el estado de
   // React a propósito: mientras se arrastra esto cambia en cada fotograma, y
@@ -187,20 +196,19 @@ export default function Bolso() {
     colocar(e.currentTarget, x, y);
   };
 
+  // SIN RÓTULO Y SIN INSTRUCCIONES. Llevaba un «Lo que llevo en el bolso» y
+  // un «cógelos y colócalos donde quieras», y los dos sobraban: lo primero lo
+  // dice el bolso, que para eso está, y lo segundo se descubre solo con pasar
+  // el ratón por encima —la mano cambia a la de agarrar y la cosa se
+  // levanta—. Explicar por escrito lo que la propia pieza ya enseña es dudar
+  // de ella.
+  // Para quien no ve la pantalla sí hay que decirlo, y se dice donde toca: en
+  // el nombre de cada objeto, que es un botón.
   return (
-    <section className="bolso">
-      <h3 className="bolso-titulo">
-        <LangText es="Lo que llevo en el bolso" en="What's in my bag" />
-      </h3>
-      {/* La invitación va escrita: un objeto que se puede coger no lo parece
-          hasta que alguien lo intenta, y casi nadie lo intenta sin más. */}
-      <p className="bolso-pista">
-        <LangText
-          es="Cógelos y colócalos donde quieras. El bolso se queda."
-          en="Pick them up and put them wherever. The bag stays put."
-        />
-      </p>
-
+    <section
+      className="bolso"
+      aria-label={lang === "en" ? "What's in my bag" : "Lo que llevo en el bolso"}
+    >
       <div className="bolso-escena" ref={escena}>
         {/* El bolso. No se agarra, así que no es un botón ni lleva nada que
             responda: es el decorado contra el que se entiende lo demás. */}
@@ -229,9 +237,15 @@ export default function Bolso() {
             }}
             onPointerDown={e => alAgarrar(e, o.id)}
             onKeyDown={e => alTeclear(e, o.id)}
-            /* Para quien lo escuche leído: qué es y qué se puede hacer con
-               ello. Sin esto sería un botón con una imagen y nada más. */
-            aria-label={o.nombre.es}
+            /* Para quien lo escuche leído: qué es y que se puede mover. Es
+               lo único que queda del texto que había arriba, y es justo el
+               caso en que hacía falta: sin ver la pantalla no hay cursor que
+               cambie ni objeto que se levante. */
+            aria-label={
+              lang === "en"
+                ? `${o.nombre.en}, drag to move it`
+                : `${o.nombre.es}, arrástralo para moverlo`
+            }
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/bolso/${o.archivo}.webp`} alt="" draggable={false} />

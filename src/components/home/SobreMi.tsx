@@ -181,11 +181,14 @@ export default function SobreMi() {
             <LangText es="¡contacta conmigo!" en="get in touch!" />
           </Link>
         </p>
-
-        {/* Y después de la carta, las cosas. La carta cuenta de dónde vengo;
-            esto deja verme sin leer nada. Ver Bolso.tsx. */}
-        <Bolso />
       </div>
+
+      {/* Y DESPUÉS DE LA CARTA, LAS COSAS, pero FUERA de la caja de la carta.
+          Estaba dentro y no funcionaba: el marco de guiones en marcha es el
+          hilo que envuelve un texto, y metiendo la bandeja dentro parecía un
+          párrafo más en vez de otra manera de contar lo mismo. Aquí es un
+          apartado suyo, sin marco y sin rótulo. Ver Bolso.tsx. */}
+      <Bolso />
     </div>
   );
 }

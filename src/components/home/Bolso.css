@@ -1,23 +1,12 @@
 /* LO QUE LLEVO EN EL BOLSO. Ver Bolso.tsx para la idea y para cómo se añade
    un objeto nuevo. Aquí solo están las medidas. */
 
+/* APARTADO SUYO, FUERA DE LA CARTA. Vivía dentro de la caja del texto y le
+   quedaba el marco de guiones alrededor, que es el hilo de un texto y hacía
+   que la bandeja pasara por un párrafo más. Aquí va suelto, debajo y sin
+   nada que lo encuadre: solo el hueco que lo separa de la carta. */
 .bolso {
-  margin-top: 56px;
-  padding-top: 34px;
-  /* Una raya fina lo separa de la carta: lo de abajo se mira, lo de arriba se
-     lee, y conviene que se note que cambia la cosa. */
-  border-top: 1px solid color-mix(in srgb, var(--foreground) 22%, transparent);
-}
-.bolso-titulo {
-  margin: 0 0 6px;
-  font-size: clamp(17px, 1.7vw, 21px);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
-.bolso-pista {
-  margin: 0 0 10px;
-  font-size: 14px;
-  color: var(--muted);
+  margin-top: 24px;
 }
 
 /* LA CAJA. Su alto sale de su ancho y no de lo que haya dentro: los objetos
