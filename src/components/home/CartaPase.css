@@ -145,8 +145,11 @@
      el ANCHO el que sale de él, así que la escena encoge entera y guarda
      sus proporciones en vez de recortarse. */
   /* Su alto, el que se le da aquí. Lo que sobre en la pantalla no es suyo:
-     se reparte en tres por igual con el de arriba y el de abajo. */
-  height: clamp(170px, 30vh, 320px);
+     se reparte en tres por igual con el de arriba y el de abajo.
+     Y es la mitad larga de la escena a propósito: es lo único que no
+     cambia en todo el pase, así que es lo que sostiene la pantalla
+     mientras las tarjetas se turnan. */
+  height: clamp(210px, 40vh, 430px);
 }
 .cp-pie > * {
   height: 100%;

@@ -45,7 +45,12 @@
      su alrededor queda repartido a los dos lados y arriba y abajo. */
   width: 100%;
   max-width: clamp(210px, 23vw, 320px);
-  justify-self: center;
+  /* Centrada DE ALTO en su hueco, pero arrimada a su filo izquierdo: ese
+     filo es el de los títulos de los otros cinco apartados y el de las
+     rayas de abajo, y es lo que hace que la pantalla tenga una línea por
+     la que se cortan todas las piezas en vez de tres principios
+     distintos. */
+  justify-self: start;
   align-self: center;
   /* La proporción del archivo, ni un pelo más ni menos: 975 × 1200. Con un
      4:5 redondeado se recortaba una franja de la cara por arriba o por abajo
@@ -276,6 +281,13 @@
   gap: clamp(26px, 3.6vw, 60px);
   align-items: start;
   width: 100%;
+  /* CENTRADO DE ALTO EN LA CAJA. La caja mide lo que el apartado más
+     largo, así que los cortos dejaban un hueco debajo y se quedaban
+     colgando de arriba. Centrada la fila ENTERA —y no cada columna por su
+     cuenta—, el título y su párrafo siguen arrancando en el mismo
+     renglón, que es lo que ata las dos columnas. */
+  height: 100%;
+  align-content: center;
 }
 
 .sm-tramo-titulo {

@@ -14,7 +14,7 @@
      el ratón de catorce, que no se ven ni se pueden coger. Allí se
      agranda, y lo que se pierde es la escala entre la mesa y las cosas,
      que en una pantalla así no la ve nadie. */
-  --bo-escala: 1;
+  --bo-escala: 1.3;
   margin-top: 24px;
   /* SE SALEN, Y POR ESO ESTO LLEVA APILADO PROPIO. Ya no hay recuadro que
      los encierre: una cosa arrastrada hacia arriba se va encima de la carta
