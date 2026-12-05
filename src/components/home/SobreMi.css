@@ -208,6 +208,68 @@
 .sobremi-texto p:last-child {
   margin-bottom: 0;
 }
+
+/* ══ La entrada ══════════════════════════════════════════════════════════
+   La presentación, a mayor cuerpo que el resto. Es la única línea de la
+   carta que no cuelga de un rótulo, y necesita algo que la señale como
+   principio; si fuera del mismo tamaño que todo lo demás, la carta
+   arrancaría sin arrancar. */
+/* Con la caja delante y no a secas: `.sobremi-texto p` lleva un `margin` de
+   atajo, que gana a un `margin-bottom` suelto por mucho que vaya después. */
+.sobremi-texto .sobremi-entrada {
+  font-size: clamp(19px, 2.1vw, 25px);
+  line-height: 1.25;
+  /* Pegada a la línea de debajo, que es su continuación y no otro párrafo. */
+  margin-bottom: 4px;
+}
+.sobremi-lema {
+  /* Un punto por encima del cuerpo y un poco apagado: va con la entrada,
+     pero no compite con ella. */
+  font-size: 16px;
+  opacity: 0.72;
+}
+
+/* ══ Los bloques ═════════════════════════════════════════════════════════
+   Rótulo y párrafo, siempre en ese orden y siempre con el mismo aire entre
+   uno y otro. El ritmo constante es lo que hace que la carta se lea a
+   zancadas en vez de como un muro: cada bloque es una parada.
+   El aire crece con el ancho porque el rótulo también crece, y con una
+   medida fija el título de abajo acababa pegado al párrafo de arriba. */
+.sobremi-bloque {
+  margin-top: clamp(26px, 2.6vw, 38px);
+}
+.sobremi-bloque p {
+  margin: 0;
+}
+
+/* EL RÓTULO, con la capitular de los títulos del sitio. Ver DropcapTitle.
+   Va a un cuerpo intermedio: más que el texto, para que se vea que es un
+   alto en el camino, y menos que un titular de página, porque dentro de la
+   carta hay cinco seguidos y a talla de titular serían cinco portadas. */
+.sobremi-rotulo {
+  margin: 0 0 7px;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+.sobremi-rotulo .dropcap-title {
+  font-size: 15px;
+  /* SIN `flex-wrap`, y esto importa. Con él, en una columna de móvil la
+     capitular se iba sola a un renglón y el rótulo quedaba partido en una
+     letra suelta arriba y la palabra descabezada debajo. Lo que tiene que
+     partirse es el TEXTO, no la pareja: la capitular se queda clavada a la
+     izquierda y el resto hace sus renglones a su lado, como una capitular
+     de libro. El `min-width` es lo que deja encoger al texto; sin él, un
+     hijo flexible se planta en su ancho natural y desborda. */
+  flex-wrap: nowrap;
+}
+.sobremi-rotulo .dropcap-rest {
+  flex: 1;
+  min-width: 0;
+}
+.sobremi-rotulo .dropcap-letter {
+  font-size: 44px;
+  -webkit-text-stroke-width: 6px;
+}
 /* EL SALUDO, A CUERPO DE TITULAR. Dentro de la caja iba a catorce píxeles,
    que es tamaño de epígrafe, y es lo primero que la página le dice a quien
    entra. Aquí manda él en su mitad de la cabecera.

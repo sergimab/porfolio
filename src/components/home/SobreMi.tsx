@@ -41,6 +41,11 @@ const CADENCIA_RETRATO = 1100;
 //
 // Sin el signo de apertura: la capitular es la primera letra y delante de ella
 // no va nada, que es como está dibujado el título.
+// El saludo está GUARDADO, no borrado: va a volver, pero todavía no sabemos
+// dónde. Encima de la carta se comía la entrada. Para devolverlo, poner esto
+// en `true`.
+const SE_VE_EL_SALUDO = false;
+
 function saludo(hora: number) {
   if (hora >= 6 && hora < 14) return { es: "Buenos días!", en: "Good morning!" };
   if (hora >= 14 && hora < 21) return { es: "Buenas tardes!", en: "Good afternoon!" };
@@ -76,19 +81,19 @@ export default function SobreMi() {
 
   return (
     <div className="sobremi">
-      {/* EL SALUDO VA FUERA Y A CUERPO DE TITULAR. Dentro de la caja iba a
-          catorce píxeles, tamaño de epígrafe, y es lo primero que la página
-          le dice a quien entra.
-          LA FOTO, EN CAMBIO, SE QUEDA DONDE ESTABA: flotando en la esquina de
-          arriba a la izquierda, con el texto rodeándola como en una revista.
-          Lo que no puede es quedar DENTRO del recuadro de guiones, y de eso
-          se encarga el marco, que le hace un mordisco y pasa por fuera.
+      {/* LA FOTO SE QUEDA DONDE ESTABA: flotando en la esquina de arriba a la
+          izquierda, con el texto rodeándola como en una revista. Lo que no
+          puede es quedar DENTRO del recuadro de guiones, y de eso se encarga
+          el marco, que le hace un mordisco y pasa por fuera.
           Ver MarcoRecortado. */}
-      <h2 className="sobremi-titulo">
-        {hora === null ? null : (
+      {/* EL SALUDO, GUARDADO DE MOMENTO. No se borra porque va a volver, pero
+          todavía no sabemos dónde: aquí arriba se comía la entrada de la
+          carta. Para devolverlo, poner SE_VE_EL_SALUDO en `true`. */}
+      {SE_VE_EL_SALUDO && hora !== null && (
+        <h2 className="sobremi-titulo">
           <DropcapTitle es={saludo(hora).es} en={saludo(hora).en} />
-        )}
-      </h2>
+        </h2>
+      )}
 
       <div className="sobremi-texto">
         {/* El marco de guiones, que rodea EL TEXTO y nunca la foto: le hace
@@ -148,49 +153,105 @@ export default function SobreMi() {
           </button>
         </div>
 
-        <p>
+        {/* LA ENTRADA. Es lo único que va sin rótulo: la presentación no
+            necesita que nadie la anuncie, y poniéndole uno la carta empezaba
+            con dos títulos seguidos. */}
+        <p className="sobremi-entrada">
           <LangText
-            es="Soy **Sergio Martín Barahona**, diseñador gráfico formado en la Escuela Superior de Diseño en Madrid (ESD Madrid)."
-            en="I'm **Sergio Martín Barahona**, a graphic designer trained at the Escuela Superior de Diseño in Madrid (ESD Madrid)."
+            es="Hola, soy **Sergio**."
+            en="Hi, I'm **Sergio**."
           />
         </p>
-        <p>
+        <p className="sobremi-lema">
           <LangText
-            es="Desde muy joven, mientras en clase me explicaban el origen de la vida o el verbo «to be», yo iba por otro lado. Me preguntaba quién habría diseñado la portada de aquel workbook, quién habría elegido esa tipografía tan fea del cartel de la sala de profesores, o por qué el cartón de leche del desayuno tenía ese logo y no otro. Años después descubrí que comunicar de forma visual tenía un nombre, y ese nombre era **diseño gráfico**."
-            en="From early on, while class was busy explaining the origin of life or the verb “to be”, my head was somewhere else. I wondered who had designed the cover of that workbook, who had picked the ugly typeface on the staff-room notice, or why the breakfast milk carton carried that logo and not another. Years later I found out that communicating visually had a name, and that name was **graphic design**."
+            es="Diseñador gráfico formado en la ESD Madrid, curioso por defecto y con facilidad para liarme a probar cosas nuevas."
+            en="Graphic designer trained at ESD Madrid, curious by default and quick to get caught up trying something new."
           />
         </p>
-        <p>
-          <LangText
-            es="Lo que empezó como un entretenimiento y algún favor a amigos y familiares terminó convirtiéndose en mi profesión. Hoy trabajo creando contenido para particulares y empresas como **Iberdrola**, donde llevo los dos últimos años aprendiendo de todo, desde edición y motion hasta diseño de producto. Photoshop, Illustrator e InDesign para lo editorial, After Effects para dar movimiento, Figma para diseño de producto y Blender para todo lo que necesita una tercera dimensión, son las herramientas con las que trabajo casi a diario."
-            en="What started as a pastime and the odd favour for friends and family ended up becoming my profession. Today I make content for individuals and for companies like **Iberdrola**, where I've spent the last two years learning a bit of everything, from editing and motion to product design. Photoshop, Illustrator and InDesign for editorial work, After Effects to set things moving, Figma for product design and Blender for anything that needs a third dimension: those are the tools I work with almost every day."
-          />
-        </p>
-        <p>
-          <LangText
-            es="Aunque el diseño gráfico en general me apasiona, lo que más me engancha es darle vida a piezas que ya existen, el motion, el diseño de producto como mi propio portfolio, y encontrar la forma más clara, accesible y atractiva de comunicar algo."
-            en="Graphic design as a whole is what I love, but what hooks me most is bringing existing pieces to life: motion, product design —this very portfolio, for instance— and finding the clearest, most accessible and most appealing way to say something."
-          />
-        </p>
-        <p>
-          <LangText
-            es="Me queda muchísimo por aprender de un oficio que no para de reinventarse, y ahí sumo la **IA** como una herramienta más en la caja, no para que piense por mí, sino para moverme más rápido mientras sigo siendo yo quien decide hacia dónde va cada proyecto."
-            en="There's a huge amount left to learn in a craft that keeps reinventing itself, and there I count **AI** as one more tool in the box —not to think for me, but to move faster while I'm still the one deciding where each project goes."
-          />
-        </p>
+
+        {/* Y A PARTIR DE AQUÍ, BLOQUES IGUALES: rótulo y párrafo, siempre en
+            el mismo orden y con el mismo aire entre uno y otro. El rótulo
+            lleva la capitular de los títulos del sitio —ver DropcapTitle—,
+            así que marca el salto sin necesidad de rayas ni de numeritos, y
+            la lectura avanza a zancadas del mismo tamaño en vez de ser un
+            muro de párrafos.
+            Son `h3` y no `h2`: el `h2` de este apartado es el rótulo del
+            panel, y estos cuelgan de él. */}
+        <section className="sobremi-bloque">
+          <h3 className="sobremi-rotulo">
+            <DropcapTitle
+              es="Todo empezó distrayéndome en clase"
+              en="It all started by getting distracted in class"
+            />
+          </h3>
+          <p>
+            <LangText
+              es="Mientras me explicaban el origen de la vida o el verbo «to be», yo iba por otro lado. Me preguntaba quién habría diseñado la portada de aquel workbook, quién habría elegido esa tipografía tan fea del cartel de la sala de profesores o por qué el cartón de leche del desayuno tenía ese logo y no otro. Años después descubrí que todo eso tenía un nombre, **diseño gráfico**."
+              en="While class was busy explaining the origin of life or the verb “to be”, my head was somewhere else. I wondered who had designed the cover of that workbook, who had picked the ugly typeface on the staff-room notice, or why the breakfast milk carton carried that logo and not another. Years later I found out that all of it had a name, **graphic design**."
+            />
+          </p>
+        </section>
+
+        <section className="sobremi-bloque">
+          <h3 className="sobremi-rotulo">
+            <DropcapTitle
+              es="De los favores a la profesión"
+              en="From favours to a profession"
+            />
+          </h3>
+          <p>
+            <LangText
+              es="Lo que empezó como un entretenimiento y algún favor a amigos y familiares terminó siendo mi trabajo. Desde **2019** he hecho proyectos como freelance, y durante dos años he creado contenido para grandes empresas, donde he aprendido a moverme entre motion, edición, diseño digital y de producto sin perder de vista que todo se entienda bien."
+              en="What started as a pastime and the odd favour for friends and family ended up being my job. Since **2019** I have worked on freelance projects, and for two years I made content for large companies, where I learned to move between motion, editing, digital and product design without ever losing sight of making things easy to understand."
+            />
+          </p>
+        </section>
+
+        <section className="sobremi-bloque">
+          <h3 className="sobremi-rotulo">
+            <DropcapTitle
+              es="Lo que de verdad me engancha"
+              en="What really hooks me"
+            />
+          </h3>
+          <p>
+            <LangText
+              es="**Experimentar.** Trastear con técnicas y herramientas nuevas, dar movimiento a lo que estaba quieto y perderme mezclando colores hasta que algo hace clic. Si puedo ir un poco más allá y conseguir un resultado inesperado, mejor."
+              en="**Experimenting.** Tinkering with new techniques and tools, setting still things moving and getting lost mixing colours until something clicks. If I can push a bit further and land somewhere unexpected, all the better."
+            />
+          </p>
+        </section>
+
+        <section className="sobremi-bloque">
+          <h3 className="sobremi-rotulo">
+            <DropcapTitle es="Siempre aprendiendo" en="Always learning" />
+          </h3>
+          <p>
+            <LangText
+              es="Este oficio no para de reinventarse y eso es parte de la gracia. Sumo la **IA** como una herramienta más de la caja. Me ayuda a ir más rápido, pero quien decide hacia dónde va cada proyecto sigo siendo yo."
+              en="This craft keeps reinventing itself and that is part of the fun. I count **AI** as one more tool in the box. It helps me move faster, but I am still the one deciding where each project goes."
+            />
+          </p>
+        </section>
+
         {/* El cierre es la única parte de la carta que PIDE algo, así que la
             petición es un enlace y no una indicación de dónde mirar. Antes
             decía «el botón de Contacto de arriba», que era verdad cuando esto
             vivía dentro de la home y dejó de serlo al sacarlo a su página. */}
-        <p>
-          <LangText
-            es="Y si después de leer todo esto piensas que encajamos, "
-            en="And if after reading all this you think we'd get on, "
-          />
-          <Link className="sobremi-cierre" href="/?panel=contacto">
-            <LangText es="¡contacta conmigo!" en="get in touch!" />
-          </Link>
-        </p>
+        <section className="sobremi-bloque">
+          <h3 className="sobremi-rotulo">
+            <DropcapTitle es="¿Hablamos?" en="Shall we talk?" />
+          </h3>
+          <p>
+            <LangText
+              es="Si después de leer esto piensas que encajamos, "
+              en="If after reading this you think we would get on, "
+            />
+            <Link className="sobremi-cierre" href="/?panel=contacto">
+              <LangText es="¡contacta conmigo!" en="get in touch!" />
+            </Link>
+          </p>
+        </section>
       </div>
 
       {/* Y DESPUÉS DE LA CARTA, LAS COSAS, pero FUERA de la caja de la carta.
