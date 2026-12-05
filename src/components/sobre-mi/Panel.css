@@ -253,6 +253,30 @@
   z-index: 3;
   max-width: 320px;
 }
+/* EL HUECO QUE SE ABRE LA LETRA EN LA TRAMA.
+ *
+ * La página no tiene papel propio: debajo de los apartados está el fondo de
+ * puntos, y los puntos caen donde caen, también dentro de una letra. En un
+ * titular gordo apenas se nota, pero el lema va en cursiva fina y a cuerpo
+ * pequeño, y ahí un punto encendido dentro de un trazo de medio píxel se
+ * confunde con el trazo. Era eso lo que hacía que algunas frases de la
+ * portada se leyeran mal cuando el fondo se enciende.
+ *
+ * En vez de poner una caja detrás —que se vería y rompería lo de que el
+ * fondo pasa por todas partes—, cada letra se trae consigo su propio trozo
+ * de papel: dos sombras del color del fondo, difuminadas y sin desplazar.
+ * Se pintan por detrás del trazo, así que apagan los puntos que tocan la
+ * letra y a dos o tres píxeles de ella la trama vuelve entera. En claro y en
+ * oscuro funciona igual porque el color sale de la variable del tema. */
+.sm-hola,
+.sm-yo,
+.sm-lema,
+.sm-resumen-texto {
+  text-shadow:
+    0 0 0.32em var(--background),
+    0 0 0.7em var(--background);
+}
+
 .sm-hola {
   margin: 0;
   /* Pegado al nombre. El hueco que había no lo ponía ningún margen, lo ponía
