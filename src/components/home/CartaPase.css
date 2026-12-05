@@ -1,0 +1,170 @@
+/* EL PASE DE LA CARTA. Ver CartaPase.tsx para la idea y para por qué el
+   scroll sigue siendo el del navegador. Aquí están solo las medidas. */
+
+/* LA PISTA. No se ve: es solo recorrido. Tantas pantallas de alto como
+   tarjetas, que es lo que le da a cada una su tramo de rueda.
+   En `svh` y no en `vh`: en el móvil, `vh` cuenta la pantalla SIN la barra
+   del navegador, así que la pista salía más alta de lo que se ve y la última
+   tarjeta se quedaba a medio pasar al llegar al final. */
+.cp-pista {
+  position: relative;
+  height: calc(var(--cp-tarjetas) * 100svh);
+}
+
+/* LA ESCENA, clavada mientras se baja por la pista. Mide una pantalla menos
+   el sitio de la barra de arriba, para que no quede nada debajo de ella. */
+.cp-escena {
+  position: sticky;
+  top: var(--cp-aire-arriba, 88px);
+  height: calc(100svh - var(--cp-aire-arriba, 88px) - 22px);
+  /* Las tarjetas van todas en la misma casilla de la rejilla, que es lo que
+     las deja una encima de otra sin sacarlas del flujo. */
+  display: grid;
+}
+
+/* CADA TARJETA, en la misma casilla de la rejilla: todas ocupan el mismo
+   sitio y lo único que cambia es cuál se ve. */
+.cp-tarjeta {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  /* La que no toca no se ve NI SE TOCA: con solo la opacidad a cero, el
+     enlace del final seguía estando ahí para el ratón, invisible y por
+     encima de lo que sí se ve. */
+  opacity: 0;
+  pointer-events: none;
+  /* Entra subiendo un poco. Lo justo para que se lea como un relevo y no
+     como un corte. */
+  transform: translateY(26px);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* LA QUE TOCA. La cuenta la lleva el JavaScript escribiendo un número en la
+   escena; aquí solo se casa ese número con el de cada tarjeta. Son seis
+   reglas escritas a mano porque CSS no sabe comparar dos atributos. */
+.cp-escena[data-tarjeta="0"] .cp-tarjeta[data-indice="0"],
+.cp-escena[data-tarjeta="1"] .cp-tarjeta[data-indice="1"],
+.cp-escena[data-tarjeta="2"] .cp-tarjeta[data-indice="2"],
+.cp-escena[data-tarjeta="3"] .cp-tarjeta[data-indice="3"],
+.cp-escena[data-tarjeta="4"] .cp-tarjeta[data-indice="4"],
+.cp-escena[data-tarjeta="5"] .cp-tarjeta[data-indice="5"],
+.cp-escena[data-tarjeta="6"] .cp-tarjeta[data-indice="6"] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.cp-tarjeta-dentro {
+  width: 100%;
+}
+
+/* ══ El contador ═════════════════════════════════════════════════════════
+   Abajo del todo y pegado al filo de la escena. Es lo que cuenta que esto
+   es un pase y no una página atascada. */
+.cp-cuenta {
+  grid-area: 1 / 1;
+  align-self: end;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* Por encima de las tarjetas, que ocupan la misma casilla. */
+  z-index: 2;
+  /* No se puede pulsar: moverse por aquí es bajar. Ver CartaPase.tsx. */
+  pointer-events: none;
+}
+.cp-raya {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--foreground);
+  opacity: 0.28;
+  transition: opacity 0.45s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* El filete de delante de cada nombre. Es lo que hace que la fila se lea
+   como una barra que se va llenando y no como una lista de enlaces. */
+.cp-raya::before {
+  content: "";
+  width: 18px;
+  height: 2px;
+  background: currentColor;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cp-escena[data-tarjeta="0"] .cp-raya[data-indice="0"],
+.cp-escena[data-tarjeta="1"] .cp-raya[data-indice="1"],
+.cp-escena[data-tarjeta="2"] .cp-raya[data-indice="2"],
+.cp-escena[data-tarjeta="3"] .cp-raya[data-indice="3"],
+.cp-escena[data-tarjeta="4"] .cp-raya[data-indice="4"],
+.cp-escena[data-tarjeta="5"] .cp-raya[data-indice="5"],
+.cp-escena[data-tarjeta="6"] .cp-raya[data-indice="6"] {
+  opacity: 1;
+}
+.cp-escena[data-tarjeta="0"] .cp-raya[data-indice="0"]::before,
+.cp-escena[data-tarjeta="1"] .cp-raya[data-indice="1"]::before,
+.cp-escena[data-tarjeta="2"] .cp-raya[data-indice="2"]::before,
+.cp-escena[data-tarjeta="3"] .cp-raya[data-indice="3"]::before,
+.cp-escena[data-tarjeta="4"] .cp-raya[data-indice="4"]::before,
+.cp-escena[data-tarjeta="5"] .cp-raya[data-indice="5"]::before,
+.cp-escena[data-tarjeta="6"] .cp-raya[data-indice="6"]::before {
+  width: 34px;
+}
+
+/* ══ Estrecho ════════════════════════════════════════════════════════════
+   En un teléfono el nombre de cada tarjeta no cabe seis veces en una fila.
+   Se quedan los filetes solos, que siguen contando cuánto queda. */
+@media (max-width: 760px) {
+  .cp-escena {
+    top: var(--cp-aire-arriba, 76px);
+    height: calc(100svh - var(--cp-aire-arriba, 76px) - 16px);
+  }
+  .cp-raya-nombre {
+    /* Fuera de la vista pero no fuera de la página: el nombre no se ve, y
+       quien use un lector de pantalla... no lo va a oír tampoco, porque el
+       contador entero está marcado como adorno. Se queda escrito por si
+       alguna vez deja de serlo. */
+    display: none;
+  }
+  .cp-cuenta { gap: 8px; }
+  .cp-raya::before { width: 14px; }
+  .cp-escena[data-tarjeta] .cp-raya[data-indice]::before { width: 14px; }
+  .cp-escena[data-tarjeta="0"] .cp-raya[data-indice="0"]::before,
+  .cp-escena[data-tarjeta="1"] .cp-raya[data-indice="1"]::before,
+  .cp-escena[data-tarjeta="2"] .cp-raya[data-indice="2"]::before,
+  .cp-escena[data-tarjeta="3"] .cp-raya[data-indice="3"]::before,
+  .cp-escena[data-tarjeta="4"] .cp-raya[data-indice="4"]::before,
+  .cp-escena[data-tarjeta="5"] .cp-raya[data-indice="5"]::before,
+  .cp-escena[data-tarjeta="6"] .cp-raya[data-indice="6"]::before {
+    width: 26px;
+  }
+}
+
+/* ══ Sin pase ════════════════════════════════════════════════════════════
+   Quien pide menos movimiento, y cualquiera a quien no le haya llegado el
+   JavaScript, se encuentra la carta entera: una cosa debajo de otra, sin
+   nada clavado y sin nada escondido. El pase solo se enciende cuando el
+   componente marca la pista, así que esto es lo de por defecto y no el
+   remiendo. */
+.cp-pista:not([data-pase]) {
+  height: auto;
+}
+.cp-pista:not([data-pase]) .cp-escena {
+  position: static;
+  height: auto;
+  display: block;
+}
+.cp-pista:not([data-pase]) .cp-tarjeta {
+  display: block;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  margin-bottom: clamp(34px, 5vw, 64px);
+}
+.cp-pista:not([data-pase]) .cp-cuenta {
+  display: none;
+}

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import LangText from "@/components/shared/LangText";
 import { useLang } from "@/components/shared/useLang";
 import DropcapTitle from "@/components/shared/DropcapTitle";
-import MarcoHormigas from "@/components/shared/MarcoHormigas";
+import CartaPase from "./CartaPase";
 import Bolso from "./Bolso";
 import "./SobreMi.css";
 
@@ -52,6 +52,7 @@ const CADENCIA_RETRATO = 1100;
 const TRAMOS = [
   {
     id: "clase",
+    etiqueta: { es: "Origen", en: "Origins" },
     titulo: {
       es: "Todo empezó distrayéndome en clase",
       en: "It all started by getting distracted in class",
@@ -63,6 +64,7 @@ const TRAMOS = [
   },
   {
     id: "favores",
+    etiqueta: { es: "Oficio", en: "Craft" },
     titulo: { es: "De los favores a la profesión", en: "From favours to a profession" },
     cuerpo: {
       es: "Lo que empezó como un entretenimiento y algún favor a amigos y familiares terminó siendo mi trabajo. Desde **2019** he hecho proyectos como freelance, y durante dos años he creado contenido para grandes empresas, donde he aprendido a moverme entre motion, edición, diseño digital y de producto sin perder de vista que todo se entienda bien.",
@@ -71,6 +73,7 @@ const TRAMOS = [
   },
   {
     id: "engancha",
+    etiqueta: { es: "Lo que engancha", en: "The hook" },
     titulo: { es: "Lo que de verdad me engancha", en: "What really hooks me" },
     cuerpo: {
       es: "**Experimentar.** Trastear con técnicas y herramientas nuevas, dar movimiento a lo que estaba quieto y perderme mezclando colores hasta que algo hace clic. Si puedo ir un poco más allá y conseguir un resultado inesperado, mejor.",
@@ -79,6 +82,7 @@ const TRAMOS = [
   },
   {
     id: "aprendiendo",
+    etiqueta: { es: "Aprender", en: "Learning" },
     titulo: { es: "Siempre aprendiendo", en: "Always learning" },
     cuerpo: {
       es: "Este oficio no para de reinventarse y eso es parte de la gracia. Sumo la **IA** como una herramienta más de la caja. Me ayuda a ir más rápido, pero quien decide hacia dónde va cada proyecto sigo siendo yo.",
@@ -87,6 +91,7 @@ const TRAMOS = [
   },
   {
     id: "hablamos",
+    etiqueta: { es: "Hablamos", en: "Talk" },
     titulo: { es: "¿Hablamos?", en: "Shall we talk?" },
     cuerpo: {
       es: "Si después de leer esto piensas que encajamos, aquí tienes la puerta abierta.",
@@ -100,7 +105,7 @@ const TRAMOS = [
 // la misma receta que RotuloGrande, que es lo que el visitante ya ha visto al
 // bajar por la portada; aquí no se reutiliza aquel porque aquel se clava en
 // MEDIO de la pantalla para que le pasen las tarjetas por encima, y este se
-// clava ARRIBA y al lado de su párrafo.
+// clava en el sitio y es el pase el que lo cambia.
 //
 // La capitular se saca buscando la primera LETRA y no el primer carácter:
 // «¿Hablamos?» empieza por un signo, y haciendo del signo la capitular
@@ -113,15 +118,17 @@ function TituloTramo({ es, en }: { es: string; en: string }) {
   const corte = i < 0 ? 0 : i;
 
   return (
-    <div className="sm-tramo-pinza">
-      <h3 className="sm-tramo-titulo" aria-label={texto}>
-        <span aria-hidden="true">
-          {texto.slice(0, corte)}
-          <span className="sm-tramo-inicial">{texto.slice(corte, corte + 1)}</span>
-          {texto.slice(corte + 1)}
-        </span>
-      </h3>
-    </div>
+    <h3 className="sm-tramo-titulo" aria-label={texto}>
+      {/* El texto va duplicado a propósito: partido en tres trozos se lee
+          bien a la vista, pero un lector de pantalla diría las piezas por
+          separado y la capitular saldría como una letra suelta. De ahí el
+          `aria-label` con el título entero y el adorno en lo de dentro. */}
+      <span aria-hidden="true">
+        {texto.slice(0, corte)}
+        <span className="sm-tramo-inicial">{texto.slice(corte, corte + 1)}</span>
+        {texto.slice(corte + 1)}
+      </span>
+    </h3>
   );
 }
 
@@ -137,6 +144,7 @@ function saludo(hora: number) {
 }
 
 export default function SobreMi() {
+  const lang = useLang();
   const [retrato, setRetrato] = useState(0);
   // La hora no se sabe hasta que la página está en el navegador: en el servidor
   // no hay reloj del visitante, y adivinarla allí daría un saludo que cambia
@@ -177,120 +185,117 @@ export default function SobreMi() {
         </h2>
       )}
 
-      {/* LA CABECERA, FUERA DEL RECUADRO. La foto y la presentación van
-          juntas y por encima de la caja de guiones, no dentro.
-          Antes la foto flotaba dentro del texto y este se le ajustaba
-          alrededor, que funcionaba cuando la carta era una tirada de
-          párrafos. Ahora la carta son tramos de dos columnas, y un flotante
-          metido en medio les estrecha la primera fila y descuadra las
-          columnas del resto. Aquí arriba la foto presenta y luego deja
-          paso. */}
-      <div className="sobremi-cabecera">
-        {/* Toda la foto para y arranca la rueda. El botón de la esquina sigue
-            estando —es lo que se ve y lo que responde al teclado—, pero el blanco
-            de pulsación es la imagen entera, que es lo que la mano espera cuando
-            hay algo moviéndose delante. */}
-        <div className="sobremi-foto" onClick={() => setPausado(p => !p)}>
-          {/* Los tres retratos, uno encima de otro y turnándose con un fundido.
-              Se pintan los tres a la vez y solo cambia cuál se ve: cambiando el
-              `src` de uno solo, la primera vuelta iría a tirones porque cada
-              archivo llegaría cuando le tocase. */}
-          {RETRATOS.map((src, i) => (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img
-              key={src}
-              className={`sobremi-capa es-retrato${i === retrato ? " es-visible" : ""}`}
-              src={src}
-              /* Solo el primero se nombra: son la misma persona y leer tres
-                 veces la misma descripción no añade nada. */
-              alt={i === 0 ? "Sergio, de frente, con gafas" : ""}
-              aria-hidden={i === 0 ? undefined : true}
-            />
-          ))}
+      {/* LA CARTA, DE UNA EN UNA. Cada apartado ocupa la pantalla él solo
+          y la rueda cambia de apartado en vez de arrastrar el texto; al
+          acabarse el último, la página se suelta y sigue bajando, que es
+          cuando aparece el bolso. El cómo está en CartaPase.tsx.
+          Las tarjetas se montan aquí y no allí porque allí no sabe nada de
+          esta carta: es solo el mecanismo de pasarlas. */}
+      <CartaPase
+        tarjetas={[
+          {
+            id: "presentacion",
+            etiqueta: lang === "en" ? "Hello" : "Hola",
+            contenido: (
+              <div className="sobremi-cabecera">
+            {/* Toda la foto para y arranca la rueda. El botón de la esquina sigue
+                estando —es lo que se ve y lo que responde al teclado—, pero el blanco
+                de pulsación es la imagen entera, que es lo que la mano espera cuando
+                hay algo moviéndose delante. */}
+            <div className="sobremi-foto" onClick={() => setPausado(p => !p)}>
+              {/* Los tres retratos, uno encima de otro y turnándose con un fundido.
+                  Se pintan los tres a la vez y solo cambia cuál se ve: cambiando el
+                  `src` de uno solo, la primera vuelta iría a tirones porque cada
+                  archivo llegaría cuando le tocase. */}
+              {RETRATOS.map((src, i) => (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  key={src}
+                  className={`sobremi-capa es-retrato${i === retrato ? " es-visible" : ""}`}
+                  src={src}
+                  /* Solo el primero se nombra: son la misma persona y leer tres
+                     veces la misma descripción no añade nada. */
+                  alt={i === 0 ? "Sergio, de frente, con gafas" : ""}
+                  aria-hidden={i === 0 ? undefined : true}
+                />
+              ))}
 
-          {/* El botón asoma al pasar por encima de la foto, y se queda a la vista
-              mientras está parada, que si no no habría manera de volver a
-              arrancarla. */}
-          <button
-            type="button"
-            className={`sobremi-pausa${pausado ? " es-pausado" : ""}`}
-            onClick={(e) => {
-              // Sin esto el clic contaría dos veces —aquí y en la foto— y se
-              // quedaría todo igual.
-              e.stopPropagation();
-              setPausado((p) => !p);
-            }}
-            aria-pressed={pausado}
-            aria-label={pausado ? "Reanudar los gestos" : "Parar los gestos"}
-          >
-            <span className="sobremi-pausa-texto">
-              {pausado ? "Reanudar" : "Parar"}
-            </span>
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              {pausado ? (
-                <path d="M9 6.5 L18 12 L9 17.5 Z" fill="currentColor" />
-              ) : (
-                <>
-                  <rect x="8.5" y="7" width="2.5" height="10" fill="currentColor" />
-                  <rect x="13" y="7" width="2.5" height="10" fill="currentColor" />
-                </>
-              )}
-            </svg>
-          </button>
-        </div>
-
-        <div className="sobremi-presentacion">
-          {/* LA ENTRADA. Es lo único que va sin rótulo: la presentación no
-              necesita que nadie la anuncie, y poniéndole uno la carta empezaba
-              con dos títulos seguidos. */}
-          <p className="sobremi-entrada">
-            <LangText
-              es="Hola, soy **Sergio**."
-              en="Hi, I'm **Sergio**."
-            />
-          </p>
-          <p className="sobremi-lema">
-            <LangText
-              es="Diseñador gráfico formado en la ESD Madrid, curioso por defecto y con facilidad para liarme a probar cosas nuevas."
-              en="Graphic designer trained at ESD Madrid, curious by default and quick to get caught up trying something new."
-            />
-          </p>
-        </div>
-      </div>
-
-      <div className="sobremi-texto">
-        {/* El hilo de guiones en marcha, que envuelve LA CARTA. La foto ya
-            no está dentro, así que no hay nada que esquivar y vuelve a ser
-            el marco normal del sitio. Ver MarcoHormigas. */}
-        <MarcoHormigas />
-
-        {/* Y A PARTIR DE AQUÍ, LOS TRAMOS. Cada uno es un título de
-            portada a la izquierda y su párrafo a la derecha. El título se
-            queda clavado mientras se baja por su texto y lo echa el del
-            tramo siguiente, así que los títulos se van relevando con el
-            scroll sin escuchar el scroll: lo hace `sticky`. Ver SobreMi.css
-            y TituloTramo, aquí abajo. */}
-        {TRAMOS.map((t) => (
-          <section className="sm-tramo" key={t.id}>
-            <TituloTramo es={t.titulo.es} en={t.titulo.en} />
-            <div className="sm-tramo-texto">
-              <p>
-                <LangText es={t.cuerpo.es} en={t.cuerpo.en} />
-              </p>
-              {/* El cierre es la única parte de la carta que PIDE algo, así
-                  que la petición es un enlace y no una indicación de dónde
-                  mirar. */}
-              {t.id === "hablamos" && (
-                <p className="sm-tramo-remate">
-                  <Link className="sobremi-cierre" href="/?panel=contacto">
-                    <LangText es="¡contacta conmigo!" en="get in touch!" />
-                  </Link>
-                </p>
-              )}
+              {/* El botón asoma al pasar por encima de la foto, y se queda a la vista
+                  mientras está parada, que si no no habría manera de volver a
+                  arrancarla. */}
+              <button
+                type="button"
+                className={`sobremi-pausa${pausado ? " es-pausado" : ""}`}
+                onClick={(e) => {
+                  // Sin esto el clic contaría dos veces —aquí y en la foto— y se
+                  // quedaría todo igual.
+                  e.stopPropagation();
+                  setPausado((p) => !p);
+                }}
+                aria-pressed={pausado}
+                aria-label={pausado ? "Reanudar los gestos" : "Parar los gestos"}
+              >
+                <span className="sobremi-pausa-texto">
+                  {pausado ? "Reanudar" : "Parar"}
+                </span>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  {pausado ? (
+                    <path d="M9 6.5 L18 12 L9 17.5 Z" fill="currentColor" />
+                  ) : (
+                    <>
+                      <rect x="8.5" y="7" width="2.5" height="10" fill="currentColor" />
+                      <rect x="13" y="7" width="2.5" height="10" fill="currentColor" />
+                    </>
+                  )}
+                </svg>
+              </button>
             </div>
-          </section>
-        ))}
-      </div>
+                <div className="sobremi-presentacion">
+                {/* LA ENTRADA. Es lo único que va sin rótulo: la presentación no
+                    necesita que nadie la anuncie, y poniéndole uno la carta empezaba
+                    con dos títulos seguidos. */}
+                <p className="sobremi-entrada">
+                  <LangText
+                    es="Hola, soy **Sergio**."
+                    en="Hi, I'm **Sergio**."
+                  />
+                </p>
+                <p className="sobremi-lema">
+                  <LangText
+                    es="Diseñador gráfico formado en la ESD Madrid, curioso por defecto y con facilidad para liarme a probar cosas nuevas."
+                    en="Graphic designer trained at ESD Madrid, curious by default and quick to get caught up trying something new."
+                  />
+                </p>
+                </div>
+              </div>
+            ),
+          },
+          ...TRAMOS.map((t) => ({
+            id: t.id,
+            etiqueta: t.etiqueta[lang === "en" ? "en" : "es"],
+            contenido: (
+              <div className="sm-tramo">
+                <TituloTramo es={t.titulo.es} en={t.titulo.en} />
+                <div className="sm-tramo-texto">
+                  <p>
+                    <LangText es={t.cuerpo.es} en={t.cuerpo.en} />
+                  </p>
+                  {/* El cierre es la única parte de la carta que PIDE algo,
+                      así que la petición es un enlace y no una indicación
+                      de dónde mirar. */}
+                  {t.id === "hablamos" && (
+                    <p className="sm-tramo-remate">
+                      <Link className="sobremi-cierre" href="/?panel=contacto">
+                        <LangText es="¡contacta conmigo!" en="get in touch!" />
+                      </Link>
+                    </p>
+                  )}
+                </div>
+              </div>
+            ),
+          })),
+        ]}
+      />
 
       {/* Y DESPUÉS DE LA CARTA, LAS COSAS, pero FUERA de la caja de la carta.
           Estaba dentro y no funcionaba: el marco de guiones en marcha es el

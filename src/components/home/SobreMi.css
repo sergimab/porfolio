@@ -177,36 +177,16 @@
   visibility: visible;
 }
 
-/* La caja. Lleva dentro la foto y el texto, y el hilo lo pone el marco
-   recortado, que le abre el hueco a la foto. */
-.sobremi-texto {
-  /* El aire de la caja, en una variable porque la foto lo necesita para
-     comérselo por arriba y por la izquierda. */
+/* LA CAJA DE LA CARTA YA NO ESTÁ. Era el recuadro de guiones con todo el
+   texto dentro, y con la carta pasando a pantalla completa no hay caja que
+   valga: lo que había dentro ahora ocupa la pantalla entera, de una en una.
+   Ver CartaPase. El `--sm-aire` se queda porque la foto todavía lo usa.
+   Lo que sí sigue mandando aquí es el cuerpo del texto de la carta. */
+.sobremi {
   --sm-aire: 24px;
-  position: relative;
-  padding: var(--sm-aire);
-  border-radius: var(--r-caja);
-  /* Su propio papel: por detrás pasan la trama de puntos y las figuras que se
-     salen de la foto, y el texto tiene que leerse limpio por encima. */
-  background: var(--background);
   font-size: 15px;
   line-height: 1.6;
   color: var(--foreground);
-  /* SIN `overflow: hidden`, y es importante. Estaba para que la caja llegara
-     hasta debajo de la foto aunque el texto se acabase antes, pero recortar
-     crea un contenedor de scroll, y dentro de uno que no scrollea los
-     títulos de los tramos dejan de clavarse: `sticky` se agarra a lo que
-     scrollea más cerca, y pasaba a ser la caja en vez de la pantalla. La
-     carta de ahora es mucho más larga que la foto, así que el motivo de
-     aquello ya no se da. */
-  overflow: clip visible;
-}
-
-.sobremi-texto p {
-  margin: 0 0 14px;
-}
-.sobremi-texto p:last-child {
-  margin-bottom: 0;
 }
 
 /* ══ La entrada ══════════════════════════════════════════════════════════
@@ -230,66 +210,24 @@
 }
 
 /* ══ Los tramos ═════════════════════════════════════════════════════════
-   Título de portada a la izquierda, párrafo a la derecha, y el título se
-   queda clavado mientras se baja por su texto hasta que lo echa el del
-   tramo de abajo. Los títulos se van relevando conforme se baja y no hay
-   que escuchar el scroll para nada: lo hace `sticky` solo, porque cada
-   título está clavado DENTRO de su tramo y `sticky` se suelta al acabarse
-   su padre. Es el mismo recurso que el rótulo de la home, ver RotuloGrande.
-
-   El párrafo manda el ancho porque es lo que se lee de corrido; el título
-   se queda en algo menos de la mitad, que es lo que necesita una pieza de
-   dos o tres palabras a este cuerpo. */
+   Cada tramo es una tarjeta del pase y ocupa la pantalla él solo: título de
+   portada a la izquierda y párrafo a la derecha, centrados en el alto.
+   Ya no hay nada clavado ni alto mínimo que valga —eso era de cuando la
+   carta se leía bajando—; de que se vea uno cada vez se encarga el pase.
+   Ver CartaPase. */
 .sm-tramo {
   display: grid;
-  grid-template-columns: 0.85fr 1fr;
-  gap: 28px;
-  /* El recorrido del título clavado. Sin un alto mínimo, los tramos de
-     párrafo corto —«Lo que de verdad me engancha» son tres renglones— no
-     dan sitio para que el título llegue a quedarse quieto, y el relevo no
-     se nota. Con esto cada tramo ocupa casi media pantalla y el título
-     aguanta ahí mientras su texto pasa. Ni más: lo que le sobra al párrafo
-     queda en blanco, y pasado de ahí la carta se lee a trompicones. */
-  min-height: 46vh;
-  /* El tramo arranca donde se clava su título, para que el título y la
-     primera línea de su párrafo salgan a la misma altura. */
-  padding-top: clamp(34px, 5vw, 64px);
-}
-/* El primero no: ya viene de la entrada, y con el aire de arriba la carta
-   empezaba con un agujero. */
-.sm-tramo:first-of-type {
-  padding-top: clamp(20px, 2.6vw, 34px);
-}
-/* Y el último tampoco necesita su recorrido: no hay título debajo que lo
-   tenga que relevar, así que el alto mínimo solo dejaba medio folio en
-   blanco entre la despedida y el filo de abajo de la caja. */
-.sm-tramo:last-of-type {
-  min-height: 0;
-}
-
-/* LA PINZA. El `sticky` va en una caja aparte y no en el propio título
-   porque el título lleva su revelado al entrar, y un `transform` en el
-   mismo elemento lo convierte en su propio marco de referencia: `sticky`
-   deja de agarrarse a la pantalla. Es el mismo reparto que en
-   RotuloGrande. */
-.sm-tramo-pinza {
-  position: sticky;
-  /* Debajo de la barra de arriba, no pegado al filo. */
-  top: 96px;
-  /* Que la pinza llegue hasta abajo del tramo: `sticky` solo corre dentro
-     del alto de su caja, y con el alto justo del título se soltaría en
-     cuanto el texto empezara a pasar. */
-  align-self: start;
-  height: fit-content;
+  grid-template-columns: 0.9fr 1fr;
+  gap: clamp(26px, 3.4vw, 54px);
+  align-items: start;
 }
 
 .sm-tramo-titulo {
   margin: 0;
-  /* EL REGISTRO DE LA PORTADA, a la escala que cabe en media columna. Es el
-     mismo gesto de RotuloGrande —peso, tracking cerrado y renglones
-     apretados—, con el techo más bajo porque aquí el título comparte fila
-     con el texto en vez de tener la pantalla entera. */
-  font-size: clamp(26px, 3.6vw, 48px);
+  /* EL REGISTRO DE LA PORTADA. Es el mismo gesto de RotuloGrande —peso,
+     tracking cerrado y renglones apretados—, y ahora que la tarjeta tiene
+     la pantalla entera puede ir a su tamaño de verdad. */
+  font-size: clamp(30px, 5vw, 68px);
   font-weight: 600;
   letter-spacing: -0.042em;
   line-height: 0.98;
@@ -316,13 +254,19 @@
 .sm-tramo-texto {
   /* Alineado con la primera línea del título y no con su caja: el título
      tiene los renglones apretados y arrancaban descuadrados. */
-  padding-top: 0.35em;
+  padding-top: 0.5em;
+  font-size: clamp(15px, 1.35vw, 17px);
+  line-height: 1.65;
+  /* La medida del texto. Sin tope, en una pantalla ancha el párrafo daba
+     renglones de más de cien caracteres, que es el doble de lo que el ojo
+     sigue sin perder la línea. */
+  max-width: 34em;
 }
 .sm-tramo-texto p {
   margin: 0;
 }
 .sm-tramo-remate {
-  margin-top: 12px;
+  margin-top: 14px;
 }
 
 /* ══ Estrecho ═══════════════════════════════════════════════════════════ */
@@ -341,24 +285,10 @@
   }
 
   /* Y LOS TRAMOS SE APILAN TAMBIÉN: título arriba, párrafo debajo. Dos
-     columnas en 375 px dejaban el título en una palabra por renglón.
-     El título SIGUE CLAVÁNDOSE, ahora arriba del todo: al bajar por su
-     párrafo se queda colgado de la barra y lo releva el del tramo de abajo,
-     que es el mismo gesto que en grande. */
+     columnas en 375 px dejaban el título en una palabra por renglón. */
   .sm-tramo {
     grid-template-columns: 1fr;
-    gap: 10px;
-    min-height: 0;
-  }
-  .sm-tramo-pinza {
-    top: 76px;
-    /* Su propio papel por detrás: el título se queda colgado por encima del
-       párrafo que pasa, y sin fondo se leían los dos encima. El aire de los
-       lados es el de la caja, para que la mancha llegue de filo a filo. */
-    background: var(--background);
-    margin: 0 calc(var(--sm-aire) * -1);
-    padding: 8px var(--sm-aire) 6px;
-    z-index: 1;
+    gap: 12px;
   }
   .sm-tramo-texto {
     padding-top: 0;
@@ -366,11 +296,6 @@
 
   .sobremi-titulo { min-height: 0; }
   .sobremi-titulo .dropcap-letter { -webkit-text-stroke-width: 7px; }
-  .sobremi-texto {
-    /* Más aire que en escritorio: allí los 24 dejan el renglón lejos del hilo,
-       y aquí la columna es de un móvil y el texto llega al marco. */
-    --sm-aire: 22px;
-  }
 }
 
 /* El enlace del cierre. Subrayado grueso y separado de la letra, que es como
