@@ -322,6 +322,15 @@
   font-weight: 400;
   font-size: 1.5em;
   letter-spacing: 0;
+  /* Y SIN ABRIR EL RENGLÓN EN EL QUE ESTÁ. Es vez y media de cuerpo que el
+     resto, y el alto de cada renglón lo marca la pieza más alta que haya
+     en él: con la capitular dentro, el primero salía cinco píxeles más
+     suelto que los de abajo y el título se veía descuadrado.
+     A cero no cuenta para el renglón: lo manda el resto del título y los
+     tres quedan iguales. La letra se sigue viendo entera, porque esto no
+     recorta nada, solo deja de reservarle sitio. Medido: 45 y 45, contra
+     los 50 y 46 de antes. */
+  line-height: 0;
   /* La cursiva barre hacia la derecha y se montaba sobre la letra que
      sigue. */
   margin-right: 0.04em;
