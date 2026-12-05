@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import LangText from "@/components/shared/LangText";
 import DropcapTitle from "@/components/shared/DropcapTitle";
-import MarcoRecortado from "@/components/shared/MarcoRecortado";
+import MarcoHormigas from "@/components/shared/MarcoHormigas";
 import Bolso from "./Bolso";
 import "./SobreMi.css";
 
@@ -49,8 +49,6 @@ function saludo(hora: number) {
 
 export default function SobreMi() {
   const [retrato, setRetrato] = useState(0);
-  // El marco necesita saber dónde está la foto para abrirle el hueco.
-  const foto = useRef<HTMLDivElement>(null);
   // La hora no se sabe hasta que la página está en el navegador: en el servidor
   // no hay reloj del visitante, y adivinarla allí daría un saludo que cambia
   // solo al cargar. Hasta entonces, el título va vacío pero ocupando su sitio,
@@ -76,14 +74,22 @@ export default function SobreMi() {
 
   return (
     <div className="sobremi">
-      <div className="sobremi-texto">
-        <MarcoRecortado hueco={foto} />
-
+      {/* LA CARA Y EL SALUDO, FUERA DE LA CAJA.
+          La foto vivía DENTRO del recuadro de guiones, flotando en su esquina
+          de arriba a la izquierda, y el marco tenía que abrirle un mordisco
+          para no cruzarla: era un componente entero —MarcoRecortado— dedicado
+          a medir ese hueco y volver a dibujarlo cada vez que cambiaba el
+          idioma, el cuerpo de letra o el ancho. Con la foto fuera, el marco
+          vuelve a ser lo que es, un rectángulo, y ese apaño sobra.
+          Y el saludo sale con ella, a cuerpo de titular: es lo primero que
+          dice la página al entrar y dentro de la caja iba al tamaño de un
+          epígrafe, por debajo de lo que pesa. */}
+      <div className="sobremi-cabecera">
       {/* Toda la foto para y arranca la rueda. El botón de la esquina sigue
             estando —es lo que se ve y lo que responde al teclado—, pero el blanco
             de pulsación es la imagen entera, que es lo que la mano espera cuando
             hay algo moviéndose delante. */}
-        <div className="sobremi-foto" ref={foto} onClick={() => setPausado(p => !p)}>
+        <div className="sobremi-foto" onClick={() => setPausado(p => !p)}>
           {/* Los tres retratos, uno encima de otro y turnándose con un fundido.
               Se pintan los tres a la vez y solo cambia cuál se ve: cambiando el
               `src` de uno solo, la primera vuelta iría a tirones porque cada
@@ -138,6 +144,10 @@ export default function SobreMi() {
             <DropcapTitle es={saludo(hora).es} en={saludo(hora).en} />
           )}
         </h2>
+      </div>
+
+      <div className="sobremi-texto">
+        <MarcoHormigas />
         <p>
           <LangText
             es="Soy **Sergio Martín Barahona**, diseñador gráfico formado en la Escuela Superior de Diseño en Madrid (ESD Madrid)."
