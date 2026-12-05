@@ -17,9 +17,16 @@
   position: sticky;
   top: var(--cp-aire-arriba, 88px);
   height: calc(100svh - var(--cp-aire-arriba, 88px) - 22px);
-  /* Las tarjetas van todas en la misma casilla de la rejilla, que es lo que
-     las deja una encima de otra sin sacarlas del flujo. */
+  /* TRES PISOS: arriba las tarjetas, que van todas en la misma casilla y
+     se turnan; en medio las rayas; y abajo el pie, que no cambia. */
   display: grid;
+  /* `minmax(0, 1fr)` y no `1fr` a secas: por defecto una casilla de rejilla
+     no encoge por debajo de lo que mide su contenido, así que en una
+     pantalla baja la tarjeta se quedaba a su tamaño y empujaba el pie
+     fuera por abajo. Con el mínimo a cero manda el reparto y el pie no se
+     sale nunca. */
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  row-gap: 14px;
 }
 
 /* CADA TARJETA, en la misma casilla de la rejilla: todas ocupan el mismo
@@ -27,7 +34,11 @@
 .cp-tarjeta {
   grid-area: 1 / 1;
   display: flex;
-  align-items: center;
+  /* ARRIBA Y NO EN EL MEDIO. Centrado, un apartado de tres renglones
+     quedaba flotando en mitad de la pantalla con un palmo de blanco por
+     arriba y otro por abajo. Pegado arriba, todas las tarjetas arrancan a
+     la misma altura y lo que cambia entre una y otra es solo el texto. */
+  align-items: start;
   /* La que no toca no se ve NI SE TOCA: con solo la opacidad a cero, el
      enlace del final seguía estando ahí para el ratón, invisible y por
      encima de lo que sí se ve. */
@@ -59,42 +70,68 @@
   width: 100%;
 }
 
-/* ══ La señal de que hay más ═════════════════════════════════════════════
-   Una flecha abajo del todo, bajando despacio. Ver CartaPase.tsx. */
-.cp-sigue {
-  grid-area: 1 / 1;
-  align-self: end;
-  justify-self: center;
-  width: 26px;
-  height: 26px;
-  color: var(--foreground);
-  opacity: 0.38;
-  /* Por encima de las tarjetas, que ocupan la misma casilla, y sin estorbar
-     al ratón: moverse por aquí es bajar. */
-  z-index: 2;
+/* ══ Las rayas ══════════════════════════════════════════════════════════
+   Una por tarjeta, y la que toca encendida. Ver CartaPase.tsx. */
+.cp-cuenta {
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* No se pueden pulsar: moverse por aquí es bajar. */
   pointer-events: none;
-  transition: opacity 0.5s ease;
-  animation: cp-bajar 2.4s ease-in-out infinite;
 }
-.cp-sigue svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+.cp-raya {
+  width: 22px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--foreground);
+  opacity: 0.2;
+  transition:
+    width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease;
 }
-/* En la última ya no hay nada que pasar: la flecha se va y lo que queda es
-   la página siguiendo hacia abajo, que es justo lo que pasa de verdad. */
-.cp-escena[data-ultima="si"] .cp-sigue {
-  opacity: 0;
+/* LA QUE TOCA. La cuenta la lleva el JavaScript escribiendo un número en la
+   escena; aquí solo se casa ese número con el de cada raya. Son siete
+   reglas escritas a mano porque CSS no sabe comparar dos atributos. */
+.cp-escena[data-tarjeta="0"] .cp-raya[data-indice="0"],
+.cp-escena[data-tarjeta="1"] .cp-raya[data-indice="1"],
+.cp-escena[data-tarjeta="2"] .cp-raya[data-indice="2"],
+.cp-escena[data-tarjeta="3"] .cp-raya[data-indice="3"],
+.cp-escena[data-tarjeta="4"] .cp-raya[data-indice="4"],
+.cp-escena[data-tarjeta="5"] .cp-raya[data-indice="5"],
+.cp-escena[data-tarjeta="6"] .cp-raya[data-indice="6"] {
+  width: 44px;
+  opacity: 1;
 }
 
-@keyframes cp-bajar {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 7px; }
+/* ══ El pie ═════════════════════════════════════════════════════════════
+   Lo que se queda abajo mientras pasan las tarjetas. */
+.cp-pie {
+  grid-row: 3;
+  align-self: end;
+  /* EL ALTO LO MANDA EL PIE, NO SU CONTENIDO. El bolso saca su alto de su
+     ancho —es una escena con proporción fija— y a la anchura de la página
+     eso son cuatrocientos y pico píxeles, más de lo que queda libre: se
+     salía de la pantalla por abajo. Aquí se le da el alto que sobra y es
+     el ANCHO el que sale de él, así que la escena encoge entera y guarda
+     sus proporciones en vez de recortarse. */
+  height: clamp(170px, 33vh, 330px);
+  display: flex;
+  justify-content: center;
 }
-/* Quieta para quien pide menos movimiento. La flecha sigue estando: lo que
-   molesta es que se mueva sola, no que señale hacia abajo. */
-@media (prefers-reduced-motion: reduce) {
-  .cp-sigue { animation: none; }
+.cp-pie > * {
+  height: 100%;
+  /* El hueco que el bolso se deja por arriba es de cuando iba suelto detrás
+     de la carta; aquí el hueco lo pone la rejilla de la escena. */
+  margin-top: 0;
+  padding-top: 0;
+}
+.cp-pie .bolso-escena {
+  height: 100%;
+  width: auto;
 }
 
 /* ══ Estrecho ════════════════════════════════════════════════════════════ */
@@ -103,9 +140,15 @@
     top: var(--cp-aire-arriba, 76px);
     height: calc(100svh - var(--cp-aire-arriba, 76px) - 16px);
   }
-  .cp-sigue {
-    width: 22px;
-    height: 22px;
+  .cp-raya { width: 16px; }
+  .cp-escena[data-tarjeta="0"] .cp-raya[data-indice="0"],
+  .cp-escena[data-tarjeta="1"] .cp-raya[data-indice="1"],
+  .cp-escena[data-tarjeta="2"] .cp-raya[data-indice="2"],
+  .cp-escena[data-tarjeta="3"] .cp-raya[data-indice="3"],
+  .cp-escena[data-tarjeta="4"] .cp-raya[data-indice="4"],
+  .cp-escena[data-tarjeta="5"] .cp-raya[data-indice="5"],
+  .cp-escena[data-tarjeta="6"] .cp-raya[data-indice="6"] {
+    width: 30px;
   }
 }
 
@@ -130,6 +173,6 @@
   transform: none;
   margin-bottom: clamp(34px, 5vw, 64px);
 }
-.cp-pista:not([data-pase]) .cp-sigue {
+.cp-pista:not([data-pase]) .cp-cuenta {
   display: none;
 }

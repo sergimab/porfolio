@@ -279,14 +279,13 @@ export default function SobreMi() {
             ),
           })),
         ]}
+        /* EL BOLSO VA DE PIE DEL PASE y no detrás: así está a la vista
+           desde la primera tarjeta, se puede coger un objeto mientras se
+           lee, y la pantalla no se queda medio vacía con un párrafo corto.
+           Ver Bolso.tsx. */
+        pie={<Bolso />}
       />
 
-      {/* Y DESPUÉS DE LA CARTA, LAS COSAS, pero FUERA de la caja de la carta.
-          Estaba dentro y no funcionaba: el marco de guiones en marcha es el
-          hilo que envuelve un texto, y metiendo la bandeja dentro parecía un
-          párrafo más en vez de otra manera de contar lo mismo. Aquí es un
-          apartado suyo, sin marco y sin rótulo. Ver Bolso.tsx. */}
-      <Bolso />
     </div>
   );
 }

@@ -32,7 +32,14 @@ export type Tarjeta = {
   contenido: React.ReactNode;
 };
 
-export default function CartaPase({ tarjetas }: { tarjetas: Tarjeta[] }) {
+export default function CartaPase({
+  tarjetas,
+  pie,
+}: {
+  tarjetas: Tarjeta[];
+  /** Lo que se queda abajo, a la vista durante todo el pase. */
+  pie?: React.ReactNode;
+}) {
   const pista = useRef<HTMLDivElement>(null);
   const escena = useRef<HTMLDivElement>(null);
   const total = tarjetas.length;
@@ -72,8 +79,6 @@ export default function CartaPase({ tarjetas }: { tarjetas: Tarjeta[] }) {
 
       // Solo escribir, que es la regla del latido compartido. Ver vaiven.ts.
       e.dataset.tarjeta = String(toca);
-      // Y si es la última, que la flecha se apague: ya no hay más que pasar.
-      e.dataset.ultima = toca === total - 1 ? "si" : "";
     });
   }, [total]);
 
@@ -100,26 +105,25 @@ export default function CartaPase({ tarjetas }: { tarjetas: Tarjeta[] }) {
           </article>
         ))}
 
-        {/* LA SEÑAL DE QUE HAY MÁS. Sin nada, el pase es una página que
-            no baja: se ve que algo cambia, pero no que quede más ni que
-            luego se pueda seguir. Antes aquí había un contador con el
-            nombre de cada apartado y era demasiado: una fila de rótulos
-            compitiendo con el texto de la tarjeta. Esto es solo una flecha
-            que baja despacio, y se apaga en la última, que es cuando ya no
-            hay más que pasar.
-            Es un adorno y no un botón: moverse por aquí es bajar. */}
-        <div className="cp-sigue" aria-hidden="true">
-          <svg viewBox="0 0 24 24" focusable="false">
-            <path
-              d="M12 4 L12 19 M5.5 12.5 L12 19.5 L18.5 12.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </div>
+        {/* POR DÓNDE SE VA. Sin nada, el pase es una página que no baja:
+            se ve que algo cambia, pero no cuánto queda. Son rayas y no
+            nombres porque con los seis nombres escritos había una fila de
+            rótulos compitiendo con el texto de la tarjeta; así se lee de un
+            vistazo y no se lee, que es lo que tiene que hacer.
+            Es un adorno y no unos botones: moverse por aquí es bajar, y un
+            atajo que salta de tarjeta dejaría la pista y la tarjeta
+            contando cosas distintas. */}
+        <ol className="cp-cuenta" aria-hidden="true">
+          {tarjetas.map((t, i) => (
+            <li key={t.id} className="cp-raya" data-indice={i} />
+          ))}
+        </ol>
+
+        {/* Y ABAJO, LO QUE NO CAMBIA. Está a la vista durante todo el pase y
+            no detrás de él: así la pantalla no se queda medio vacía
+            mientras pasan las tarjetas, y lo de abajo se puede tocar desde
+            el primer momento. */}
+        {pie ? <div className="cp-pie">{pie}</div> : null}
       </div>
     </div>
   );

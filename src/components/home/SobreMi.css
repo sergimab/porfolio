@@ -197,7 +197,7 @@
   /* El renglón, reservado desde el principio: el saludo llega un instante
      después —hace falta el reloj del visitante, que no se sabe hasta estar
      en el navegador— y sin esto la tarjeta daría un salto al aparecer. */
-  min-height: clamp(44px, 5.4vw, 74px);
+  min-height: clamp(45px, 7.5vw, 102px);
   display: flex;
   align-items: center;
   margin: 0 0 10px;
@@ -205,19 +205,25 @@
   letter-spacing: normal;
 }
 .sobremi-titulo .dropcap-title {
-  /* Por encima de la presentación pero por debajo de los títulos de los
-     apartados: es un saludo, no el titular de la tarjeta. */
-  font-size: clamp(17px, 1.7vw, 22px);
+  /* AL MISMO CUERPO QUE LOS TÍTULOS DE LOS APARTADOS. Es el titular de su
+     tarjeta igual que ellos lo son de la suya, y más pequeño dejaba la
+     primera pantalla sin cabeza: era la única del pase que empezaba con
+     texto de leer en vez de con un título. */
+  font-size: clamp(30px, 5vw, 68px);
   /* En dos renglones no: son dos palabras y partido pierde el golpe. */
   flex-wrap: nowrap;
 }
 .sobremi-titulo .dropcap-letter {
-  font-size: clamp(46px, 5.4vw, 74px);
+  /* Vez y media el resto, que es la proporción de la capitular en los
+     títulos del sitio: la cursiva de la marca tiene el ojo mucho más
+     pequeño que la de palo seco y al mismo cuerpo no se lee como la
+     primera letra de la palabra. */
+  font-size: clamp(45px, 7.5vw, 102px);
   /* El contorno abre el hueco de la capitular sobre la palabra y se pinta
      centrado en el perfil, así que tiene que crecer con ella: a cinco
      píxeles fijos, a esta talla dejaba de abrir hueco y se notaba el
      choque. */
-  -webkit-text-stroke-width: 8px;
+  -webkit-text-stroke-width: 10px;
 }
 
 /* ══ La entrada ══════════════════════════════════════════════════════════
@@ -327,6 +333,23 @@
 
   .sobremi-titulo { min-height: 0; margin-bottom: 6px; }
   .sobremi-titulo .dropcap-letter { -webkit-text-stroke-width: 6px; }
+}
+
+/* ══ Pantallas bajas ════════════════════════════════════════════════════
+   Un teléfono pequeño o una ventana aplastada. La tarjeta tiene el alto de
+   la pantalla menos el bolso de abajo, y ahí la foto de la presentación es
+   lo primero que sobra: a su tamaño normal empujaba al saludo y a la
+   presentación contra el borde. */
+@media (max-height: 760px) {
+  .sobremi-foto {
+    width: 44%;
+  }
+  .sobremi-cabecera {
+    gap: 12px;
+  }
+  .sobremi-titulo {
+    min-height: 0;
+  }
 }
 
 /* El enlace del cierre. Subrayado grueso y separado de la letra, que es como
