@@ -47,10 +47,12 @@
      detrás en vez de taparlo, la pieza sigue siendo legible —el desenfoque
      es lo que separa el icono del fondo— y la página se ve pasar por dentro.
 
-     El filo también se aclara. Un trazo a plena tinta alrededor de algo
-     translúcido lo devuelve a la categoría de caja; a un quinto, dibuja el
-     canto sin cerrar la pieza. */
-  border: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent);
+     EL FILO VA A PLENA TINTA. Estuvo un rato a un quinto, pensando que un
+     trazo fuerte alrededor de algo translúcido lo devolvería a la categoría
+     de caja; lo que pasa de verdad es que sobre una página con cosas debajo
+     ese hilo claro se pierde y la pieza se queda sin canto. El cristal ya lo
+     pone el fondo; el filo lo que tiene que hacer es dibujar el borde. */
+  border: 1px solid var(--foreground);
   background: color-mix(in srgb, var(--background) 62%, transparent);
   -webkit-backdrop-filter: blur(16px) saturate(170%);
   backdrop-filter: blur(16px) saturate(170%);
@@ -260,7 +262,7 @@
   border-radius: 50%;
   /* El mismo cristal que la cápsula: son dos piezas del mismo objeto aunque
      vayan sueltas. */
-  border: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent);
+  border: 1px solid var(--foreground);
   background: color-mix(in srgb, var(--background) 62%, transparent);
   -webkit-backdrop-filter: blur(16px) saturate(170%);
   backdrop-filter: blur(16px) saturate(170%);
@@ -318,10 +320,15 @@
   .mf-raya {
     position: relative;
     flex-direction: row;
-    justify-content: space-between;
+    /* LOS DOS ICONOS, CERCA DE LA ESFERA Y NO EN LAS PUNTAS. Repartidos a los
+       extremos quedaban a medio palmo de ella, con un vacío enorme en medio
+       y la barra partida en tres trozos que no se tocan. Juntos alrededor
+       del centro, los tres botones se leen como un grupo; el hueco es el
+       justo para que la esfera pase entre ellos sin rozarlos. */
+    justify-content: center;
     align-items: center;
     width: auto;
-    gap: 0;
+    gap: clamp(100px, 30vw, 132px);
     padding: 9px 26px;
     /* EL CRISTAL SE VA A UNA CAPA APARTE, y aquí está el porqué. El agujero
        por donde se ve la página se recorta con una máscara, y una máscara
@@ -345,13 +352,35 @@
      empieza 29 por encima del filo, su centro cae 10 por debajo de él y su
      radio es 39. El uno por ciento de
      transición es lo que suaviza el canto del recorte. */
+  /* EL TRAZO SIGUE POR EL HUECO. La máscara recorta el relleno y también el
+     borde, así que la barra se quedaba abierta por arriba: dos puntas
+     sueltas y un corte en medio, como si a la pieza le faltara un trozo.
+     Este arco cierra el dibujo. Es un círculo del tamaño de la esfera,
+     puesto en su mismo sitio, del que solo se ve lo que cae dentro de la
+     barra: justo el borde del hueco, de punta a punta. */
+  .mf-raya::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -29px;
+    width: 78px;
+    height: 78px;
+    margin-left: -39px;
+    border: 1px solid var(--foreground);
+    border-radius: 50%;
+    /* Lo de arriba del filo de la barra no se enseña: ahí no hay pieza que
+       bordear, está la esfera al aire. */
+    clip-path: inset(29px 0 0 0);
+    pointer-events: none;
+  }
+
   .mf-raya::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    border: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent);
+    border: 1px solid var(--foreground);
     background: color-mix(in srgb, var(--background) 62%, transparent);
     -webkit-backdrop-filter: blur(16px) saturate(170%);
     backdrop-filter: blur(16px) saturate(170%);
@@ -457,7 +486,7 @@
     margin-bottom: 29px;
     border-radius: 20px;
     /* El mismo cristal que la barra. */
-    border: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent);
+    border: 1px solid var(--foreground);
     background: color-mix(in srgb, var(--background) 62%, transparent);
     -webkit-backdrop-filter: blur(16px) saturate(170%);
     backdrop-filter: blur(16px) saturate(170%);
@@ -469,10 +498,46 @@
   .mf-globo:last-child { grid-column: 1 / -1; }
   /* Los hilos, solo por dentro: el de fuera ya lo pone la lámina. */
   .mf-globo { border-bottom: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent); }
-  .mf-globo:nth-child(odd):not(:last-child) {
-    border-right: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent);
-  }
   .mf-globo:last-child { border-bottom: 0; }
+
+  /* EL HILO DEL MEDIO, UNO SOLO Y DE LA LÁMINA. Estaba partido en tres
+     trozos, uno pegado al costado de cada casilla de la izquierda, así que
+     al abrir se movía con ellas: cada trozo entraba subiendo y escalando por
+     su cuenta y el conjunto parecía una línea que se inclinaba y se iba
+     enderezando. Siendo una sola pieza de la lámina, crece de abajo arriba y
+     al cerrar se recoge por donde vino.
+
+     Se para antes de la última fila porque esa ocupa el renglón entero y ahí
+     no hay dos columnas que separar. Los 46 son su alto, medidos: trece de
+     aire arriba, trece abajo y el renglón de texto. */
+  .mf-globos { position: relative; }
+  .mf-globos::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 46px;
+    width: 1px;
+    background: color-mix(in srgb, var(--foreground) 16%, transparent);
+    transform-origin: bottom;
+    animation: mf-hilo 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    pointer-events: none;
+  }
+  @keyframes mf-hilo {
+    from { transform: scaleY(0); }
+    to   { transform: scaleY(1); }
+  }
+  .mf-globos.se-cierra::before {
+    animation: mf-hilo-irse 0.26s cubic-bezier(0.4, 0, 0.9, 0.5) both;
+  }
+  @keyframes mf-hilo-irse {
+    from { transform: scaleY(1); }
+    to   { transform: scaleY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mf-globos::before,
+    .mf-globos.se-cierra::before { animation: none; transform: none; }
+  }
 
   /* Brotan hacia arriba y no desde la derecha: es por donde ha salido la
      lámina. */

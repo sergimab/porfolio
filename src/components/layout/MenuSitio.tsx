@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLang } from "@/components/shared/useLang";
 import MenuFlotante from "@/components/home/MenuFlotante";
@@ -21,24 +20,19 @@ import MenuFlotante from "@/components/home/MenuFlotante";
 //
 // Sustituye al botón suelto de volver arriba: esa flecha sigue estando, pero
 // ahora dentro del menú, que es donde está el resto de la navegación.
-export default function MenuSitio({ umbral = 320 }: { umbral?: number }) {
+// AQUÍ ESTÁ PUESTO DESDE EL PRINCIPIO, y en la portada no. No es un descuido:
+// en la portada la navegación de verdad está arriba —las tres casillas y el
+// montón de cápsulas—, y el menú es su relevo, así que aparece justo cuando
+// aquella se pierde de vista. En una página de proyecto no hay nada de eso:
+// se entra desde fuera, no hay ninguna otra salida a la vista y esperar a que
+// se baje un tramo era esconder la única que hay.
+export default function MenuSitio() {
   const lang = useLang();
   const router = useRouter();
-  const [ver, setVer] = useState(false);
-
-  // Aparece al bajar, igual que en la portada. Allí el aviso lo da el montón
-  // de cápsulas al perderse de vista; aquí no hay cápsulas, así que lo da la
-  // medida: pasado el primer tramo, la cabecera ya no está.
-  useEffect(() => {
-    const mirar = () => setVer(window.scrollY > umbral);
-    mirar();
-    window.addEventListener("scroll", mirar, { passive: true });
-    return () => window.removeEventListener("scroll", mirar);
-  }, [umbral]);
 
   return (
     <MenuFlotante
-      ver={ver}
+      ver
       lang={lang}
       // Nada marcado: ninguno de los destinos es esta página.
       activo=""

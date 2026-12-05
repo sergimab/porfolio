@@ -84,7 +84,11 @@ export const PROYECTOS: Record<string, Proyecto[]> = {
     { id: "u1", slug: "web-de-elysium", title: "Web de Elysium", titleEn: "Elysium website", cover: "/covers/elysium-web.webp" },
     { id: "u2", slug: "espacio-vacio", title: "App Espacio vacío", titleEn: "Empty space app", cover: "/covers/espacio-vacio-app.webp" },
     { id: "u3", slug: "el-arte-del-miedo", title: "App El Arte del Miedo", titleEn: "The Art of Fear app", cover: "/covers/el-arte-del-miedo-app.webp" },
-    { id: "u4", slug: "web-porfolio", title: "Web Porfolio", titleEn: "Portfolio website", cover: "/covers/sistema-porfolio.webp" },
+    // ESCONDIDO, NO BORRADO. La ficha se queda escrita y comentada: quitarla
+    // del catálogo la saca de la rejilla de la categoría, del archivo de la
+    // portada y de las rutas que se generan, que es todo lo que hacía falta,
+    // y devolverla es descomentar esta línea.
+    // { id: "u4", slug: "web-porfolio", title: "Web Porfolio", titleEn: "Portfolio website", cover: "/covers/sistema-porfolio.webp" },
   ],
   "3d": [
     { id: "d1", slug: "elysium", title: "Elysium", titleEn: "Elysium", cover: "/covers/elysium-3D.webp" },
