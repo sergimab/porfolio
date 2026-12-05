@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import LangText from "@/components/shared/LangText";
 import DropcapTitle from "@/components/shared/DropcapTitle";
 import MarcoRecortado from "@/components/shared/MarcoRecortado";
+import Bolso from "./Bolso";
 import "./SobreMi.css";
 
 // LA FOTO DE «SOBRE MÍ».
@@ -180,6 +181,10 @@ export default function SobreMi() {
             <LangText es="¡contacta conmigo!" en="get in touch!" />
           </Link>
         </p>
+
+        {/* Y después de la carta, las cosas. La carta cuenta de dónde vengo;
+            esto deja verme sin leer nada. Ver Bolso.tsx. */}
+        <Bolso />
       </div>
     </div>
   );

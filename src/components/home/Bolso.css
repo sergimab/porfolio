@@ -1,0 +1,147 @@
+/* LO QUE LLEVO EN EL BOLSO. Ver Bolso.tsx para la idea y para cómo se añade
+   un objeto nuevo. Aquí solo están las medidas. */
+
+.bolso {
+  margin-top: 56px;
+  padding-top: 34px;
+  /* Una raya fina lo separa de la carta: lo de abajo se mira, lo de arriba se
+     lee, y conviene que se note que cambia la cosa. */
+  border-top: 1px solid color-mix(in srgb, var(--foreground) 22%, transparent);
+}
+.bolso-titulo {
+  margin: 0 0 6px;
+  font-size: clamp(17px, 1.7vw, 21px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.bolso-pista {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* LA CAJA. Su alto sale de su ancho y no de lo que haya dentro: los objetos
+   van colocados en tanto por ciento, así que necesitan una caja con un alto
+   que exista antes que ellos. La proporción es de bandeja ancha, que es como
+   queda algo vaciado encima de una mesa. */
+.bolso-escena {
+  position: relative;
+  aspect-ratio: 132 / 58;
+  /* Que no se pueda arrastrar nada fuera de su sitio. */
+  overflow: hidden;
+  /* Papel propio, muy suave: los recortes son oscuros y sobre el fondo
+     oscuro del tema se perdían los cantos. */
+  border-radius: var(--r-caja);
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  /* AQUÍ NO VA `touch-action: none`, y es a propósito. Puesto en la bandeja
+     entera dejaba cuatrocientos píxeles de alto por los que el dedo no podía
+     bajar la página: casi media pantalla de móvil convertida en un agujero
+     donde el scroll no responde, y encima sin que se vea el motivo. Va solo
+     en cada objeto, que es lo único que de verdad se arrastra; por el hueco
+     entre ellos se sigue bajando como por cualquier otro sitio. */
+}
+
+/* EL BOLSO, clavado abajo a la izquierda. Es lo único que no se mueve, y por
+   eso no lleva ni cursor ni foco ni nada que invite a tocarlo. */
+.bolso-saco {
+  position: absolute;
+  left: 1%;
+  bottom: 0;
+  width: 37%;
+  height: auto;
+  user-select: none;
+  pointer-events: none;
+  /* Apoyado, no flotando: la sombra es lo que lo pone encima de la mesa. */
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.35));
+}
+
+/* CADA COSA. Es un botón de verdad —se puede tabular y mover con las
+   flechas—, pero sin nada de botón a la vista. */
+.bolso-cosa {
+  position: absolute;
+  /* El sitio lo escribe el JavaScript en estas dos; el centrado va aquí para
+     que las coordenadas sean el CENTRO del objeto y no su esquina, que es lo
+     que hace que al cogerlo no pegue un salto. */
+  left: var(--bo-x, 50%);
+  top: var(--bo-y, 50%);
+  width: var(--bo-ancho, 10%);
+  translate: -50% -50%;
+  rotate: var(--bo-giro, 0deg);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  /* El arrastre lo lleva el puntero: que el navegador no se ponga además a
+     seleccionar texto ni a hacer su propio arrastre de imagen. */
+  user-select: none;
+  -webkit-user-drag: none;
+  touch-action: none;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.32));
+  /* `translate` y `rotate` van sueltas y no dentro de un `transform` por esto
+     mismo: así el realce del dedo puede usar `scale` sin tener que repetir
+     las otras dos ni pisarlas. */
+  transition: scale 0.18s ease, filter 0.18s ease;
+}
+.bolso-cosa img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+/* Levantado al pasar por encima y COGIDO mientras se arrastra: crece un poco
+   y la sombra se alarga, que es lo que cuenta que está en el aire. */
+.bolso-cosa:hover,
+.bolso-cosa:focus-visible {
+  scale: 1.04;
+}
+.bolso-cosa[data-agarrado] {
+  cursor: grabbing;
+  scale: 1.08;
+  filter: drop-shadow(0 20px 26px rgba(0, 0, 0, 0.42));
+  /* Lo que se tiene en la mano va por encima de todo lo demás. */
+  z-index: 5;
+  /* Sin transición mientras se arrastra: el objeto tiene que ir pegado al
+     dedo, y una transición lo deja siempre un pelo por detrás. */
+  transition: none;
+}
+.bolso-cosa:focus-visible {
+  outline: var(--foco);
+  outline-offset: 4px;
+}
+
+/* MÁS SITIO PARA EL DEDO, sin que las cosas crezcan. En un teléfono la
+   bandeja mide 283 px y el ratón, a su tamaño de verdad, sale de veinte: se
+   ve perfectamente y no hay manera de cogerlo. Esto le pone alrededor un
+   cerco invisible de doce píxeles que sí responde.
+   Va en un adorno y no en el relleno del botón a propósito: un adorno en
+   posición absoluta no cuenta para el rectángulo del elemento, así que el
+   tope que lo ata a la bandeja sigue midiendo la cosa y no el cerco.
+   Y solo donde se toca con el dedo: con un ratón se apunta fino y un cerco
+   de doce píxeles solo serviría para robarle el clic al objeto de al lado. */
+@media (pointer: coarse) {
+  .bolso-cosa::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
+  }
+}
+
+/* Quien pide menos movimiento se queda sin el crecer, pero NO sin arrastrar:
+   lo que molesta es que las cosas se muevan solas, no poder moverlas uno. */
+@media (prefers-reduced-motion: reduce) {
+  .bolso-cosa { transition: none; }
+  .bolso-cosa:hover,
+  .bolso-cosa:focus-visible,
+  .bolso-cosa[data-agarrado] { scale: 1; }
+}
+
+/* ══ Estrecho ════════════════════════════════════════════════════════════
+   La bandeja se hace más alta al estrecharse. Con la proporción de
+   escritorio, en un teléfono queda una franja de cuatro dedos donde el
+   portátil mide lo que una uña. Más alta, los objetos recuperan tamaño y de
+   paso hay sitio para que se repartan en vez de amontonarse en una fila. */
+@media (max-width: 760px) {
+  .bolso-escena { aspect-ratio: 132 / 96; }
+  .bolso-saco { width: 42%; }
+  .bolso { margin-top: 42px; padding-top: 26px; }
+}
