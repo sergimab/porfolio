@@ -44,7 +44,7 @@
      ancho, con un tope para que no se coma la tarjeta, y lo que sobre a
      su alrededor queda repartido a los dos lados y arriba y abajo. */
   width: 100%;
-  max-width: clamp(210px, 23vw, 320px);
+  max-width: var(--sm-foto);
   /* Centrada DE ALTO en su hueco, pero arrimada a su filo izquierdo: ese
      filo es el de los títulos de los otros cinco apartados y el de las
      rayas de abajo, y es lo que hace que la pantalla tenga una línea por
@@ -203,6 +203,11 @@
    Lo que sí sigue mandando aquí es el cuerpo del texto de la carta. */
 .sobremi {
   --sm-aire: 24px;
+  /* EL ANCHO DE LA FOTO, en una variable porque no es solo suyo: las rayas
+     de abajo miden lo mismo y empiezan donde empieza ella. Son las dos
+     piezas de la izquierda de la pantalla, una encima de otra, y con
+     huellas distintas se leían como dos columnas descuadradas. */
+  --sm-foto: clamp(210px, 23vw, 320px);
   font-size: 15px;
   line-height: 1.6;
   color: var(--foreground);
@@ -393,6 +398,15 @@
   .sobremi-titulo {
     min-height: 0;
   }
+}
+
+/* LAS RAYAS DEL PASE, CON LA HUELLA DE LA FOTO. Empiezan en su mismo filo
+   izquierdo y acaban en el derecho, así que la columna de la izquierda se
+   lee como una sola pieza de arriba abajo. El reparto por igual es lo que
+   las estira hasta ese ancho sin tener que calcular ninguna. */
+.sobremi .cp-cuenta {
+  width: var(--sm-foto);
+  justify-content: space-between;
 }
 
 /* El enlace del cierre. Subrayado grueso y separado de la letra, que es como
