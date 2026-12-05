@@ -15,24 +15,20 @@
 /* La caja de la foto. Cuadrada, que es como vienen las dos capas, y con todo
    dentro en posición absoluta: las tres capas ocupan la misma casilla y se
    apilan en el orden en que están escritas —fondo, figura de turno, yo—. */
+/* ══ La cabecera ════════════════════════════════════════════════════════
+   La foto y la presentación, juntas y FUERA del recuadro de guiones. La
+   foto ya no flota dentro del texto: la carta son tramos de dos columnas y
+   un flotante en medio les estrechaba la primera fila y descuadraba las
+   columnas de las demás. Aquí presenta y deja paso. */
+.sobremi-cabecera {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  gap: clamp(22px, 3vw, 40px);
+  align-items: center;
+  margin-bottom: clamp(18px, 2.4vw, 30px);
+}
+
 .sobremi-foto {
-  /* FLOTANDO, como siempre: el texto la rodea por la derecha y sigue por
-     debajo. Y comiéndose el relleno de la caja por arriba y por la
-     izquierda, que es lo que la deja a ras de su esquina en vez de con un
-     marco dentro de otro. El hilo de guiones no la cruza: la esquiva por
-     fuera. Ver MarcoRecortado. */
-  float: left;
-  margin-top: calc(var(--sm-aire) * -1);
-  margin-left: calc(var(--sm-aire) * -1);
-  /* Un hueco ancho a su derecha: ahí cae el texto que la rodea, y con los 24
-     de la caja el renglón arrancaba casi pegado a ella. */
-  margin-right: 38px;
-  margin-bottom: 24px;
-  /* Poco menos de la mitad, y el hueco a la derecha es el mismo que separa
-     las cajas del sitio. Vertical y no cuadrada: los retratos vienen en 4:5 y
-     en un cuadrado había que recortarlos por arriba y por abajo justo donde
-     está la cara. */
-  width: 42%;
   /* La proporción del archivo, ni un pelo más ni menos: 975 × 1200. Con un
      4:5 redondeado se recortaba una franja de la cara por arriba o por abajo
      según el retrato. */
@@ -196,10 +192,14 @@
   font-size: 15px;
   line-height: 1.6;
   color: var(--foreground);
-  /* La caja tiene que llegar hasta debajo de la foto aunque el texto se
-     acabe antes: sin esto, una carta corta dejaría el pie de la foto fuera
-     del recuadro. */
-  overflow: hidden;
+  /* SIN `overflow: hidden`, y es importante. Estaba para que la caja llegara
+     hasta debajo de la foto aunque el texto se acabase antes, pero recortar
+     crea un contenedor de scroll, y dentro de uno que no scrollea los
+     títulos de los tramos dejan de clavarse: `sticky` se agarra a lo que
+     scrollea más cerca, y pasaba a ser la caja en vez de la pantalla. La
+     carta de ahora es mucho más larga que la foto, así que el motivo de
+     aquello ya no se da. */
+  overflow: clip visible;
 }
 
 .sobremi-texto p {
@@ -214,111 +214,156 @@
    carta que no cuelga de un rótulo, y necesita algo que la señale como
    principio; si fuera del mismo tamaño que todo lo demás, la carta
    arrancaría sin arrancar. */
-/* Con la caja delante y no a secas: `.sobremi-texto p` lleva un `margin` de
-   atajo, que gana a un `margin-bottom` suelto por mucho que vaya después. */
-.sobremi-texto .sobremi-entrada {
+.sobremi-entrada {
   font-size: clamp(19px, 2.1vw, 25px);
   line-height: 1.25;
   /* Pegada a la línea de debajo, que es su continuación y no otro párrafo. */
-  margin-bottom: 4px;
+  margin: 0 0 6px;
 }
 .sobremi-lema {
   /* Un punto por encima del cuerpo y un poco apagado: va con la entrada,
      pero no compite con ella. */
-  font-size: 16px;
+  margin: 0;
+  font-size: clamp(15px, 1.4vw, 17px);
+  line-height: 1.5;
   opacity: 0.72;
 }
 
-/* ══ Los bloques ═════════════════════════════════════════════════════════
-   Rótulo y párrafo, siempre en ese orden y siempre con el mismo aire entre
-   uno y otro. El ritmo constante es lo que hace que la carta se lea a
-   zancadas en vez de como un muro: cada bloque es una parada.
-   El aire crece con el ancho porque el rótulo también crece, y con una
-   medida fija el título de abajo acababa pegado al párrafo de arriba. */
-.sobremi-bloque {
-  margin-top: clamp(26px, 2.6vw, 38px);
+/* ══ Los tramos ═════════════════════════════════════════════════════════
+   Título de portada a la izquierda, párrafo a la derecha, y el título se
+   queda clavado mientras se baja por su texto hasta que lo echa el del
+   tramo de abajo. Los títulos se van relevando conforme se baja y no hay
+   que escuchar el scroll para nada: lo hace `sticky` solo, porque cada
+   título está clavado DENTRO de su tramo y `sticky` se suelta al acabarse
+   su padre. Es el mismo recurso que el rótulo de la home, ver RotuloGrande.
+
+   El párrafo manda el ancho porque es lo que se lee de corrido; el título
+   se queda en algo menos de la mitad, que es lo que necesita una pieza de
+   dos o tres palabras a este cuerpo. */
+.sm-tramo {
+  display: grid;
+  grid-template-columns: 0.85fr 1fr;
+  gap: 28px;
+  /* El recorrido del título clavado. Sin un alto mínimo, los tramos de
+     párrafo corto —«Lo que de verdad me engancha» son tres renglones— no
+     dan sitio para que el título llegue a quedarse quieto, y el relevo no
+     se nota. Con esto cada tramo ocupa casi media pantalla y el título
+     aguanta ahí mientras su texto pasa. Ni más: lo que le sobra al párrafo
+     queda en blanco, y pasado de ahí la carta se lee a trompicones. */
+  min-height: 46vh;
+  /* El tramo arranca donde se clava su título, para que el título y la
+     primera línea de su párrafo salgan a la misma altura. */
+  padding-top: clamp(34px, 5vw, 64px);
 }
-.sobremi-bloque p {
+/* El primero no: ya viene de la entrada, y con el aire de arriba la carta
+   empezaba con un agujero. */
+.sm-tramo:first-of-type {
+  padding-top: clamp(20px, 2.6vw, 34px);
+}
+/* Y el último tampoco necesita su recorrido: no hay título debajo que lo
+   tenga que relevar, así que el alto mínimo solo dejaba medio folio en
+   blanco entre la despedida y el filo de abajo de la caja. */
+.sm-tramo:last-of-type {
+  min-height: 0;
+}
+
+/* LA PINZA. El `sticky` va en una caja aparte y no en el propio título
+   porque el título lleva su revelado al entrar, y un `transform` en el
+   mismo elemento lo convierte en su propio marco de referencia: `sticky`
+   deja de agarrarse a la pantalla. Es el mismo reparto que en
+   RotuloGrande. */
+.sm-tramo-pinza {
+  position: sticky;
+  /* Debajo de la barra de arriba, no pegado al filo. */
+  top: 96px;
+  /* Que la pinza llegue hasta abajo del tramo: `sticky` solo corre dentro
+     del alto de su caja, y con el alto justo del título se soltaría en
+     cuanto el texto empezara a pasar. */
+  align-self: start;
+  height: fit-content;
+}
+
+.sm-tramo-titulo {
+  margin: 0;
+  /* EL REGISTRO DE LA PORTADA, a la escala que cabe en media columna. Es el
+     mismo gesto de RotuloGrande —peso, tracking cerrado y renglones
+     apretados—, con el techo más bajo porque aquí el título comparte fila
+     con el texto en vez de tener la pantalla entera. */
+  font-size: clamp(26px, 3.6vw, 48px);
+  font-weight: 600;
+  letter-spacing: -0.042em;
+  line-height: 0.98;
+  color: var(--foreground);
+  /* Reparte los renglones en vez de dejar una palabra suelta abajo. */
+  text-wrap: balance;
+}
+
+/* La capitular, como en los titulares del sitio. Más cuerpo que el resto
+   porque la cursiva de la marca tiene el ojo mucho más pequeño que la de
+   palo seco: al mismo tamaño parecía una letra de otra palabra metida en
+   medio. */
+.sm-tramo-inicial {
+  font-family: 'Kapakana', 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.5em;
+  letter-spacing: 0;
+  /* La cursiva barre hacia la derecha y se montaba sobre la letra que
+     sigue. */
+  margin-right: 0.04em;
+}
+
+.sm-tramo-texto {
+  /* Alineado con la primera línea del título y no con su caja: el título
+     tiene los renglones apretados y arrancaban descuadrados. */
+  padding-top: 0.35em;
+}
+.sm-tramo-texto p {
   margin: 0;
 }
-
-/* EL RÓTULO, con la capitular de los títulos del sitio. Ver DropcapTitle.
-   Va a un cuerpo intermedio: más que el texto, para que se vea que es un
-   alto en el camino, y menos que un titular de página, porque dentro de la
-   carta hay cinco seguidos y a talla de titular serían cinco portadas. */
-.sobremi-rotulo {
-  margin: 0 0 7px;
-  font-weight: 400;
-  letter-spacing: normal;
-}
-.sobremi-rotulo .dropcap-title {
-  font-size: 15px;
-  /* SIN `flex-wrap`, y esto importa. Con él, en una columna de móvil la
-     capitular se iba sola a un renglón y el rótulo quedaba partido en una
-     letra suelta arriba y la palabra descabezada debajo. Lo que tiene que
-     partirse es el TEXTO, no la pareja: la capitular se queda clavada a la
-     izquierda y el resto hace sus renglones a su lado, como una capitular
-     de libro. El `min-width` es lo que deja encoger al texto; sin él, un
-     hijo flexible se planta en su ancho natural y desborda. */
-  flex-wrap: nowrap;
-}
-.sobremi-rotulo .dropcap-rest {
-  flex: 1;
-  min-width: 0;
-}
-.sobremi-rotulo .dropcap-letter {
-  font-size: 44px;
-  -webkit-text-stroke-width: 6px;
-}
-/* EL SALUDO, A CUERPO DE TITULAR. Dentro de la caja iba a catorce píxeles,
-   que es tamaño de epígrafe, y es lo primero que la página le dice a quien
-   entra. Aquí manda él en su mitad de la cabecera.
-   El peso y el color siguen viniendo del componente de la capitular; lo que
-   se cambia es la talla, y las dos piezas —la script y la palabra— crecen a
-   la vez para que la proporción entre ellas sea la misma de siempre. */
-.sobremi-titulo {
-  /* El renglón reservado desde el principio: el saludo llega un instante
-     después —depende del reloj del visitante— y sin esto el texto daría un
-     salto al aparecer. Crece con el título. */
-  min-height: clamp(56px, 7vw, 96px);
-  display: flex;
-  align-items: center;
-  margin: 0 0 14px;
-  font-weight: 400;
-  letter-spacing: normal;
-}
-.sobremi-titulo .dropcap-title {
-  font-size: clamp(22px, 2.9vw, 40px);
-  /* En dos líneas no: es un saludo de dos palabras y partido pierde el golpe. */
-  flex-wrap: nowrap;
-}
-.sobremi-titulo .dropcap-letter {
-  font-size: clamp(62px, 8.2vw, 112px);
-  /* El contorno abre el hueco de la capitular sobre la palabra y se pinta
-     centrado en el perfil, así que tiene que crecer con ella: a cinco
-     píxeles fijos, a esta talla dejaba de abrir hueco y se notaba el choque. */
-  -webkit-text-stroke-width: 11px;
-}
-/* La capitular sobresale por arriba de su renglón; sin este aire, la línea de
-   abajo del título se le echaría encima. */
-.sobremi-titulo .dropcap-title {
-  display: inline-block;
+.sm-tramo-remate {
+  margin-top: 12px;
 }
 
-/* En pantalla estrecha la foto deja de flotar: se pone encima, a todo el ancho
-   de la caja. Con 46 % de una columna de móvil, el texto que la rodease daría
-   renglones de cuatro palabras. */
+/* ══ Estrecho ═══════════════════════════════════════════════════════════ */
 @media (max-width: 900px) {
-  /* La foto deja de flotar: con el 42 % de una columna de móvil, el texto que
-     la rodease daría renglones de cuatro palabras. Se pone encima y a todo el
-     ancho de la caja, comiéndose el relleno por los dos lados para quedar a
-     ras; el marco la sigue esquivando, ahora cortando por debajo de ella en
-     vez de por su esquina. */
-  .sobremi-foto {
-    float: none;
-    width: auto;
-    margin: calc(var(--sm-aire) * -1) calc(var(--sm-aire) * -1) 20px;
+  /* La cabecera se apila: la foto encima y la presentación debajo. Al lado,
+     en una columna de móvil, la foto se quedaba en un sello y la
+     presentación en renglones de tres palabras. */
+  .sobremi-cabecera {
+    grid-template-columns: 1fr;
+    gap: 18px;
   }
+  /* Y la foto no a todo el ancho: a esa talla, en un teléfono, el retrato
+     ocupa media pantalla de alto y la carta empieza fuera de la vista. */
+  .sobremi-foto {
+    width: 62%;
+  }
+
+  /* Y LOS TRAMOS SE APILAN TAMBIÉN: título arriba, párrafo debajo. Dos
+     columnas en 375 px dejaban el título en una palabra por renglón.
+     El título SIGUE CLAVÁNDOSE, ahora arriba del todo: al bajar por su
+     párrafo se queda colgado de la barra y lo releva el del tramo de abajo,
+     que es el mismo gesto que en grande. */
+  .sm-tramo {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    min-height: 0;
+  }
+  .sm-tramo-pinza {
+    top: 76px;
+    /* Su propio papel por detrás: el título se queda colgado por encima del
+       párrafo que pasa, y sin fondo se leían los dos encima. El aire de los
+       lados es el de la caja, para que la mancha llegue de filo a filo. */
+    background: var(--background);
+    margin: 0 calc(var(--sm-aire) * -1);
+    padding: 8px var(--sm-aire) 6px;
+    z-index: 1;
+  }
+  .sm-tramo-texto {
+    padding-top: 0;
+  }
+
   .sobremi-titulo { min-height: 0; }
   .sobremi-titulo .dropcap-letter { -webkit-text-stroke-width: 7px; }
   .sobremi-texto {

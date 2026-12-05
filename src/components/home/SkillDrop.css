@@ -290,19 +290,10 @@
      página se pueda arrastrar de lado. */
   overflow-x: clip;
 }
-/* En estrecho la foto deja de flotar y se pone encima del texto, a todo el
-   ancho: con 375 px de pantalla, una foto al 46 % y el texto rodeándola en la
-   mitad que queda daría renglones de cuatro palabras. */
-@media (max-width: 700px) {
-  .panel-carta .sobremi-foto {
-    float: none;
-    /* A ras de la caja por los dos lados, comiéndose su relleno: dentro del
-       relleno quedaba un marco por fuera de otro. El hilo de guiones no la
-       encierra —arranca por debajo de ella—, ver MarcoRecortado. */
-    width: auto;
-    margin: calc(var(--sm-aire) * -1) calc(var(--sm-aire) * -1) 20px;
-  }
-}
+/* La foto de la carta en estrecho la manda ya SobreMi.css, donde está el
+   resto de su cabecera. Aquí vivía una regla que la ponía a todo el ancho,
+   de cuando flotaba dentro del texto; ahora no flota y la mandaba a tapar
+   media pantalla. */
 
 /* LA PESTAÑA DE QUITAR LA CÁPSULA DEL HUECO.
    Ver el porqué en SkillDrop.tsx; aquí está el truco de que parezca salir de
