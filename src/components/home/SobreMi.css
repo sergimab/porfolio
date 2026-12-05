@@ -217,11 +217,23 @@
    Lo primero de la primera tarjeta, antes de la presentación: es lo que una
    carta dice antes de decir quién la escribe. Cambia con la hora de quien
    mira, ver SobreMi.tsx. */
+/* LA COLUMNA SE MIDE A SÍ MISMA. El saludo se medía en tanto por ciento de
+   la VENTANA, y su columna no crece al mismo paso que ella: en pantallas
+   grandes la página se agranda con `zoom` (ver globals.css), que encoge la
+   columna en píxeles de maquetación mientras el tope del saludo sigue
+   siendo el mismo, y «buenas noches» se partía en dos renglones con la
+   capitular montada encima. Midiendo contra la columna —`cqw`— el saludo
+   vale lo mismo en cualquier pantalla, con zoom o sin él. */
+.sobremi-presentacion {
+  container-type: inline-size;
+  min-width: 0;
+}
+
 .sobremi-titulo {
   /* El renglón, reservado desde el principio: el saludo llega un instante
      después —hace falta el reloj del visitante, que no se sabe hasta estar
      en el navegador— y sin esto la tarjeta daría un salto al aparecer. */
-  min-height: clamp(45px, 7.5vw, 102px);
+  min-height: clamp(42px, 14cqw, 102px);
   display: flex;
   align-items: center;
   margin: 0 0 10px;
@@ -233,7 +245,10 @@
      tarjeta igual que ellos lo son de la suya, y más pequeño dejaba la
      primera pantalla sin cabeza: era la única del pase que empezaba con
      texto de leer en vez de con un título. */
-  font-size: clamp(30px, 5vw, 68px);
+  /* El 9,4 sale de medir: el saludo más largo, capitular incluida, ocupa
+     diez veces y pico su propio cuerpo, así que a ese tanto por ciento del
+     ancho de la columna cabe de un renglón con un dedo de aire. */
+  font-size: clamp(26px, 9.4cqw, 68px);
   /* En dos renglones no: son dos palabras y partido pierde el golpe. */
   flex-wrap: nowrap;
 }
@@ -242,12 +257,15 @@
      títulos del sitio: la cursiva de la marca tiene el ojo mucho más
      pequeño que la de palo seco y al mismo cuerpo no se lee como la
      primera letra de la palabra. */
-  font-size: clamp(45px, 7.5vw, 102px);
+  /* Vez y media el cuerpo del saludo, dicho como proporción y no con otra
+     cuenta aparte: así las dos piezas no pueden descompasarse nunca. */
+  font-size: 1.5em;
   /* El contorno abre el hueco de la capitular sobre la palabra y se pinta
      centrado en el perfil, así que tiene que crecer con ella: a cinco
      píxeles fijos, a esta talla dejaba de abrir hueco y se notaba el
-     choque. */
-  -webkit-text-stroke-width: 10px;
+     choque. En proporción a la letra, que ahora sí cambia de talla con la
+     columna. */
+  -webkit-text-stroke-width: 0.1em;
 }
 
 /* ══ La entrada ══════════════════════════════════════════════════════════
@@ -391,7 +409,6 @@
   }
 
   .sobremi-titulo { min-height: 0; margin-bottom: 6px; }
-  .sobremi-titulo .dropcap-letter { -webkit-text-stroke-width: 6px; }
 }
 
 /* ══ Pantallas bajas ════════════════════════════════════════════════════
