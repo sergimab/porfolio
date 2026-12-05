@@ -189,6 +189,37 @@
   color: var(--foreground);
 }
 
+/* ══ El saludo ══════════════════════════════════════════════════════════
+   Lo primero de la primera tarjeta, antes de la presentación: es lo que una
+   carta dice antes de decir quién la escribe. Cambia con la hora de quien
+   mira, ver SobreMi.tsx. */
+.sobremi-titulo {
+  /* El renglón, reservado desde el principio: el saludo llega un instante
+     después —hace falta el reloj del visitante, que no se sabe hasta estar
+     en el navegador— y sin esto la tarjeta daría un salto al aparecer. */
+  min-height: clamp(44px, 5.4vw, 74px);
+  display: flex;
+  align-items: center;
+  margin: 0 0 10px;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+.sobremi-titulo .dropcap-title {
+  /* Por encima de la presentación pero por debajo de los títulos de los
+     apartados: es un saludo, no el titular de la tarjeta. */
+  font-size: clamp(17px, 1.7vw, 22px);
+  /* En dos renglones no: son dos palabras y partido pierde el golpe. */
+  flex-wrap: nowrap;
+}
+.sobremi-titulo .dropcap-letter {
+  font-size: clamp(46px, 5.4vw, 74px);
+  /* El contorno abre el hueco de la capitular sobre la palabra y se pinta
+     centrado en el perfil, así que tiene que crecer con ella: a cinco
+     píxeles fijos, a esta talla dejaba de abrir hueco y se notaba el
+     choque. */
+  -webkit-text-stroke-width: 8px;
+}
+
 /* ══ La entrada ══════════════════════════════════════════════════════════
    La presentación, a mayor cuerpo que el resto. Es la única línea de la
    carta que no cuelga de un rótulo, y necesita algo que la señale como
@@ -294,8 +325,8 @@
     padding-top: 0;
   }
 
-  .sobremi-titulo { min-height: 0; }
-  .sobremi-titulo .dropcap-letter { -webkit-text-stroke-width: 7px; }
+  .sobremi-titulo { min-height: 0; margin-bottom: 6px; }
+  .sobremi-titulo .dropcap-letter { -webkit-text-stroke-width: 6px; }
 }
 
 /* El enlace del cierre. Subrayado grueso y separado de la letra, que es como

@@ -59,88 +59,53 @@
   width: 100%;
 }
 
-/* ══ El contador ═════════════════════════════════════════════════════════
-   Abajo del todo y pegado al filo de la escena. Es lo que cuenta que esto
-   es un pase y no una página atascada. */
-.cp-cuenta {
+/* ══ La señal de que hay más ═════════════════════════════════════════════
+   Una flecha abajo del todo, bajando despacio. Ver CartaPase.tsx. */
+.cp-sigue {
   grid-area: 1 / 1;
   align-self: end;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  /* Por encima de las tarjetas, que ocupan la misma casilla. */
-  z-index: 2;
-  /* No se puede pulsar: moverse por aquí es bajar. Ver CartaPase.tsx. */
-  pointer-events: none;
-}
-.cp-raya {
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  justify-self: center;
+  width: 26px;
+  height: 26px;
   color: var(--foreground);
-  opacity: 0.28;
-  transition: opacity 0.45s ease;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  opacity: 0.38;
+  /* Por encima de las tarjetas, que ocupan la misma casilla, y sin estorbar
+     al ratón: moverse por aquí es bajar. */
+  z-index: 2;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+  animation: cp-bajar 2.4s ease-in-out infinite;
 }
-/* El filete de delante de cada nombre. Es lo que hace que la fila se lea
-   como una barra que se va llenando y no como una lista de enlaces. */
-.cp-raya::before {
-  content: "";
-  width: 18px;
-  height: 2px;
-  background: currentColor;
-  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+.cp-sigue svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
-.cp-escena[data-tarjeta="0"] .cp-raya[data-indice="0"],
-.cp-escena[data-tarjeta="1"] .cp-raya[data-indice="1"],
-.cp-escena[data-tarjeta="2"] .cp-raya[data-indice="2"],
-.cp-escena[data-tarjeta="3"] .cp-raya[data-indice="3"],
-.cp-escena[data-tarjeta="4"] .cp-raya[data-indice="4"],
-.cp-escena[data-tarjeta="5"] .cp-raya[data-indice="5"],
-.cp-escena[data-tarjeta="6"] .cp-raya[data-indice="6"] {
-  opacity: 1;
-}
-.cp-escena[data-tarjeta="0"] .cp-raya[data-indice="0"]::before,
-.cp-escena[data-tarjeta="1"] .cp-raya[data-indice="1"]::before,
-.cp-escena[data-tarjeta="2"] .cp-raya[data-indice="2"]::before,
-.cp-escena[data-tarjeta="3"] .cp-raya[data-indice="3"]::before,
-.cp-escena[data-tarjeta="4"] .cp-raya[data-indice="4"]::before,
-.cp-escena[data-tarjeta="5"] .cp-raya[data-indice="5"]::before,
-.cp-escena[data-tarjeta="6"] .cp-raya[data-indice="6"]::before {
-  width: 34px;
+/* En la última ya no hay nada que pasar: la flecha se va y lo que queda es
+   la página siguiendo hacia abajo, que es justo lo que pasa de verdad. */
+.cp-escena[data-ultima="si"] .cp-sigue {
+  opacity: 0;
 }
 
-/* ══ Estrecho ════════════════════════════════════════════════════════════
-   En un teléfono el nombre de cada tarjeta no cabe seis veces en una fila.
-   Se quedan los filetes solos, que siguen contando cuánto queda. */
+@keyframes cp-bajar {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 7px; }
+}
+/* Quieta para quien pide menos movimiento. La flecha sigue estando: lo que
+   molesta es que se mueva sola, no que señale hacia abajo. */
+@media (prefers-reduced-motion: reduce) {
+  .cp-sigue { animation: none; }
+}
+
+/* ══ Estrecho ════════════════════════════════════════════════════════════ */
 @media (max-width: 760px) {
   .cp-escena {
     top: var(--cp-aire-arriba, 76px);
     height: calc(100svh - var(--cp-aire-arriba, 76px) - 16px);
   }
-  .cp-raya-nombre {
-    /* Fuera de la vista pero no fuera de la página: el nombre no se ve, y
-       quien use un lector de pantalla... no lo va a oír tampoco, porque el
-       contador entero está marcado como adorno. Se queda escrito por si
-       alguna vez deja de serlo. */
-    display: none;
-  }
-  .cp-cuenta { gap: 8px; }
-  .cp-raya::before { width: 14px; }
-  .cp-escena[data-tarjeta] .cp-raya[data-indice]::before { width: 14px; }
-  .cp-escena[data-tarjeta="0"] .cp-raya[data-indice="0"]::before,
-  .cp-escena[data-tarjeta="1"] .cp-raya[data-indice="1"]::before,
-  .cp-escena[data-tarjeta="2"] .cp-raya[data-indice="2"]::before,
-  .cp-escena[data-tarjeta="3"] .cp-raya[data-indice="3"]::before,
-  .cp-escena[data-tarjeta="4"] .cp-raya[data-indice="4"]::before,
-  .cp-escena[data-tarjeta="5"] .cp-raya[data-indice="5"]::before,
-  .cp-escena[data-tarjeta="6"] .cp-raya[data-indice="6"]::before {
-    width: 26px;
+  .cp-sigue {
+    width: 22px;
+    height: 22px;
   }
 }
 
@@ -165,6 +130,6 @@
   transform: none;
   margin-bottom: clamp(34px, 5vw, 64px);
 }
-.cp-pista:not([data-pase]) .cp-cuenta {
+.cp-pista:not([data-pase]) .cp-sigue {
   display: none;
 }

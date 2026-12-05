@@ -52,7 +52,6 @@ const CADENCIA_RETRATO = 1100;
 const TRAMOS = [
   {
     id: "clase",
-    etiqueta: { es: "Origen", en: "Origins" },
     titulo: {
       es: "Todo empezó distrayéndome en clase",
       en: "It all started by getting distracted in class",
@@ -64,7 +63,6 @@ const TRAMOS = [
   },
   {
     id: "favores",
-    etiqueta: { es: "Oficio", en: "Craft" },
     titulo: { es: "De los favores a la profesión", en: "From favours to a profession" },
     cuerpo: {
       es: "Lo que empezó como un entretenimiento y algún favor a amigos y familiares terminó siendo mi trabajo. Desde **2019** he hecho proyectos como freelance, y durante dos años he creado contenido para grandes empresas, donde he aprendido a moverme entre motion, edición, diseño digital y de producto sin perder de vista que todo se entienda bien.",
@@ -73,7 +71,6 @@ const TRAMOS = [
   },
   {
     id: "engancha",
-    etiqueta: { es: "Lo que engancha", en: "The hook" },
     titulo: { es: "Lo que de verdad me engancha", en: "What really hooks me" },
     cuerpo: {
       es: "**Experimentar.** Trastear con técnicas y herramientas nuevas, dar movimiento a lo que estaba quieto y perderme mezclando colores hasta que algo hace clic. Si puedo ir un poco más allá y conseguir un resultado inesperado, mejor.",
@@ -82,7 +79,6 @@ const TRAMOS = [
   },
   {
     id: "aprendiendo",
-    etiqueta: { es: "Aprender", en: "Learning" },
     titulo: { es: "Siempre aprendiendo", en: "Always learning" },
     cuerpo: {
       es: "Este oficio no para de reinventarse y eso es parte de la gracia. Sumo la **IA** como una herramienta más de la caja. Me ayuda a ir más rápido, pero quien decide hacia dónde va cada proyecto sigo siendo yo.",
@@ -91,7 +87,6 @@ const TRAMOS = [
   },
   {
     id: "hablamos",
-    etiqueta: { es: "Hablamos", en: "Talk" },
     titulo: { es: "¿Hablamos?", en: "Shall we talk?" },
     cuerpo: {
       es: "Si después de leer esto piensas que encajamos, aquí tienes la puerta abierta.",
@@ -132,11 +127,6 @@ function TituloTramo({ es, en }: { es: string; en: string }) {
   );
 }
 
-// El saludo está GUARDADO, no borrado: va a volver, pero todavía no sabemos
-// dónde. Encima de la carta se comía la entrada. Para devolverlo, poner esto
-// en `true`.
-const SE_VE_EL_SALUDO = false;
-
 function saludo(hora: number) {
   if (hora >= 6 && hora < 14) return { es: "Buenos días!", en: "Good morning!" };
   if (hora >= 14 && hora < 21) return { es: "Buenas tardes!", en: "Good afternoon!" };
@@ -144,7 +134,6 @@ function saludo(hora: number) {
 }
 
 export default function SobreMi() {
-  const lang = useLang();
   const [retrato, setRetrato] = useState(0);
   // La hora no se sabe hasta que la página está en el navegador: en el servidor
   // no hay reloj del visitante, y adivinarla allí daría un saludo que cambia
@@ -171,20 +160,6 @@ export default function SobreMi() {
 
   return (
     <div className="sobremi">
-      {/* LA FOTO SE QUEDA DONDE ESTABA: flotando en la esquina de arriba a la
-          izquierda, con el texto rodeándola como en una revista. Lo que no
-          puede es quedar DENTRO del recuadro de guiones, y de eso se encarga
-          el marco, que le hace un mordisco y pasa por fuera.
-          Ver MarcoRecortado. */}
-      {/* EL SALUDO, GUARDADO DE MOMENTO. No se borra porque va a volver, pero
-          todavía no sabemos dónde: aquí arriba se comía la entrada de la
-          carta. Para devolverlo, poner SE_VE_EL_SALUDO en `true`. */}
-      {SE_VE_EL_SALUDO && hora !== null && (
-        <h2 className="sobremi-titulo">
-          <DropcapTitle es={saludo(hora).es} en={saludo(hora).en} />
-        </h2>
-      )}
-
       {/* LA CARTA, DE UNA EN UNA. Cada apartado ocupa la pantalla él solo
           y la rueda cambia de apartado en vez de arrastrar el texto; al
           acabarse el último, la página se suelta y sigue bajando, que es
@@ -195,7 +170,6 @@ export default function SobreMi() {
         tarjetas={[
           {
             id: "presentacion",
-            etiqueta: lang === "en" ? "Hello" : "Hola",
             contenido: (
               <div className="sobremi-cabecera">
             {/* Toda la foto para y arranca la rueda. El botón de la esquina sigue
@@ -251,6 +225,17 @@ export default function SobreMi() {
               </button>
             </div>
                 <div className="sobremi-presentacion">
+                {/* EL SALUDO, SEGÚN LA HORA DE QUIEN MIRA. Va el primero de
+                    todo: es lo que una carta dice antes de presentarse. El
+                    renglón está reservado desde el principio aunque el
+                    saludo todavía no esté —hace falta el reloj del
+                    visitante, que no se sabe hasta estar en el navegador—,
+                    así que la tarjeta no da ningún salto al aparecer. */}
+                <h2 className="sobremi-titulo">
+                  {hora === null ? null : (
+                    <DropcapTitle es={saludo(hora).es} en={saludo(hora).en} />
+                  )}
+                </h2>
                 {/* LA ENTRADA. Es lo único que va sin rótulo: la presentación no
                     necesita que nadie la anuncie, y poniéndole uno la carta empezaba
                     con dos títulos seguidos. */}
@@ -272,7 +257,6 @@ export default function SobreMi() {
           },
           ...TRAMOS.map((t) => ({
             id: t.id,
-            etiqueta: t.etiqueta[lang === "en" ? "en" : "es"],
             contenido: (
               <div className="sm-tramo">
                 <TituloTramo es={t.titulo.es} en={t.titulo.en} />

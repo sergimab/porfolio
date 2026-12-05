@@ -29,8 +29,6 @@ import "./CartaPase.css";
 // visto un pase distinto.
 export type Tarjeta = {
   id: string;
-  /** El nombre que lleva en el contador de abajo. */
-  etiqueta: string;
   contenido: React.ReactNode;
 };
 
@@ -74,6 +72,8 @@ export default function CartaPase({ tarjetas }: { tarjetas: Tarjeta[] }) {
 
       // Solo escribir, que es la regla del latido compartido. Ver vaiven.ts.
       e.dataset.tarjeta = String(toca);
+      // Y si es la última, que la flecha se apague: ya no hay más que pasar.
+      e.dataset.ultima = toca === total - 1 ? "si" : "";
     });
   }, [total]);
 
@@ -100,19 +100,26 @@ export default function CartaPase({ tarjetas }: { tarjetas: Tarjeta[] }) {
           </article>
         ))}
 
-        {/* EL CONTADOR. Sin él, el pase es una página que no baja: se ve que
-            algo cambia pero no cuánto queda ni que se pueda seguir. Son
-            rayas y no puntos para que se lea como una barra que se llena.
-            No se puede pulsar a propósito: moverse por aquí es bajar, y un
-            atajo que salta de tarjeta dejaría la pista y la tarjeta
-            contando cosas distintas. */}
-        <ol className="cp-cuenta" aria-hidden="true">
-          {tarjetas.map((t, i) => (
-            <li key={t.id} className="cp-raya" data-indice={i}>
-              <span className="cp-raya-nombre">{t.etiqueta}</span>
-            </li>
-          ))}
-        </ol>
+        {/* LA SEÑAL DE QUE HAY MÁS. Sin nada, el pase es una página que
+            no baja: se ve que algo cambia, pero no que quede más ni que
+            luego se pueda seguir. Antes aquí había un contador con el
+            nombre de cada apartado y era demasiado: una fila de rótulos
+            compitiendo con el texto de la tarjeta. Esto es solo una flecha
+            que baja despacio, y se apaga en la última, que es cuando ya no
+            hay más que pasar.
+            Es un adorno y no un botón: moverse por aquí es bajar. */}
+        <div className="cp-sigue" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path
+              d="M12 4 L12 19 M5.5 12.5 L12 19.5 L18.5 12.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
       </div>
     </div>
   );
