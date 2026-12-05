@@ -29,16 +29,26 @@
   gap: clamp(26px, 3.6vw, 60px);
   align-items: start;
   width: 100%;
+  /* El alto de la tarjeta, para que la foto tenga contra qué medirse. Y la
+     fila con medida propia, que es la pieza que faltaba: con la fila a lo
+     que ocupe su contenido, el alto de la foto dependería del de la fila y
+     el de la fila del de la foto. Como eso no se puede resolver, el
+     navegador se rinde y le deja a la foto sacar su alto de su ancho, que
+     es justo lo que la hacía salirse por abajo. */
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr);
 }
 
 .sobremi-foto {
-  /* LLENA SU COLUMNA, PERO CON TOPE. La columna es la misma que la de los
-     títulos de los apartados, y a pantalla ancha eso son más de
-     cuatrocientos píxeles de retrato: la foto se comía la tarjeta y se
-     metía por debajo en el bolso. Con el tope se queda en un retrato y le
-     deja el sitio al saludo, que es quien manda en esta tarjeta. */
-  width: 100%;
-  max-width: clamp(180px, 20vw, 270px);
+  /* LLENA SU COLUMNA, HASTA DONDE LLEGUE LA TARJETA. El tope no es un
+     número escrito: es el ALTO de su piso. La foto es cuadrada, así que
+     dándole el alto entero su ancho sale solo, y con eso llena la columna
+     sin salirse por abajo y meterse en el bolso, que es lo que pasaba
+     mandando el ancho. Si la columna fuera más estrecha que alta, el
+     `max-width` le gana y la que encoge es ella. */
+  height: 100%;
+  width: auto;
+  max-width: 100%;
   /* La proporción del archivo, ni un pelo más ni menos: 975 × 1200. Con un
      4:5 redondeado se recortaba una franja de la cara por arriba o por abajo
      según el retrato. */
@@ -60,11 +70,9 @@
   mask-size: 300% 300%;
   mask-position: center bottom;
   aspect-ratio: 1 / 1;
-  /* Sin estirarse a lo alto: estirada, su alto lo pondría la fila y la
-     proporción cuadrada le devolvería ESE alto como ancho, saltándose el
-     reparto a la mitad —salía 442 en vez de 475—. Mandando el ancho, el alto
-     sale solo y la fila entera se ajusta a ella. */
-  align-self: flex-start;
+  /* Pegada arriba de su columna, no estirada: lo que manda su tamaño es el
+     alto de la tarjeta, y estirándose además se saltaría su proporción. */
+  align-self: start;
 }
 .sobremi-capa {
   position: absolute;
@@ -330,11 +338,19 @@
      presentación en renglones de tres palabras. */
   .sobremi-cabecera {
     grid-template-columns: 1fr;
+    /* Y las filas a lo que ocupen: la de arriba tenía medida propia para
+       que la foto pudiera medirse contra ella, y apilados eso le daba a la
+       foto todo el hueco libre y dejaba un palmo entre ella y el saludo. */
+    grid-template-rows: auto auto;
     gap: 18px;
   }
   /* Y la foto no a todo el ancho: a esa talla, en un teléfono, el retrato
      ocupa media pantalla de alto y la carta empieza fuera de la vista. */
+  /* Y en una columna de móvil vuelve a mandar el ancho: la foto va encima
+     del texto y no a su lado, así que el alto de la tarjeta es de los dos
+     y no suyo. */
   .sobremi-foto {
+    height: auto;
     width: 62%;
   }
 
@@ -359,6 +375,7 @@
    presentación contra el borde. */
 @media (max-height: 760px) {
   .sobremi-foto {
+    height: auto;
     width: 44%;
   }
   .sobremi-cabecera {

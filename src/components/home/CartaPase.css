@@ -45,7 +45,12 @@
      la misma altura y lo que cambia entre una y otra es solo el texto.
      Arriba, pero no pegado al filo: un poco de aire por encima, que es lo
      que hace que el texto se lea apoyado en algo y no colgando. */
-  align-items: start;
+  /* `stretch` y no `start`: lo de dentro llega hasta abajo de su piso, que
+     es lo que le permite a la foto de la presentación crecer hasta llenar
+     su columna. Cada cosa de dentro se sigue pegando arriba por su cuenta
+     —ver la retícula de la cabecera y la de los apartados—, así que esto
+     no mueve el texto de sitio. */
+  align-items: stretch;
   padding-top: clamp(8px, 2.4vh, 30px);
   /* La que no toca no se ve NI SE TOCA: con solo la opacidad a cero, el
      enlace del final seguía estando ahí para el ratón, invisible y por
@@ -76,6 +81,11 @@
 
 .cp-tarjeta-dentro {
   width: 100%;
+  /* Con alto propio y no automático: es lo que le da a la foto de la
+     presentación un alto contra el que medirse. Un `height: 100%` solo
+     cuenta si el de arriba tiene un alto de verdad, y si no, la foto
+     volvía a sacar su alto de su ancho y se salía por abajo. */
+  height: 100%;
 }
 
 /* ══ Las rayas ══════════════════════════════════════════════════════════
@@ -131,7 +141,7 @@
      apartados son cortos y el 1fr de arriba se quedaba con todo lo que
      sobraba. Dándole al bolso la mitad larga de la pantalla, el hueco se
      reparte y las dos mitades pesan parecido. */
-  height: clamp(190px, 44vh, 440px);
+  height: clamp(185px, 34vh, 350px);
   display: flex;
   justify-content: center;
 }
