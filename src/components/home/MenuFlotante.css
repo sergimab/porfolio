@@ -89,7 +89,8 @@
   position: relative;
   /* A sangre: ocupa el ancho entero de la cápsula y va pegado arriba. */
   width: var(--mf-ancho);
-  aspect-ratio: 1 / 1;
+  /* El alto, escrito y no deducido del aspecto: ver la nota del teléfono. */
+  height: var(--mf-ancho);
   flex: none;
   margin-bottom: 4px;
   border: 0;
@@ -340,8 +341,9 @@
   }
 
   /* La capa de cristal, con su agujero. Los números salen de la esfera: sube
-     24 sobre el filo de la cápsula y mide 78 con su aro, así que su centro
-     cae 15 por debajo de ese filo y su radio es 39. El uno por ciento de
+     24 sobre el filo de la cápsula y mide 78 con su aro, así que su caja
+     empieza 29 por encima del filo, su centro cae 10 por debajo de él y su
+     radio es 39. El uno por ciento de
      transición es lo que suaviza el canto del recorte. */
   .mf-raya::before {
     content: "";
@@ -353,8 +355,8 @@
     background: color-mix(in srgb, var(--background) 62%, transparent);
     -webkit-backdrop-filter: blur(16px) saturate(170%);
     backdrop-filter: blur(16px) saturate(170%);
-    -webkit-mask-image: radial-gradient(circle 39px at 50% 15px, transparent 99%, #000 100%);
-    mask-image: radial-gradient(circle 39px at 50% 15px, transparent 99%, #000 100%);
+    -webkit-mask-image: radial-gradient(circle 39px at 50% 10px, transparent 99%, #000 100%);
+    mask-image: radial-gradient(circle 39px at 50% 10px, transparent 99%, #000 100%);
   }
 
   /* EL LANZADOR, FUERA DE LA FILA Y ASOMANDO POR ENCIMA. No comparte sitio
@@ -365,8 +367,20 @@
   .mf-lanzador {
     position: absolute;
     left: 50%;
-    top: -24px;
-    width: 68px;
+    /* LAS DOS MEDIDAS ESCRITAS Y LA CAJA CONTADA DESDE FUERA. Antes iba un
+       ancho y `aspect-ratio`, confiando en que el alto saliera igual; con un
+       borde de cinco de por medio eso depende de contra qué caja se mida el
+       aspecto, y donde esa cuenta salía distinta de la mía la esfera se veía
+       ovalada, más alta que ancha. Setenta y ocho de fuera a fuera y
+       `border-box`: no hay nada que deducir, y el disco de color que queda
+       dentro del aro mide los sesenta y ocho de siempre.
+
+       El -29 mantiene ese disco donde estaba: sube 24 sobre el filo de la
+       cápsula, y los cinco de más son el aro. */
+    top: -29px;
+    width: 78px;
+    height: 78px;
+    box-sizing: border-box;
     margin: 0;
     transform: translateX(-50%);
     /* EL ARO, DEL MISMO GROSOR PERO VACÍO. Era papel opaco, y papel opaco
@@ -380,7 +394,6 @@
        aro volvería a ser opaco. */
     border: 5px solid transparent;
     background-clip: padding-box;
-    box-sizing: content-box;
   }
   .mf-cara svg { width: 24px; height: 24px; }
 
