@@ -296,8 +296,11 @@
 @media (max-width: 700px) {
   .panel-carta .sobremi-foto {
     float: none;
-    width: 100%;
-    margin: 0 0 20px;
+    /* A ras de la caja por los dos lados, comiéndose su relleno: dentro del
+       relleno quedaba un marco por fuera de otro. El hilo de guiones no la
+       encierra —arranca por debajo de ella—, ver MarcoRecortado. */
+    width: auto;
+    margin: calc(var(--sm-aire) * -1) calc(var(--sm-aire) * -1) 20px;
   }
 }
 

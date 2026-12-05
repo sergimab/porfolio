@@ -66,8 +66,34 @@ export default function MarcoRecortado({
         );
       })();
 
-      if (!d || !flota) {
+      // Un rectángulo que empieza más abajo del borde de la caja, para cuando
+      // la foto está ENCIMA del texto en vez de a su lado.
+      const rectDesde = (y0: number) => {
+        const x1 = W - t;
+        const y1 = H - t;
+        return (
+          `M ${t + R} ${y0} L ${x1 - R} ${y0} A ${R} ${R} 0 0 1 ${x1} ${y0 + R}` +
+          ` L ${x1} ${y1 - R} A ${R} ${R} 0 0 1 ${x1 - R} ${y1}` +
+          ` L ${t + R} ${y1} A ${R} ${R} 0 0 1 ${t} ${y1 - R}` +
+          ` L ${t} ${y0 + R} A ${R} ${R} 0 0 1 ${t + R} ${y0} Z`
+        );
+      };
+
+      if (!d) {
         setCamino(rect);
+        return;
+      }
+
+      // LA FOTO APILADA, que es lo que pasa en estrecho: deja de flotar y se
+      // pone encima del texto a todo el ancho. Aquí no hay mordisco posible
+      // —no queda texto a su lado al que morder—, pero un rectángulo entero
+      // la metería dentro, que es justo lo que no puede pasar. Así que el
+      // hilo arranca por debajo de ella, a mitad del aire que deja, y
+      // envuelve solo la carta.
+      if (!flota) {
+        const estilo = getComputedStyle(d);
+        const y0 = d.offsetTop + d.offsetHeight + parseFloat(estilo.marginBottom) / 2;
+        setCamino(y0 > H - 3 * R ? rect : rectDesde(y0));
         return;
       }
 

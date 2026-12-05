@@ -12,24 +12,22 @@
   position: relative;
 }
 
-/* ══ La cabecera, fuera del recuadro ═════════════════════════════════════
-   La cara y el saludo, uno al lado del otro y por encima de la caja del
-   texto. Ver SobreMi.tsx para por qué salieron de dentro. */
-.sobremi-cabecera {
-  display: flex;
-  align-items: center;
-  gap: 32px;
-  margin-bottom: 22px;
-}
-
 /* La caja de la foto. Cuadrada, que es como vienen las dos capas, y con todo
    dentro en posición absoluta: las tres capas ocupan la misma casilla y se
    apilan en el orden en que están escritas —fondo, figura de turno, yo—. */
 .sobremi-foto {
-  /* YA NO FLOTA NI SE COME EL RELLENO DE NADIE: estaba metida en la caja del
-     texto y los márgenes negativos eran para que el hilo de guiones pasara
-     por su borde. Fuera de la caja no hay borde que seguir. */
-  flex: 0 0 auto;
+  /* FLOTANDO, como siempre: el texto la rodea por la derecha y sigue por
+     debajo. Y comiéndose el relleno de la caja por arriba y por la
+     izquierda, que es lo que la deja a ras de su esquina en vez de con un
+     marco dentro de otro. El hilo de guiones no la cruza: la esquiva por
+     fuera. Ver MarcoRecortado. */
+  float: left;
+  margin-top: calc(var(--sm-aire) * -1);
+  margin-left: calc(var(--sm-aire) * -1);
+  /* Un hueco ancho a su derecha: ahí cae el texto que la rodea, y con los 24
+     de la caja el renglón arrancaba casi pegado a ella. */
+  margin-right: 38px;
+  margin-bottom: 24px;
   /* Poco menos de la mitad, y el hueco a la derecha es el mismo que separa
      las cajas del sitio. Vertical y no cuadrada: los retratos vienen en 4:5 y
      en un cuadrado había que recortarlos por arriba y por abajo justo donde
@@ -223,7 +221,7 @@
   min-height: clamp(56px, 7vw, 96px);
   display: flex;
   align-items: center;
-  margin: 0;
+  margin: 0 0 14px;
   font-weight: 400;
   letter-spacing: normal;
 }
@@ -249,15 +247,15 @@
    de la caja. Con 46 % de una columna de móvil, el texto que la rodease daría
    renglones de cuatro palabras. */
 @media (max-width: 900px) {
-  /* La cabecera se apila: la cara arriba y el saludo debajo. Al lado, en una
-     columna de móvil, el saludo se quedaba en tres palabras por renglón. */
-  .sobremi-cabecera {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
-  }
+  /* La foto deja de flotar: con el 42 % de una columna de móvil, el texto que
+     la rodease daría renglones de cuatro palabras. Se pone encima y a todo el
+     ancho de la caja, comiéndose el relleno por los dos lados para quedar a
+     ras; el marco la sigue esquivando, ahora cortando por debajo de ella en
+     vez de por su esquina. */
   .sobremi-foto {
-    width: 100%;
+    float: none;
+    width: auto;
+    margin: calc(var(--sm-aire) * -1) calc(var(--sm-aire) * -1) 20px;
   }
   .sobremi-titulo { min-height: 0; }
   .sobremi-titulo .dropcap-letter { -webkit-text-stroke-width: 7px; }
