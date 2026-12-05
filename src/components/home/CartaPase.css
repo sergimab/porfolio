@@ -29,6 +29,24 @@
   flex-direction: column;
   justify-content: space-evenly;
 }
+/* EL FONDO DEL SITIO, DETRÁS DE LO QUE HAY QUE LEER. La página lleva un
+   fondo animado de puntos, y en un teléfono —donde todo cae encima de todo—
+   el texto quedaba sobre el hormigueo y costaba leerlo. Las dos piezas se
+   ponen su propia mancha de fondo, del color del tema, así que lo de detrás
+   sigue vivo pero por fuera de ellas.
+
+   El ensanche se hace con una sombra sin desenfoque y no con relleno: el
+   relleno movería el contenido hacia dentro y descuadraría la foto, las
+   rayas y el bolso, que están alineados entre ellos al píxel. La sombra
+   pinta por fuera y no ocupa, así que la mancha se sale del bloque sin
+   mover nada. */
+.cp-bloque,
+.cp-pie {
+  background: var(--background);
+  border-radius: var(--r-caja);
+  box-shadow: 0 0 0 var(--cp-colchon, 16px) var(--background);
+}
+
 .cp-bloque {
   flex: none;
   /* Con el mínimo a cero no se sale por la derecha: el bolso del pie saca
@@ -175,14 +193,24 @@
 @media (max-width: 760px) {
   .cp-escena {
     top: var(--cp-aire-arriba, 76px);
-    height: calc(100svh - var(--cp-aire-arriba, 76px) - 16px);
+    /* Y POR ABAJO, EL SITIO DEL MENÚ. En el teléfono la barra de navegación
+       va clavada abajo —sesenta y dos píxeles y su aire—, y el bolso se
+       metía debajo: se veían las cosas de arriba y el resto tapado. La
+       escena acaba por encima de ella. */
+    height: calc(100svh - var(--cp-aire-arriba, 76px) - 16px - 96px);
+  }
+  /* La mancha de fondo, más justa: en un teléfono hay menos sitio a los
+     lados y una orla gorda se comía el margen de la página. */
+  .cp-bloque,
+  .cp-pie {
+    --cp-colchon: 10px;
   }
   /* El pie, más bajo que en grande. En un teléfono la tarjeta es una
      columna —la foto encima del texto y no a su lado—, así que necesita
      bastante más alto que en escritorio; dejándole al bolso la misma
      tajada, el texto no cabía y se salía por encima de las rayas. */
   .cp-pie {
-    height: clamp(160px, 30vh, 260px);
+    height: clamp(140px, 24vh, 220px);
   }
   .cp-raya { width: 16px; }
   .cp-escena[data-tarjeta="0"] .cp-raya[data-indice="0"],
