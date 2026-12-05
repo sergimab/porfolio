@@ -32,7 +32,15 @@ import "./Bolso.css";
 /** El ancho que representa la caja entera, en centímetros. Es la regla de la
  *  que cuelgan todos los tamaños: cambiarlo encoge o agranda la escena entera
  *  sin tocar ni un objeto. */
-const ANCHO_ESCENA_CM = 132;
+// EL ANCHO DE LA ESCENA EN CENTÍMETROS DE VERDAD. De aquí sale el tamaño de
+// cada cosa: un portátil de 35 cm ocupa 35 de estos 238, y así los objetos
+// guardan entre ellos la proporción que tienen en la mano.
+//
+// Eran 132 cuando la bandeja era un recuadro estrecho debajo de la carta. Al
+// pasar a ser el pie del pase, la escena llega de filo a filo de la pantalla:
+// con 132, un portátil se habría quedado con una cuarta parte del ancho. Con
+// 238 las cosas miden lo mismo que antes y lo que ha crecido es la mesa.
+const ANCHO_ESCENA_CM = 238;
 
 type Objeto = {
   id: string;
@@ -54,24 +62,24 @@ const OBJETOS: Objeto[] = [
   // canto, y si se le pusiera un número mayor para que «se viera mejor»
   // dejaría de encajar con todo lo demás, que es lo único que hace que el
   // montón parezca un montón de cosas de verdad.
-  { id: "cascos",   archivo: "cascos",   nombre: { es: "Cascos", en: "Headphones" },     cm: 18,  x: 44, y: 27, giro: -9 },
-  { id: "ipad",     archivo: "ipad",     nombre: { es: "iPad", en: "iPad" },             cm: 18,  x: 62.5, y: 52, giro: 6 },
-  { id: "mac",      archivo: "mac",      nombre: { es: "Portátil", en: "Laptop" },       cm: 35,  x: 49, y: 77, giro: -4 },
-  { id: "nintendo", archivo: "nintendo", nombre: { es: "Consola", en: "Console" },       cm: 24,  x: 86, y: 21, giro: 5 },
-  { id: "botella",  archivo: "botella",  nombre: { es: "Botella", en: "Bottle" },        cm: 9,   x: 68, y: 21, giro: 12 },
-  { id: "camara",   archivo: "camara",   nombre: { es: "Cámara", en: "Camera" },         cm: 9.5, x: 54, y: 13, giro: 7 },
-  { id: "chicles",  archivo: "chicles",  nombre: { es: "Chicles", en: "Chewing gum" },   cm: 10,  x: 80, y: 48, giro: -17 },
-  { id: "perfume",  archivo: "perfume",  nombre: { es: "Perfume", en: "Perfume" },       cm: 8,   x: 46, y: 53, giro: -6 },
-  { id: "laca",     archivo: "laca",     nombre: { es: "Laca", en: "Hairspray" },        cm: 5.3, x: 71, y: 73, giro: 15 },
+  { id: "cascos",   archivo: "cascos",   nombre: { es: "Cascos", en: "Headphones" },     cm: 18,  x: 28, y: 27, giro: -9 },
+  { id: "ipad",     archivo: "ipad",     nombre: { es: "iPad", en: "iPad" },             cm: 18,  x: 54, y: 52, giro: 6 },
+  { id: "mac",      archivo: "mac",      nombre: { es: "Portátil", en: "Laptop" },       cm: 35,  x: 35, y: 77, giro: -4 },
+  { id: "nintendo", archivo: "nintendo", nombre: { es: "Consola", en: "Console" },       cm: 24,  x: 88, y: 21, giro: 5 },
+  { id: "botella",  archivo: "botella",  nombre: { es: "Botella", en: "Bottle" },        cm: 9,   x: 62, y: 25, giro: 12 },
+  { id: "camara",   archivo: "camara",   nombre: { es: "Cámara", en: "Camera" },         cm: 9.5, x: 42, y: 16, giro: 7 },
+  { id: "chicles",  archivo: "chicles",  nombre: { es: "Chicles", en: "Chewing gum" },   cm: 10,  x: 79, y: 48, giro: -17 },
+  { id: "perfume",  archivo: "perfume",  nombre: { es: "Perfume", en: "Perfume" },       cm: 8,   x: 30, y: 53, giro: -6 },
+  { id: "laca",     archivo: "laca",     nombre: { es: "Laca", en: "Hairspray" },        cm: 5.3, x: 66, y: 73, giro: 15 },
   // EL MÓVIL VENÍA A LA MITAD DE SU TAMAÑO, y no era este número: era que su
   // recorte llegaba dentro de un lienzo cuadrado en el que el teléfono solo
   // ocupaba el 48 % del ancho, así que los 7,8 cm se repartían entre el
   // teléfono y el aire de los lados. El lienzo está recortado a ras y ahora
   // estos 7,8 son los del teléfono. Ojo con esto al añadir objetos nuevos:
   // el recorte tiene que ir pegado a la cosa, sin margen.
-  { id: "iphone",   archivo: "iphone",   nombre: { es: "Móvil", en: "Phone" },           cm: 7.8, x: 80, y: 78, giro: -14 },
-  { id: "raton",    archivo: "raton",    nombre: { es: "Ratón", en: "Mouse" },           cm: 7,   x: 93, y: 73, giro: 16 },
-  { id: "pencil",   archivo: "pencil",   nombre: { es: "Apple Pencil", en: "Apple Pencil" }, cm: 0.9, x: 89, y: 53, giro: 24 },
+  { id: "iphone",   archivo: "iphone",   nombre: { es: "Móvil", en: "Phone" },           cm: 7.8, x: 73, y: 78, giro: -14 },
+  { id: "raton",    archivo: "raton",    nombre: { es: "Ratón", en: "Mouse" },           cm: 7,   x: 95, y: 73, giro: 16 },
+  { id: "pencil",   archivo: "pencil",   nombre: { es: "Apple Pencil", en: "Apple Pencil" }, cm: 0.9, x: 91, y: 53, giro: 24 },
 ];
 
 /** Cuánto se mueve con cada flecha del teclado, en % de la caja. */

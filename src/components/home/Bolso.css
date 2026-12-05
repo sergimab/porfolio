@@ -6,6 +6,15 @@
    que la bandeja pasara por un párrafo más. Aquí va suelto, debajo y sin
    nada que lo encuadre: solo el hueco que lo separa de la carta. */
 .bolso {
+  /* CUÁNTO SE AGRANDA TODO LO DE LA MESA. Los tamaños salen de los
+     centímetros de cada cosa sobre los 238 de ancho de la mesa, ver
+     ANCHO_ESCENA_CM en Bolso.tsx, y eso vale para una mesa de pantalla
+     ancha. En un teléfono la mesa mide trescientos y pico píxeles: a
+     tamaño de verdad, un portátil saldría de cincuenta y cinco píxeles y
+     el ratón de catorce, que no se ven ni se pueden coger. Allí se
+     agranda, y lo que se pierde es la escala entre la mesa y las cosas,
+     que en una pantalla así no la ve nadie. */
+  --bo-escala: 1;
   margin-top: 24px;
   /* SE SALEN, Y POR ESO ESTO LLEVA APILADO PROPIO. Ya no hay recuadro que
      los encierre: una cosa arrastrada hacia arriba se va encima de la carta
@@ -27,7 +36,11 @@
      ancho. 132 de ancho por 58 de alto son los mismos centímetros en los dos
      sentidos, y de ahí que un portátil tumbado mida lo que tiene que medir.
      Lo que se ha ido es el recuadro: el fondo, el redondeo y la tijera. */
-  aspect-ratio: 132 / 58;
+  /* La proporción de la mesa: 238 cm de ancho por 58 de alto, los mismos
+     centímetros a lo ancho que a lo alto. Es lo que hace que un portátil
+     tumbado mida lo que tiene que medir. Dentro del pase manda el alto del
+     piso y esta proporción se ignora, ver CartaPase.css. */
+  aspect-ratio: 238 / 58;
   /* AQUÍ NO VA `touch-action: none`, y es a propósito. Puesto en la bandeja
      entera dejaba cuatrocientos píxeles de alto por los que el dedo no podía
      bajar la página: casi media pantalla de móvil convertida en un agujero
@@ -42,7 +55,10 @@
   position: absolute;
   left: 1%;
   bottom: 0;
-  width: 37%;
+  /* Los mismos centímetros que antes sobre una mesa que ahora es casi el
+     doble de ancha: el bolso no ha encogido, es la mesa la que ha crecido.
+     Ver ANCHO_ESCENA_CM en Bolso.tsx. */
+  width: calc(21% * var(--bo-escala));
   height: auto;
   user-select: none;
   pointer-events: none;
@@ -57,7 +73,7 @@
      que hace que al cogerlo no pegue un salto. */
   left: var(--bo-x, 50%);
   top: var(--bo-y, 50%);
-  width: var(--bo-ancho, 10%);
+  width: calc(var(--bo-ancho, 10%) * var(--bo-escala));
   translate: -50% -50%;
   rotate: var(--bo-giro, 0deg);
   padding: 0;
@@ -137,7 +153,7 @@
    portátil mide lo que una uña. Más alta, los objetos recuperan tamaño y de
    paso hay sitio para que se repartan en vez de amontonarse en una fila. */
 @media (max-width: 760px) {
-  .bolso-escena { aspect-ratio: 132 / 96; }
-  .bolso-saco { width: 42%; }
+  .bolso-escena { aspect-ratio: 238 / 96; }
+  .bolso { --bo-escala: 1.75; }
   .bolso { margin-top: 42px; padding-top: 26px; }
 }

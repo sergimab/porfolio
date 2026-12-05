@@ -93,34 +93,48 @@ export default function CartaPase({
       style={{ "--cp-tarjetas": total } as React.CSSProperties}
     >
       <div className="cp-escena" ref={escena} data-tarjeta="0">
-        {/* LAS TARJETAS, TODAS PUESTAS Y UNA SOLA A LA VISTA. Van las seis
-            en el HTML, apiladas en el mismo sitio, y lo que cambia es cuál
-            se ve. Puestas y quitadas según toca, cada cambio de tarjeta
-            sería un trozo de página nuevo a mitad de scroll, y además un
-            lector de pantalla solo encontraría la que estuviera puesta: la
-            carta se leería a cachos. Así está entera. */}
-        {tarjetas.map((t, i) => (
-          <article className="cp-tarjeta" key={t.id} data-indice={i}>
-            <div className="cp-tarjeta-dentro">{t.contenido}</div>
-          </article>
-        ))}
+        {/* ARRIBA, LA CAJA DE LAS TARJETAS CON SUS RAYAS; ABAJO, EL PIE. Y
+            el hueco que sobra, repartido en tres partes iguales: encima de
+            la caja, entre la caja y el pie, y debajo del pie. Lo reparte el
+            propio CSS, ver `space-evenly` en CartaPase.css. */}
+        <div className="cp-bloque">
+          {/* LA CAJA MIDE LO QUE LA TARJETA MÁS ALTA DE LAS SEIS, y eso no
+              hay que calcularlo: las seis van en la misma casilla de una
+              rejilla, y una casilla mide lo que el mayor de los que están
+              dentro. Antes la caja se quedaba con todo el hueco que
+              sobrase, así que su alto no tenía nada que ver con lo que
+              había dentro y los blancos de alrededor salían de casualidad.
 
-        {/* POR DÓNDE SE VA. Sin nada, el pase es una página que no baja:
-            se ve que algo cambia, pero no cuánto queda. Son rayas y no
-            nombres porque con los seis nombres escritos había una fila de
-            rótulos compitiendo con el texto de la tarjeta; así se lee de un
-            vistazo y no se lee, que es lo que tiene que hacer.
-            Es un adorno y no unos botones: moverse por aquí es bajar, y un
-            atajo que salta de tarjeta dejaría la pista y la tarjeta
-            contando cosas distintas. */}
-        <ol className="cp-cuenta" aria-hidden="true">
-          {tarjetas.map((t, i) => (
-            <li key={t.id} className="cp-raya" data-indice={i} />
-          ))}
-        </ol>
+              LAS SEIS ESTÁN PUESTAS y solo se ve una. Puestas y quitadas
+              según toca, cada cambio sería un trozo de página nuevo a
+              mitad de scroll, y además un lector de pantalla solo
+              encontraría la que estuviera puesta: la carta se leería a
+              cachos. Así está entera. */}
+          <div className="cp-marco">
+            {tarjetas.map((t, i) => (
+              <article className="cp-tarjeta" key={t.id} data-indice={i}>
+                <div className="cp-tarjeta-dentro">{t.contenido}</div>
+              </article>
+            ))}
+          </div>
 
-        {/* Y ABAJO, LO QUE NO CAMBIA. Está a la vista durante todo el pase y
-            no detrás de él: así la pantalla no se queda medio vacía
+          {/* POR DÓNDE SE VA. Sin nada, el pase es una página que no baja:
+              se ve que algo cambia, pero no cuánto queda. Son rayas y no
+              nombres porque con los seis nombres escritos había una fila
+              de rótulos compitiendo con el texto de la tarjeta; así se lee
+              de un vistazo y no se lee, que es lo que tiene que hacer.
+              Es un adorno y no unos botones: moverse por aquí es bajar, y
+              un atajo que salta de tarjeta dejaría la pista y la tarjeta
+              contando cosas distintas. */}
+          <ol className="cp-cuenta" aria-hidden="true">
+            {tarjetas.map((t, i) => (
+              <li key={t.id} className="cp-raya" data-indice={i} />
+            ))}
+          </ol>
+        </div>
+
+        {/* Y ABAJO, LO QUE NO CAMBIA. Está a la vista durante todo el pase
+            y no detrás de él: así la pantalla no se queda medio vacía
             mientras pasan las tarjetas, y lo de abajo se puede tocar desde
             el primer momento. */}
         {pie ? <div className="cp-pie">{pie}</div> : null}

@@ -17,21 +17,31 @@
   position: sticky;
   top: var(--cp-aire-arriba, 88px);
   height: calc(100svh - var(--cp-aire-arriba, 88px) - 22px);
-  /* TRES PISOS: arriba las tarjetas, que van todas en la misma casilla y
-     se turnan; en medio las rayas; y abajo el pie, que no cambia. */
+  /* DOS PIEZAS, UNA ENCIMA DE OTRA: la caja de las tarjetas con sus rayas,
+     y el pie. Las dos ocupan lo que piden, y EL HUECO QUE SOBRA SE REPARTE
+     EN TRES PARTES IGUALES: encima de la caja, entre la caja y el pie, y
+     debajo del pie. Eso es lo que hace `space-evenly`, y es lo que deja la
+     pantalla repartida en vez de con todo arrimado arriba y un socavón en
+     medio.
+     Las dos piezas llevan `flex: none` para que ninguna se estire ni
+     encoja: lo que sobra es del reparto, no de ellas. */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+}
+.cp-bloque {
+  flex: none;
+  /* Con el mínimo a cero no se sale por la derecha: el bolso del pie saca
+     su ancho de su alto y eso le daba a la caja un ancho «natural» mayor
+     que la escena. */
+  min-width: 0;
+}
+
+/* LA CAJA DE LAS TARJETAS. Rejilla de una sola casilla: las seis van
+   dentro de ella, así que mide lo que la más alta y ninguna se sale. */
+.cp-marco {
   display: grid;
-  /* `minmax(0, 1fr)` y no `1fr` a secas: por defecto una casilla de rejilla
-     no encoge por debajo de lo que mide su contenido, así que en una
-     pantalla baja la tarjeta se quedaba a su tamaño y empujaba el pie
-     fuera por abajo. Con el mínimo a cero manda el reparto y el pie no se
-     sale nunca. */
-  grid-template-rows: minmax(0, 1fr) auto auto;
-  /* Y la columna, también con el mínimo a cero: el bolso del pie saca su
-     ancho de su alto, y eso le daba a la columna un ancho «natural» mayor
-     que la escena. La columna crecía a ese ancho y se llevaba con ella a
-     las tarjetas, que se salían de la pantalla por la derecha. */
   grid-template-columns: minmax(0, 1fr);
-  row-gap: 14px;
 }
 
 /* CADA TARJETA, en la misma casilla de la rejilla: todas ocupan el mismo
@@ -45,13 +55,11 @@
      la misma altura y lo que cambia entre una y otra es solo el texto.
      Arriba, pero no pegado al filo: un poco de aire por encima, que es lo
      que hace que el texto se lea apoyado en algo y no colgando. */
-  /* `stretch` y no `start`: lo de dentro llega hasta abajo de su piso, que
-     es lo que le permite a la foto de la presentación crecer hasta llenar
-     su columna. Cada cosa de dentro se sigue pegando arriba por su cuenta
-     —ver la retícula de la cabecera y la de los apartados—, así que esto
-     no mueve el texto de sitio. */
+  /* Estirada hasta abajo de la caja: la caja mide lo que la tarjeta más
+     larga, y así las cortas tienen el mismo alto que ella y lo de dentro
+     puede centrarse en él. El aire de arriba ya no va aquí: lo pone el
+     reparto de la escena. */
   align-items: stretch;
-  padding-top: clamp(8px, 2.4vh, 30px);
   /* La que no toca no se ve NI SE TOCA: con solo la opacidad a cero, el
      enlace del final seguía estando ahí para el ratón, invisible y por
      encima de lo que sí se ve. */
@@ -91,11 +99,12 @@
 /* ══ Las rayas ══════════════════════════════════════════════════════════
    Una por tarjeta, y la que toca encendida. Ver CartaPase.tsx. */
 .cp-cuenta {
-  grid-row: 2;
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0;
+  /* Pegadas a la caja de las tarjetas: son su pie, no otra pieza suelta a
+     la que haya que repartirle hueco. */
+  margin: 18px 0 0;
   padding: 0;
   list-style: none;
   /* No se pueden pulsar: moverse por aquí es bajar. */
@@ -128,36 +137,35 @@
 /* ══ El pie ═════════════════════════════════════════════════════════════
    Lo que se queda abajo mientras pasan las tarjetas. */
 .cp-pie {
-  grid-row: 3;
-  align-self: end;
+  flex: none;
   /* EL ALTO LO MANDA EL PIE, NO SU CONTENIDO. El bolso saca su alto de su
      ancho —es una escena con proporción fija— y a la anchura de la página
      eso son cuatrocientos y pico píxeles, más de lo que queda libre: se
      salía de la pantalla por abajo. Aquí se le da el alto que sobra y es
      el ANCHO el que sale de él, así que la escena encoge entera y guarda
      sus proporciones en vez de recortarse. */
-  /* MÁS SITIO DEL QUE PIDE EL TEXTO. El reparto de antes dejaba una franja
-     de blanco entre el apartado y el bolso del alto de un párrafo: los
-     apartados son cortos y el 1fr de arriba se quedaba con todo lo que
-     sobraba. Dándole al bolso la mitad larga de la pantalla, el hueco se
-     reparte y las dos mitades pesan parecido. */
-  height: clamp(185px, 34vh, 350px);
-  display: flex;
-  justify-content: center;
+  /* Su alto, el que se le da aquí. Lo que sobre en la pantalla no es suyo:
+     se reparte en tres por igual con el de arriba y el de abajo. */
+  height: clamp(170px, 30vh, 320px);
 }
 .cp-pie > * {
   height: 100%;
+  width: 100%;
   /* El hueco que el bolso se deja por arriba es de cuando iba suelto detrás
      de la carta; aquí el hueco lo pone la rejilla de la escena. */
   margin-top: 0;
   padding-top: 0;
 }
 .cp-pie .bolso-escena {
+  /* DE FILO A FILO Y CON EL ALTO DEL PIE. Antes sacaba su ancho de su alto
+     y quedaba una mesa estrecha en mitad de la pantalla con las cosas
+     amontonadas en el centro y un palmo de blanco a cada lado. Aquí la
+     mesa es toda la pantalla y las cosas se reparten por ella; los
+     tamaños no cambian, porque salen de los centímetros y no de la caja.
+     Ver ANCHO_ESCENA_CM en Bolso.tsx. */
+  width: 100%;
   height: 100%;
-  width: auto;
-  /* Y si por lo estrecho de la pantalla el ancho que le toca no cabe, manda
-     el ancho y el alto se queda corto: antes que salirse, encoge. */
-  max-width: 100%;
+  aspect-ratio: auto;
 }
 
 /* ══ Estrecho ════════════════════════════════════════════════════════════ */

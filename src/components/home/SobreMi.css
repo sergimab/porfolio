@@ -29,26 +29,24 @@
   gap: clamp(26px, 3.6vw, 60px);
   align-items: start;
   width: 100%;
-  /* El alto de la tarjeta, para que la foto tenga contra qué medirse. Y la
-     fila con medida propia, que es la pieza que faltaba: con la fila a lo
-     que ocupe su contenido, el alto de la foto dependería del de la fila y
-     el de la fila del de la foto. Como eso no se puede resolver, el
-     navegador se rinde y le deja a la foto sacar su alto de su ancho, que
-     es justo lo que la hacía salirse por abajo. */
+  /* El alto de la tarjeta, que es el de la más larga de las seis: así la
+     foto y la presentación se reparten ese alto en vez de amontonarse
+     arriba cuando la tarjeta es de las cortas. */
   height: 100%;
   grid-template-rows: minmax(0, 1fr);
+  align-items: center;
 }
 
 .sobremi-foto {
-  /* LLENA SU COLUMNA, HASTA DONDE LLEGUE LA TARJETA. El tope no es un
-     número escrito: es el ALTO de su piso. La foto es cuadrada, así que
-     dándole el alto entero su ancho sale solo, y con eso llena la columna
-     sin salirse por abajo y meterse en el bolso, que es lo que pasaba
-     mandando el ancho. Si la columna fuera más estrecha que alta, el
-     `max-width` le gana y la que encoge es ella. */
-  height: 100%;
-  width: auto;
-  max-width: 100%;
+  /* CENTRADA EN SU HUECO Y CON TOPE. El alto de la caja lo manda ahora la
+     tarjeta más larga de las seis, así que la foto no puede sacar el suyo
+     de ahí: lo sacaría de un alto que depende de ella misma. Manda el
+     ancho, con un tope para que no se coma la tarjeta, y lo que sobre a
+     su alrededor queda repartido a los dos lados y arriba y abajo. */
+  width: 100%;
+  max-width: clamp(210px, 23vw, 320px);
+  justify-self: center;
+  align-self: center;
   /* La proporción del archivo, ni un pelo más ni menos: 975 × 1200. Con un
      4:5 redondeado se recortaba una franja de la cara por arriba o por abajo
      según el retrato. */
@@ -70,9 +68,7 @@
   mask-size: 300% 300%;
   mask-position: center bottom;
   aspect-ratio: 1 / 1;
-  /* Pegada arriba de su columna, no estirada: lo que manda su tamaño es el
-     alto de la tarjeta, y estirándose además se saltaría su proporción. */
-  align-self: start;
+
 }
 .sobremi-capa {
   position: absolute;
@@ -350,8 +346,9 @@
      del texto y no a su lado, así que el alto de la tarjeta es de los dos
      y no suyo. */
   .sobremi-foto {
-    height: auto;
     width: 62%;
+    max-width: none;
+    justify-self: start;
   }
 
   /* Y LOS TRAMOS SE APILAN TAMBIÉN: título arriba, párrafo debajo. Dos
@@ -375,8 +372,8 @@
    presentación contra el borde. */
 @media (max-height: 760px) {
   .sobremi-foto {
-    height: auto;
     width: 44%;
+    max-width: none;
   }
   .sobremi-cabecera {
     gap: 12px;
