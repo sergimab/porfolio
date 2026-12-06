@@ -147,7 +147,10 @@ const PARED: Muro[] = [
   // El vídeo de marca viene apaisado y aquí se pide de pie: `cover` recorta
   // por los lados, que en esta pieza es donde menos pasa nada.
   { ruta: "/branding/yelmo-cines", video: "/archivo/yelmo-brand.mp4", formato: "4 / 5", izq: 58, alto: 15, ancho: 36 },
-  { ruta: "/branding/espacio-vacio", video: "/archivo/espacio-vacio-movil.mp4", formato: "661 / 900", fondo: "negro", encaje: "pie", izq: 4, alto: 34.9, ancho: 36 },
+  // El vídeo ya viene montado a la medida de la tarjeta, con su fondo y su
+  // aire: va a sangre y sin encaje, que si no se encogería dentro de otro
+  // margen y se pintaría un negro debajo del que ya trae.
+  { ruta: "/branding/espacio-vacio", video: "/archivo/espacio-vacio-movil.mp4", formato: "660 / 900", izq: 4, alto: 34.9, ancho: 36 },
   // IBERDROLA ENTERO EN UNA CARD. Los doce trabajos del cliente se ven en su
   // panel, no aquí: tres piezas sueltas en la pared repetían el mismo verde
   // corporativo y contaban peor lo que es, que es una relación larga con una
