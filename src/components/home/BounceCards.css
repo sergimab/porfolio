@@ -99,7 +99,13 @@
   inset: 0;
   z-index: 3;
   border-radius: inherit;
-  padding: 1px;
+  /* DOS PÍXELES Y NO UNO, y es un arreglo y no un capricho. La tarjeta lleva
+     un borde transparente de un píxel por el que se ve su propio fondo, y el
+     aro medía justo eso: con las tarjetas giradas y los altos en decimales,
+     al redondear quedaba una hebra del color del papel entre el aro y la
+     portada, sobre todo por arriba, y parecía que el color estuviera caído
+     hacia abajo. Pisando un píxel de la portada, no hay junta que redondear. */
+  padding: 2px;
   pointer-events: none;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;

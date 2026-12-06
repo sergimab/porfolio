@@ -4,9 +4,13 @@
    casillas y el montón de cápsulas— y un botón que esconde lo que ya se ve
    sobra. El corte es el mismo que usa la cabecera para retirar la hora. */
 .mh { display: none; }
+
+/* APAGADA DE MOMENTO, igual que el menú de abajo: no se pinta en ningún
+   tamaño. Para devolverla al teléfono se descomenta este bloque.
 @media (max-width: 700px) {
   .mh { display: block; position: relative; }
 }
+*/
 
 .mh-boton {
   width: 32px;
