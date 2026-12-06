@@ -8,7 +8,13 @@
    tarjeta se quedaba a medio pasar al llegar al final. */
 .cp-pista {
   position: relative;
-  height: calc(var(--cp-tarjetas) * 100svh);
+  /* TRES CUARTOS DE PANTALLA POR TARJETA Y NO UNA ENTERA. A pantalla por
+     tarjeta había que dar siete vueltas de rueda para pasar de una a la
+     siguiente, y entre medias no pasaba nada: más de uno pensaba que la
+     página se había colgado. Con tres cuartos son cuatro o cinco, que es
+     lo que dura un gesto de trackpad, y el relevo se nota enseguida sin
+     que las tarjetas pasen de largo solas. */
+  height: calc(var(--cp-tarjetas) * 74svh);
 }
 
 /* LA ESCENA, clavada mientras se baja por la pista. Mide una pantalla menos
@@ -35,16 +41,21 @@
    ponen su propia mancha de fondo, del color del tema, así que lo de detrás
    sigue vivo pero por fuera de ellas.
 
-   El ensanche se hace con una sombra sin desenfoque y no con relleno: el
-   relleno movería el contenido hacia dentro y descuadraría la foto, las
-   rayas y el bolso, que están alineados entre ellos al píxel. La sombra
-   pinta por fuera y no ocupa, así que la mancha se sale del bloque sin
-   mover nada. */
+   SON DOS MANCHAS Y NO UNA: la de arriba, con la carta, y la de abajo, con
+   el bolso. Es lo que cuenta la página —una cosa es lo que digo y la otra
+   lo que llevo— y de una sola pieza las dos se leían como un panel único
+   con un boquete en medio.
+
+   Y el contenido no va a sangre: el relleno deja un dedo de fondo
+   alrededor, que es lo que hace que la mancha se lea como una tarjeta y no
+   como un recorte. Va de relleno y no de sombra por fuera para que el
+   margen sea margen de verdad; la foto, las rayas y el bolso siguen
+   cuadrando entre ellos porque las dos piezas llevan el mismo. */
 .cp-bloque,
 .cp-pie {
   background: var(--background);
   border-radius: var(--r-caja);
-  box-shadow: 0 0 0 var(--cp-colchon, 16px) var(--background);
+  padding: var(--cp-colchon, 22px);
 }
 
 .cp-bloque {
@@ -200,10 +211,10 @@
     height: calc(100svh - var(--cp-aire-arriba, 76px) - 16px - 96px);
   }
   /* La mancha de fondo, más justa: en un teléfono hay menos sitio a los
-     lados y una orla gorda se comía el margen de la página. */
+     lados y un margen gordo se comía el ancho de lectura. */
   .cp-bloque,
   .cp-pie {
-    --cp-colchon: 10px;
+    --cp-colchon: 14px;
   }
   /* El pie, más bajo que en grande. En un teléfono la tarjeta es una
      columna —la foto encima del texto y no a su lado—, así que necesita

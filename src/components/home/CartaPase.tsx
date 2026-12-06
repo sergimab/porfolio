@@ -62,14 +62,35 @@ export default function CartaPase({
     // rehacer el componente entero para cambiar una clase.
     let ahora = -1;
 
-    return apuntarAlVaiven(p, (r, alto) => {
-      // Lo que la pista puede recorrer con la escena clavada. La escena mide
-      // casi una pantalla, así que el recorrido es lo que sobra.
-      const recorrido = r.height - alto;
+    // DÓNDE SE CLAVA LA ESCENA Y CUÁNTO MIDE. Las dos salen del CSS y solo
+    // cambian si cambia el tamaño de la ventana, así que se miden aparte y
+    // se guardan: dentro del latido no se puede medir nada (ver vaiven.ts).
+    //
+    // Y HACEN FALTA LAS DOS, que es lo que arreglaba el tirón del principio.
+    // El avance se contaba desde que la pista llegaba al filo de arriba de
+    // la pantalla, pero la escena no se clava ahí: se clava más abajo, bajo
+    // la barra, y mide menos que una pantalla. Entre un sitio y otro había
+    // un tramo en el que ya se estaba bajando y todavía no pasaba nada —el
+    // «parece que se ha quedado pillada»—, y al final sobraba otro tanto.
+    // Midiendo contra el recorrido de verdad, la primera tarjeta empieza a
+    // relevarse en cuanto la escena se clava.
+    let clavadaEn = 0;
+    let altoEscena = 0;
+    const remedir = () => {
+      clavadaEn = parseFloat(getComputedStyle(e).top) || 0;
+      altoEscena = e.offsetHeight;
+    };
+    remedir();
+    window.addEventListener("resize", remedir);
+
+    const baja = apuntarAlVaiven(p, (r) => {
+      // Lo que la pista recorre con la escena clavada: su alto menos el de
+      // la escena, que es lo que sobra por debajo.
+      const recorrido = r.height - altoEscena;
       if (recorrido <= 0) return;
 
-      // De 0 a 1, cuánto se ha bajado de la pista.
-      const avance = Math.min(1, Math.max(0, -r.top / recorrido));
+      // De 0 a 1, cuánto se ha bajado desde que la escena se clavó.
+      const avance = Math.min(1, Math.max(0, (clavadaEn - r.top) / recorrido));
 
       // Y de ahí, qué tarjeta toca. El `min` es para el último píxel, donde
       // el avance vale exactamente 1 y la cuenta se saldría por arriba.
@@ -80,6 +101,11 @@ export default function CartaPase({
       // Solo escribir, que es la regla del latido compartido. Ver vaiven.ts.
       e.dataset.tarjeta = String(toca);
     });
+
+    return () => {
+      window.removeEventListener("resize", remedir);
+      baja();
+    };
   }, [total]);
 
   return (
