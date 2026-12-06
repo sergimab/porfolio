@@ -62,7 +62,17 @@ export function useEntrada(portada: React.RefObject<HTMLElement | null>) {
       // foto— y el nombre se pone en su centro. Se mide y no se escribe
       // porque el hueco cambia con el alto de la pantalla y con lo que
       // midan los módulos.
-      const medioDelHueco = (suPagina + window.innerHeight) / 2;
+      // LAS COLAS DE LA CURSIVA NO CABEN EN LA CAJA. La ese y la eme de la
+      // marca barren por fuera de su renglón —por debajo y por la
+      // izquierda—, así que centrando la caja a pelo la cola de la eme se
+      // salía por el filo de abajo de la pantalla y se veía cortada. Se le
+      // reserva un quinto de su propio alto, más un dedo de aire, y el
+      // nombre no baja de ahí aunque el hueco diga otra cosa. Eso además
+      // quita el aire de más que quedaba encima.
+      const alto = window.innerHeight;
+      const cola = rn.height * 0.22 + 16;
+      const masAbajo = alto - cola - rn.height / 2;
+      const medioDelHueco = Math.min((suPagina + alto) / 2, masAbajo);
       const suCentro = rn.top + window.scrollY + rn.height / 2;
       // Nunca hacia arriba: si no hay hueco que repartir, se queda donde
       // está y la entrada es solo la de la foto.
@@ -78,9 +88,19 @@ export function useEntrada(portada: React.RefObject<HTMLElement | null>) {
       // YA encogido y la cuenta se perseguiría a sí misma hasta dejar de
       // encoger. (Y las dos van en píxeles de maquetación, así que la
       // división sigue valiendo con el `zoom` de las pantallas grandes.)
-      const libre = sec.clientWidth - 48;
+      // El aire de los lados no es un número fijo: la cola de la ese sale
+      // por la izquierda del renglón y lo que sobresale crece con el
+      // cuerpo de la letra, así que se cuenta en ems y no en píxeles.
+      const cuerpo = parseFloat(getComputedStyle(nom).fontSize) || 0;
+      const aire = 24 + cuerpo * 0.16;
+      const libre = sec.clientWidth - aire * 2;
       const ancho = nom.scrollWidth;
-      const cabe = ancho > libre ? libre / ancho : 1;
+      // Con un suelo: en el teléfono el nombre SIEMPRE pasa del ancho de su
+      // caja —allí lo que se busca es la mancha de letra y que asome por
+      // los lados es parte de la idea—, y encogerlo hasta que cupiera
+      // entero lo dejaba pequeño y tímido. Una décima de margen es lo que
+      // arregla el corte feo de las pantallas grandes sin tocar aquello.
+      const cabe = ancho > libre ? Math.max(0.9, libre / ancho) : 1;
       sec.style.setProperty("--ent-escala", String(cabe));
     };
     remedir();
