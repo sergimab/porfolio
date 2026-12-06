@@ -381,6 +381,14 @@ export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
     // pasado cierto punto la letra se vuelve un cartel.
     const z = panel > CV_ANCHO ? Math.min(panel / CV_ANCHO, 1.3) : 1;
     setCvZoom(z);
+    // EL AUMENTO, PUESTO DENTRO. El marco mide lo que mide el panel y es el
+    // documento de dentro el que se dibuja grande. Así no hay ninguna lámina
+    // transformada que el navegador tenga que recomponer en cada fotograma,
+    // que es lo que hacía que esta página fuera a tirones en pantallas
+    // grandes. Ver `.panel-cv iframe` en SkillDrop.css.
+    const raiz = doc.documentElement;
+    if (!raiz) return;
+    raiz.style.zoom = String(z);
     // CON UN UMBRAL, y no por tiquismiquis. Quien mide ahora es el documento
     // de dentro, y darle al marco el alto que ese documento pide cambia el
     // alto del documento —el marco ES su ventana—, lo que vuelve a avisar al
@@ -392,7 +400,11 @@ export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
     // más tarde, al pintar, y para entonces el marco puede estar ya navegando
     // a otra cosa —al cambiar de idioma o de tema se rehace entero— y su
     // documento haberse quedado en nada. Se leía allí y reventaba.
-    const alto = doc.documentElement?.scrollHeight;
+    // SE MIDE EL CUERPO, NO LA RAÍZ. La raíz crece hasta llenar el hueco del
+    // marco, así que preguntarle cuánto ocupa es preguntarle cuánto le hemos
+    // dado: se contestaba a sí misma y el currículum acababa con medio metro
+    // de nada debajo. El cuerpo mide lo que hay dentro y nada más.
+    const alto = doc.body?.scrollHeight;
     if (!alto) return;
     setCvHeight(antes => (Math.abs(alto - antes) > 2 ? alto : antes));
   }, []);
@@ -426,12 +438,15 @@ export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
     const engancharse = () => {
       if (!vivo) return;
       const doc = cvIframeRef.current?.contentWindow?.document;
-      if (!doc?.documentElement) {
+      if (!doc?.body) {
         setTimeout(engancharse, 100);
         return;
       }
       const ro = new ResizeObserver(() => medirCv());
-      ro.observe(doc.documentElement);
+      // El cuerpo, por lo mismo que se mide el cuerpo: la raíz cambia de alto
+      // cada vez que le damos uno nuevo al marco, así que vigilarla sería
+      // vigilar nuestros propios pasos.
+      ro.observe(doc.body);
       observadores.push(ro);
       doc.fonts?.ready.then(() => { if (vivo) medirCv(); });
     };
@@ -1282,9 +1297,10 @@ export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
       {selectedPanel === "cv" && (
         <div
           className="home-panel panel-cv"
-          /* La ampliación no ocupa sitio en la maqueta —es un dibujado, no una
-             medida—, así que el alto de la caja hay que ponerlo ya crecido. */
-          style={{ height: `${Math.round(cvHeight * cvZoom)}px`, ["--cv-zoom" as string]: cvZoom }}
+          /* El alto, ya crecido: `cvHeight` es lo que mide el documento en sus
+             propias medidas y el aumento se le aplica dentro, así que lo que
+             ocupa en la pantalla es el producto de los dos. */
+          style={{ height: `${Math.round(cvHeight * cvZoom)}px` }}
         >
           {/* El mismo marco de guiones en marcha que «Sobre mí». */}
           <MarcoHormigas />
@@ -1295,7 +1311,10 @@ export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
             title="CV"
             scrolling="no"
             onLoad={medirCv}
-            style={{ height:`${cvHeight}px` }}
+            /* El marco mide lo que se ve, no lo que el documento cree medir:
+               el aumento va dentro de él, así que su ventana tiene que ser ya
+               del tamaño final o el currículum se queda cortado por abajo. */
+            style={{ height: `${Math.round(cvHeight * cvZoom)}px` }}
           />
         </div>
       )}
