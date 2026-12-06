@@ -311,18 +311,30 @@ export default function PanelSobreMi({
 }) {
   const raiz = useRef<HTMLDivElement>(null);
   const portada = useRef<HTMLElement>(null);
-  const nombre = useRef<HTMLHeadingElement>(null);
   useRevelado(raiz);
   useParalaje(raiz);
-  useEntrada(portada, nombre);
+  useEntrada(portada);
 
   return (
     <div className="sobremi-portada" ref={raiz}>
+      {/* LA FLECHA DE «HAY MÁS ABAJO». Va clavada al filo de la ventana, no
+          dentro de la portada: es un aviso de la pantalla, no una pieza de
+          la composición. Y fuera de la sección porque esta se aísla —ver
+          `isolation` en Panel.css— y ahí dentro no podría ponerse por
+          encima del velo de abajo. Se va con la foto: en cuanto sube, la
+          portada ya dice sola que la página sigue. */}
+      <span className="sm-flecha" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <line x1="12" y1="4" x2="12" y2="19" />
+          <polyline points="6 13 12 19 18 13" />
+        </svg>
+      </span>
+
       {/* ── Quién soy ────────────────────────────────────────────────────── */}
       <section className="sm-portada" ref={portada}>
         {/* El nombre va ARRIBA DEL TODO y la foto le pisa la mitad de abajo.
             Para quien no ve la pantalla es texto normal y corriente. */}
-        <h1 className="sm-nombre" ref={nombre}>
+        <h1 className="sm-nombre">
           <NombreScript />
         </h1>
 

@@ -176,29 +176,65 @@
 }
 
 /* ══ La entrada ═════════════════════════════════════════════════════════
-   El primer vistazo es el nombre solo, centrado en la pantalla, y la
-   portada entera llega al bajar. Quién mueve qué está en entrada.ts; aquí
-   están el hueco que se abre y de dónde viene cada pieza.
+   La home abre montada menos la portada: la foto no está y el nombre
+   espera un poco más abajo. Al bajar, cada pieza se coloca. El `--ent` va
+   de 0 a 1 y lo escribe entrada.ts; aquí está solo quién se mueve cuánto.
 
-   EL HUECO ES UNA PANTALLA JUSTA. Es lo que dura el viaje del nombre, y es
-   también lo que hace que de primeras no se vea nada más que él: todo lo
-   demás queda por debajo del filo. */
-/* El hueco no va aquí sino en el contenido de la home —ver page.css—,
-   porque lo que tiene que quedarse fuera del primer vistazo no es solo la
-   portada: es también el tablero de categorías que lleva encima. */
-/* La foto y el saludo, subiendo desde abajo mientras se encienden. Los
-   noventa píxeles son de camino, no de sitio: a cero llegan puestos.
-   El `--ent-resto` lo escribe la entrada en cada fotograma; el 1 de reserva
-   es para el instante anterior a que lo haga y para quien no la tenga. */
-.sm-portada[data-entrada] .sm-foto,
-.sm-portada[data-entrada] .sm-saludo {
-  opacity: var(--ent-resto, 1);
-  transform: translateY(calc((1 - var(--ent-resto, 1)) * 90px));
+   El 1 de reserva es para el instante anterior a que lo escriba y para
+   quien no tenga la entrada encendida: con él, todo está ya en su sitio. */
+
+/* LA FOTO, SUBIENDO Y ENCENDIÉNDOSE. Ciento veinte píxeles de camino: lo
+   bastante para que se lea como que entra desde abajo y no tanto como para
+   que haga un viaje. Su hueco lo sigue ocupando desde el principio, así que
+   nada de lo que tiene alrededor se mueve cuando llega. */
+.sobremi-portada[data-entrada] .sm-foto {
+  opacity: var(--ent, 1);
+  transform: translateY(calc((1 - var(--ent, 1)) * 120px));
 }
-/* Las figuras solo se encienden: ya tienen su propio giro escrito encima, y
-   dos transformaciones en la misma pieza se borran la una a la otra. */
-.sm-portada[data-entrada] .figura-girando {
-  opacity: var(--ent-resto, 1);
+/* Las figuras, solo encendiéndose: ya llevan su propio giro escrito encima
+   y dos transformaciones en la misma pieza se borran la una a la otra. Van
+   un paso por detrás de la foto para que no llegue todo a la vez. */
+.sobremi-portada[data-entrada] .figura-girando,
+.sobremi-portada[data-entrada] .sm-saludo {
+  opacity: clamp(0, (var(--ent, 1) - 0.25) / 0.6, 1);
+}
+/* Y EL NOMBRE SUBE UN POCO. Es el único que ya estaba a la vista al cargar,
+   así que no se enciende: solo se coloca. Los sesenta píxeles son los que
+   lo dejan debajo del hueco de la foto y no pisándolo. */
+.sobremi-portada[data-entrada] .sm-nombre {
+  transform: translateX(-50%) translateY(calc((1 - var(--ent, 1)) * 60px));
+}
+
+/* LA FLECHA DE «HAY MÁS ABAJO». Centrada bajo el nombre y del tamaño de un
+   gesto, no de un botón. Se va con la foto —a mitad de camino ya no está—
+   porque a partir de ahí lo que hay debajo se ve solo. */
+.sm-flecha {
+  position: fixed;
+  left: 50%;
+  /* Por encima del velo de cristal del filo de abajo, no dentro de él: ahí
+     se vería desenfocada, que es lo contrario de un aviso. */
+  bottom: calc(clamp(110px, 14vh, 190px) + 12px);
+  z-index: 5;
+  display: block;
+  color: var(--foreground);
+  opacity: clamp(0, (0.45 - var(--ent, 1)) / 0.45, 1);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+/* Y da un salto corto, el justo para que el ojo la pille. */
+@media (prefers-reduced-motion: no-preference) {
+  .sm-flecha svg {
+    animation: sm-flecha-salto 1.8s ease-in-out infinite;
+  }
+}
+@keyframes sm-flecha-salto {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+/* Sin la entrada encendida no hay nada que anunciar: la portada ya está
+   puesta. */
+.sobremi-portada:not([data-entrada]) .sm-flecha {
+  display: none;
 }
 
 /* El nombre, detrás de todo. Se corta a los lados en pantallas estrechas y es

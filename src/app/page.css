@@ -573,13 +573,3 @@
   }
 }
 
-/* ══ El primer vistazo ══════════════════════════════════════════════════
-   La home abre con el nombre solo, centrado, y todo lo demás llega al
-   bajar. El hueco que lo hace posible es este: una pantalla entera por
-   encima del contenido, que es también lo que dura el viaje del nombre
-   hasta su sitio. Ver entrada.ts, que es quien enciende esto y quien mueve
-   las piezas; sin JavaScript —o con menos movimiento pedido— el atributo no
-   se escribe y la home abre montada, como siempre. */
-.main-content[data-entrada] {
-  padding-top: 100svh;
-}
