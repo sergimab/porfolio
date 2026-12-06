@@ -759,7 +759,8 @@ button.sm-pieza {
 /* EL ÚNICO QUE NO VA A SANGRE. Lo recortado aquí es una mano que sostiene un
    móvil: tiene que verse entera y nacer del filo de abajo, así que se encaja
    dentro con aire por tres lados y apoyada en el cuarto. */
-.sm-pieza.es-encaje-pie > img {
+.sm-pieza.es-encaje-pie > img,
+.sm-pieza.es-encaje-pie > video {
   object-fit: contain;
   object-position: center bottom;
   padding: 8% 8% 0;

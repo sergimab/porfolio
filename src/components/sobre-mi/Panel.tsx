@@ -147,7 +147,7 @@ const PARED: Muro[] = [
   // El vídeo de marca viene apaisado y aquí se pide de pie: `cover` recorta
   // por los lados, que en esta pieza es donde menos pasa nada.
   { ruta: "/branding/yelmo-cines", video: "/archivo/yelmo-brand.mp4", formato: "4 / 5", izq: 58, alto: 15, ancho: 36 },
-  { ruta: "/branding/espacio-vacio", foto: "/archivo/espacio-vacio-movil.webp", formato: "661 / 900", fondo: "negro", encaje: "pie", izq: 4, alto: 34.9, ancho: 36 },
+  { ruta: "/branding/espacio-vacio", video: "/archivo/espacio-vacio-movil.mp4", formato: "661 / 900", fondo: "negro", encaje: "pie", izq: 4, alto: 34.9, ancho: 36 },
   // IBERDROLA ENTERO EN UNA CARD. Los doce trabajos del cliente se ven en su
   // panel, no aquí: tres piezas sueltas en la pared repetían el mismo verde
   // corporativo y contaban peor lo que es, que es una relación larga con una
@@ -160,7 +160,7 @@ const PARED: Muro[] = [
   { ruta: "/iberdrola", categoria: "iberdrola", foto: "/archivo/iberdrola.webp", formato: "1 / 1", izq: 63, alto: 36.2, ancho: 32 },
   { ruta: "/branding/el-arte-del-miedo", foto: "/archivo/arte-del-miedo-cartel.webp", formato: "839 / 1100", izq: 36, alto: 49.7, ancho: 36 },
   { ruta: "/branding/sala-equis", bucle: [1, 2, 3, 4, 5].map(n => `/archivo/equix-${n}.webp`), formato: "1100 / 880", izq: 2, alto: 64, ancho: 32 },
-  { ruta: "/fotografia/afiche-orquesta-tokio", foto: "/archivo/tokio-cabaret.webp", formato: "1100 / 764", izq: 56, alto: 64, ancho: 42 },
+  { ruta: "/fotografia/afiche-orquesta-tokio", video: "/archivo/tokio-cabaret.mp4", formato: "1070 / 744", izq: 56, alto: 64, ancho: 42 },
   { ruta: "/fotografia/galeria-orquesta-tokio", foto: "/covers/orquesta-tokio-fotos.webp", formato: "1000 / 800", izq: 6, alto: 72.1, ancho: 42 },
   // La web de Elysium, con los símbolos en movimiento de su propia página.
   { ruta: "/uiux/web-de-elysium", video: "/proyectos/elysium/simbolos-home-video.mp4", formato: "16 / 9", izq: 4, alto: 82.5, ancho: 44 },
