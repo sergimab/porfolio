@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { apuntarAlVaiven } from "./vaiven";
 
-// LA ENTRADA DE LA PORTADA.
+// LA ENTRADA DE LA PORTADA. Solo en escritorio: en el teléfono la portada
+// va montada desde el principio, como estuvo siempre.
 //
 // La home abre como siempre —las cápsulas y las casillas arriba, y debajo
 // «sergiosamente»— pero con la portada a medio montar: la foto no está
@@ -29,8 +30,27 @@ import { apuntarAlVaiven } from "./vaiven";
  *  bienvenida, no un tramo que haya que recorrer. */
 const RECORRIDO = 0.55;
 
+/** De aquí para abajo, la portada va montada desde el principio: es el
+ *  teléfono, y el mismo corte que usa el CSS de la sección. */
+const SOLO_ESCRITORIO = "(min-width: 761px)";
+
 export function useEntrada(portada: React.RefObject<HTMLElement | null>) {
+  // EN EL TELÉFONO NO HAY ENTRADA. Allí la pantalla es un rollo largo y
+  // estrecho: la portada ya se ve entera de un vistazo y hacerla llegar con
+  // el scroll no cuenta nada, solo retrasa lo que el dedo iba a ver igual.
+  // Así que se queda como siempre estuvo, con la foto puesta, el nombre en
+  // su sitio y sin flecha —que el CSS esconde solo cuando no hay entrada—.
+  const [ancha, setAncha] = useState(false);
   useEffect(() => {
+    const mq = window.matchMedia(SOLO_ESCRITORIO);
+    const mirar = () => setAncha(mq.matches);
+    mirar();
+    mq.addEventListener("change", mirar);
+    return () => mq.removeEventListener("change", mirar);
+  }, []);
+
+  useEffect(() => {
+    if (!ancha) return;
     const sec = portada.current;
     // La caja de fuera es la que lleva la marca y el número: la flecha vive
     // ahí, fuera de la sección, y desde dentro no podría leerlos.
@@ -137,5 +157,5 @@ export function useEntrada(portada: React.RefObject<HTMLElement | null>) {
       delete caja.dataset.entrada;
       caja.style.removeProperty("--ent");
     };
-  }, [portada]);
+  }, [portada, ancha]);
 }
