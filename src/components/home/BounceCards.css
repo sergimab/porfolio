@@ -9,6 +9,11 @@
   justify-content: center;
   margin-top: 48px;
   overflow-x: clip; /* el empuje del hover nunca genera scroll horizontal */
+  /* POR ENCIMA DEL VELO DE ABAJO (que va en 3). El velo desenfoca lo que
+     pasa por debajo, y al abanico le pillaba justo la banda de los nombres:
+     se leían borrosos. Las tarjetas son contenido con el que se hace algo
+     —se pinchan—, así que el velo no tiene por qué taparlas. */
+  z-index: 4;
 }
 
 .bounceCardsContainer {

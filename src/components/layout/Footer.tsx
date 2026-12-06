@@ -1,6 +1,8 @@
 "use client";
 
-const socials = [
+/* Se exporta aunque el pie ya no los pinte: así no cuenta como código
+   muerto y están listos para volver con las direcciones buenas. */
+export const socials = [
   {
     id: "instagram",
     href: "https://instagram.com",
@@ -61,31 +63,11 @@ export default function Footer() {
         © {year} Sergio Martín Barahona
       </span>
 
-      {/* El hueco baja de 16 a 8 porque cada icono se lleva ahora 4 px de
-          relleno por lado: el aire visible entre ellos queda igual. */}
-      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-        {socials.map(s => (
-          <a
-            key={s.id}
-            href={s.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={s.id}
-            /* El icono sigue midiendo 16, pero el blanco al que se apunta pasa
-               a 24 x 24, que es el mínimo de la norma: con 16 x 16 en un móvil
-               se falla más de lo que se acierta. */
-            style={{
-              color: "var(--muted)", display: "flex", alignItems: "center",
-              justifyContent: "center", width: "24px", height: "24px",
-              transition: "color 0.15s",
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = "var(--foreground)")}
-            onMouseLeave={(e) => (e.currentTarget.style.color = "var(--muted)")}
-          >
-            {s.icon}
-          </a>
-        ))}
-      </div>
+      {/* Los iconos de las redes iban aquí en medio y se quitan: apuntaban a
+          las portadas de cada sitio y no a los perfiles, así que no llevaban
+          a ninguna parte. El pie se queda con las dos líneas de texto, una a
+          cada lado. Los dibujos siguen arriba, en `socials`, para cuando haya
+          direcciones de verdad. */}
 
       <span style={{ fontSize: "11px", color: "var(--muted)" }}>
         All rights reserved
