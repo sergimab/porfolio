@@ -8,13 +8,13 @@
    tarjeta se quedaba a medio pasar al llegar al final. */
 .cp-pista {
   position: relative;
-  /* TRES CUARTOS DE PANTALLA POR TARJETA Y NO UNA ENTERA. A pantalla por
-     tarjeta había que dar siete vueltas de rueda para pasar de una a la
-     siguiente, y entre medias no pasaba nada: más de uno pensaba que la
-     página se había colgado. Con tres cuartos son cuatro o cinco, que es
-     lo que dura un gesto de trackpad, y el relevo se nota enseguida sin
-     que las tarjetas pasen de largo solas. */
-  height: calc(var(--cp-tarjetas) * 74svh);
+  /* POCO MÁS DE MEDIA PANTALLA POR TARJETA. A pantalla entera había que dar
+     siete vueltas de rueda para pasar de una a la siguiente, y entre medias
+     no pasaba nada: más de uno pensaba que la página se había colgado. Así
+     son tres, que es lo que dura un gesto de trackpad, y el relevo se nota
+     al tirar sin que las tarjetas pasen de largo solas. Por debajo de esto
+     una sola rueda se come dos apartados. */
+  height: calc(var(--cp-tarjetas) * 58svh);
 }
 
 /* LA ESCENA, clavada mientras se baja por la pista. Mide una pantalla menos
