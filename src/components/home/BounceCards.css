@@ -21,7 +21,10 @@
      proporción de la portada cambiaría con el tamaño de la tarjeta —y no
      habría un tamaño único con el que diseñar las portadas—. Así la portada es
      SIEMPRE 5:4. */
-  --bc-banda: 5 / 1;
+  /* Siete de ancho por uno de alto: la banda era de cinco y pesaba
+     demasiado al pie de la tarjeta, que es donde está el nombre y no el
+     color. */
+  --bc-banda: 7 / 1;
   position: relative;
   display: flex;
   justify-content: center;
@@ -35,8 +38,14 @@
   width: var(--bc-card);
   /* Cuadrada la TARJETA, contando la banda: la portada es lo que sobra. */
   aspect-ratio: 1;
-  display: flex;
-  flex-direction: column;
+  /* EN REJILLA Y NO EN COLUMNA FLEXIBLE, y por una razón concreta: aquí la
+     fila de arriba se lleva TODO lo que sobre, mida lo que mida la tarjeta.
+     En columna, cuando algo le daba a la tarjeta más alto del que pide su
+     cuadrado —estirarse para igualar a su vecina en la parrilla del
+     teléfono, por ejemplo—, ese alto de más se quedaba como una franja
+     vacía debajo del nombre. */
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   /* Transparente, no ausente: el aro de degradado se dibuja encima justo aquí,
      y quitando el borde la tarjeta cambiaría de tamaño. */
   border: 1px solid transparent;
@@ -143,5 +152,8 @@
 .bc-grid .bc-card {
   position: relative;
   width: 100%;
+  /* Cada una con el alto de su cuadrado y no con el de la fila: estiradas,
+     la que tuviera la vecina más alta dejaba hueco debajo del nombre. */
+  align-self: start;
   /* la rotación y el desplazamiento orgánicos se aplican inline por card */
 }
