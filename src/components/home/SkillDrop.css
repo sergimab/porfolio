@@ -327,8 +327,9 @@
   to { width: calc(var(--dz-cuerpo) + var(--dz-asoma)); }
 }
 /* La vuelta, al pulsar la X: el mismo recorrido del revés y algo más rápida,
-   porque esconder algo no necesita presentarse. La cápsula no se va hasta que
-   esto termina; el componente mide lo mismo que dura aquí. */
+   porque esconder algo no necesita presentarse. Pasa A LA VEZ que la cápsula
+   se va —la pestaña cae dentro de su mismo grupo—, así que termina antes de
+   que la caída acabe y no se ve el filo recogiéndose en el aire. */
 .dz-pestana.se-recoge {
   animation: dz-recoger 0.26s cubic-bezier(0.4, 0, 0.9, 0.5) forwards;
 }

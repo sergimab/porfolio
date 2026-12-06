@@ -723,20 +723,17 @@ export default function SkillDrop() {
   // estuviera metida debajo de la otra. Primero vuelve a esconderse bajo la
   // cápsula y, acabado eso, la cápsula cae al muro.
   const [recogiendo, setRecogiendo] = useState(false);
-  // Un pelo más que los 260ms de la animación: justo con el mismo número la
-  // cápsula se iba con la pestaña a medio camino y se veía el salto.
-  const RECOGIDA_MS = 310;
 
+  // LAS DOS COSAS A LA VEZ. Antes la pestaña se recogía primero y la cápsula
+  // esperaba a que terminara para irse: eran dos gestos seguidos para una
+  // sola acción, y se notaba el tiempo muerto. Ahora al pulsar la equis
+  // arranca todo junto —la pestaña se mete mientras la cápsula cae— y la
+  // pestaña se va con ella porque viaja dentro del mismo grupo.
   const esconderYQuitar = () => {
     if (recogiendo) return;
     setRecogiendo(true);
-    // Quien pide menos movimiento no tiene animación que esperar.
-    const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.setTimeout(() => {
-      setSelectedPanel(PANEL_DE_CASA);
-      handleReset();
-      setRecogiendo(false);
-    }, quieto ? 0 : RECOGIDA_MS);
+    setSelectedPanel(PANEL_DE_CASA);
+    handleReset();
   };
 
   const handleReset = async () => {
@@ -769,6 +766,9 @@ export default function SkillDrop() {
     pillsRef.current = [...pillsRef.current, { body, id: skill.id }];
 
     setFalling(false);
+    // La pestaña vuelve a su estado de reposo aquí y no antes: mientras la
+    // cápsula cae sigue recogiéndose con ella.
+    setRecogiendo(false);
     if (droppedRef.current === id) droppedRef.current = null;
     setDropped(prev => (prev === id ? null : prev));
     resettingRef.current = false;
@@ -1060,7 +1060,10 @@ export default function SkillDrop() {
                     Antes esto era un «×» de veinte píxeles flotando al lado,
                     sin caja ni fondo: el blanco más pequeño de toda la
                     pantalla justo para la única acción que deshace algo. */}
-                {!falling && (
+                {/* Se pinta también mientras cae: es parte del gesto de
+                    quitar, y así se recoge al mismo tiempo que la cápsula se
+                    va en lugar de desaparecer de golpe antes. */}
+                {(!falling || recogiendo) && (
                   <span
                     className={`dz-pestana${recogiendo ? " se-recoge" : ""}`}
                     style={{ ["--dz-alto" as string]: `${PILL_H}px`, ["--dz-cuerpo" as string]: `${PILL_W}px` }}
