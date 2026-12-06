@@ -389,75 +389,43 @@ export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
     const raiz = doc.documentElement;
     if (!raiz) return;
     raiz.style.zoom = String(z);
-    // CON UN UMBRAL, y no por tiquismiquis. Quien mide ahora es el documento
-    // de dentro, y darle al marco el alto que ese documento pide cambia el
-    // alto del documento —el marco ES su ventana—, lo que vuelve a avisar al
-    // observador. La cuenta se asienta sola en dos pasos, pero un píxel de
-    // diferencia por el redondeo bastaría para dejarla dando vueltas. Un dedo
-    // de margen la corta en seco.
+    // SE MIDE EL CUERPO, NO LA RAÍZ. La raíz crece hasta llenar el hueco que
+    // le damos al marco, así que preguntarle cuánto ocupa es preguntarle
+    // cuánto le hemos dado: se contestaba a sí misma, y cada medida salía más
+    // alta que la anterior hasta dejar medio metro de nada debajo de la hoja.
+    // El cuerpo mide lo que hay dentro y nada más.
     //
     // Y LA MEDIDA SE TOMA AQUÍ, no dentro del actualizador: lo de dentro corre
     // más tarde, al pintar, y para entonces el marco puede estar ya navegando
     // a otra cosa —al cambiar de idioma o de tema se rehace entero— y su
     // documento haberse quedado en nada. Se leía allí y reventaba.
-    // SE MIDE EL CUERPO, NO LA RAÍZ. La raíz crece hasta llenar el hueco del
-    // marco, así que preguntarle cuánto ocupa es preguntarle cuánto le hemos
-    // dado: se contestaba a sí misma y el currículum acababa con medio metro
-    // de nada debajo. El cuerpo mide lo que hay dentro y nada más.
     const alto = doc.body?.scrollHeight;
     if (!alto) return;
-    setCvHeight(antes => (Math.abs(alto - antes) > 2 ? alto : antes));
+    setCvHeight(alto);
   }, []);
 
-  // VOLVER A MEDIR CUANDO EL CURRÍCULUM CAMBIA DE ALTO.
+  // CUÁNDO SE MIDE EL CURRÍCULUM: al cargar y al cambiar el ancho de la
+  // ventana. Y ya está.
   //
-  // El alto se tomaba una sola vez, al terminar de cargar el marco, y de ahí
-  // salía tanto el del propio marco como el de su caja. Pero el currículum
-  // sigue creciendo DESPUÉS de ese momento: sus fuentes vienen de fuera y
-  // hasta que no llegan el texto está maquetado con otra letra, así que al
-  // llegar los renglones se recolocan y la hoja se hace más alta. Como el
-  // marco no tiene barra de desplazamiento propia —`scrolling="no"`—, todo lo
-  // que crece de más se queda fuera: el currículum aparece cortado por abajo.
+  // Hubo aquí un vigilante que miraba el documento de dentro por si crecía
+  // después de cargar —las letras vienen de fuera y hasta que no llegan el
+  // texto está maquetado con otra—, y se quitó al comprobar que no tenía nada
+  // que vigilar: el currículum no es un documento que fluya, es UNA HOJA DE
+  // MEDIDAS FIJAS. Su `.page` mide 780 de ancho y su alto no se mueve ni
+  // poniéndole la letra al doble. Lo único que cambia lo que ocupa en la
+  // pantalla es el ancho del panel, que es lo que se escucha aquí.
   //
-  // Y no lo arreglaba mirar la caja, que es lo que se intentó antes: su alto
-  // lo pone este mismo cálculo, así que nunca cambia por su cuenta y el
-  // observador no se enteraba de nada. Hay que mirar EL DOCUMENTO DE DENTRO,
-  // que es lo que de verdad crece.
-  //
-  // Se mira también `fonts.ready`, porque entre que las letras llegan y el
-  // navegador rehace la maqueta hay un hueco en el que el alto todavía es el
-  // viejo.
+  // `fonts.ready` se queda, que cuesta nada y cubre el caso de que algún día
+  // la hoja deje de ser fija.
+  const engancharCv = useCallback(() => {
+    medirCv();
+    cvIframeRef.current?.contentWindow?.document.fonts?.ready.then(() => medirCv());
+  }, [medirCv]);
+
   useEffect(() => {
     window.addEventListener("resize", medirCv);
-    const observadores: ResizeObserver[] = [];
-
-    // El documento de dentro puede no estar todavía: al abrir el panel, el
-    // marco se monta vacío y tarda un suspiro en traer su página. Se intenta
-    // durante unos segundos y se deja.
-    let vivo = true;
-    const engancharse = () => {
-      if (!vivo) return;
-      const doc = cvIframeRef.current?.contentWindow?.document;
-      if (!doc?.body) {
-        setTimeout(engancharse, 100);
-        return;
-      }
-      const ro = new ResizeObserver(() => medirCv());
-      // El cuerpo, por lo mismo que se mide el cuerpo: la raíz cambia de alto
-      // cada vez que le damos uno nuevo al marco, así que vigilarla sería
-      // vigilar nuestros propios pasos.
-      ro.observe(doc.body);
-      observadores.push(ro);
-      doc.fonts?.ready.then(() => { if (vivo) medirCv(); });
-    };
-    engancharse();
-
-    return () => {
-      vivo = false;
-      window.removeEventListener("resize", medirCv);
-      observadores.forEach(o => o.disconnect());
-    };
-  }, [medirCv, selectedPanel]);
+    return () => window.removeEventListener("resize", medirCv);
+  }, [medirCv]);
 
 
   useEffect(() => {
@@ -1310,7 +1278,7 @@ export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
             src={`${lang === "en" ? "/cv-en/index.html" : "/cv/index.html"}${theme === "dark" ? "?theme=dark" : ""}`}
             title="CV"
             scrolling="no"
-            onLoad={medirCv}
+            onLoad={engancharCv}
             /* El marco mide lo que se ve, no lo que el documento cree medir:
                el aumento va dentro de él, así que su ventana tiene que ser ya
                del tamaño final o el currículum se queda cortado por abajo. */
