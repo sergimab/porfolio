@@ -381,27 +381,66 @@ export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
     // pasado cierto punto la letra se vuelve un cartel.
     const z = panel > CV_ANCHO ? Math.min(panel / CV_ANCHO, 1.3) : 1;
     setCvZoom(z);
-    setCvHeight(doc.documentElement.scrollHeight);
+    // CON UN UMBRAL, y no por tiquismiquis. Quien mide ahora es el documento
+    // de dentro, y darle al marco el alto que ese documento pide cambia el
+    // alto del documento —el marco ES su ventana—, lo que vuelve a avisar al
+    // observador. La cuenta se asienta sola en dos pasos, pero un píxel de
+    // diferencia por el redondeo bastaría para dejarla dando vueltas. Un dedo
+    // de margen la corta en seco.
+    //
+    // Y LA MEDIDA SE TOMA AQUÍ, no dentro del actualizador: lo de dentro corre
+    // más tarde, al pintar, y para entonces el marco puede estar ya navegando
+    // a otra cosa —al cambiar de idioma o de tema se rehace entero— y su
+    // documento haberse quedado en nada. Se leía allí y reventaba.
+    const alto = doc.documentElement?.scrollHeight;
+    if (!alto) return;
+    setCvHeight(antes => (Math.abs(alto - antes) > 2 ? alto : antes));
   }, []);
 
-  // Al cambiar el ancho de la ventana, el aumento cambia con él.
+  // VOLVER A MEDIR CUANDO EL CURRÍCULUM CAMBIA DE ALTO.
   //
-  // Y TAMBIÉN AL CAMBIAR LA CAJA, que no es lo mismo. El aumento se calculaba
-  // una vez y solo se rehacía al mover la ventana, así que cualquier cosa que
-  // estrechara la caja después —una barra de desplazamiento que aparece, el
-  // panel que acaba de ocupar su sitio, una letra que llega tarde— dejaba la
-  // cuenta hecha con un ancho que ya no era, y la hoja se dibujaba más ancha
-  // que su caja: en pantallas grandes el currículum salía cortado por la
-  // derecha. El observador mira la caja de verdad y vuelve a medir cuando
-  // cambia, venga el cambio de donde venga.
+  // El alto se tomaba una sola vez, al terminar de cargar el marco, y de ahí
+  // salía tanto el del propio marco como el de su caja. Pero el currículum
+  // sigue creciendo DESPUÉS de ese momento: sus fuentes vienen de fuera y
+  // hasta que no llegan el texto está maquetado con otra letra, así que al
+  // llegar los renglones se recolocan y la hoja se hace más alta. Como el
+  // marco no tiene barra de desplazamiento propia —`scrolling="no"`—, todo lo
+  // que crece de más se queda fuera: el currículum aparece cortado por abajo.
+  //
+  // Y no lo arreglaba mirar la caja, que es lo que se intentó antes: su alto
+  // lo pone este mismo cálculo, así que nunca cambia por su cuenta y el
+  // observador no se enteraba de nada. Hay que mirar EL DOCUMENTO DE DENTRO,
+  // que es lo que de verdad crece.
+  //
+  // Se mira también `fonts.ready`, porque entre que las letras llegan y el
+  // navegador rehace la maqueta hay un hueco en el que el alto todavía es el
+  // viejo.
   useEffect(() => {
     window.addEventListener("resize", medirCv);
-    const caja = cvIframeRef.current?.parentElement;
-    const ro = caja ? new ResizeObserver(() => medirCv()) : null;
-    if (caja && ro) ro.observe(caja);
+    const observadores: ResizeObserver[] = [];
+
+    // El documento de dentro puede no estar todavía: al abrir el panel, el
+    // marco se monta vacío y tarda un suspiro en traer su página. Se intenta
+    // durante unos segundos y se deja.
+    let vivo = true;
+    const engancharse = () => {
+      if (!vivo) return;
+      const doc = cvIframeRef.current?.contentWindow?.document;
+      if (!doc?.documentElement) {
+        setTimeout(engancharse, 100);
+        return;
+      }
+      const ro = new ResizeObserver(() => medirCv());
+      ro.observe(doc.documentElement);
+      observadores.push(ro);
+      doc.fonts?.ready.then(() => { if (vivo) medirCv(); });
+    };
+    engancharse();
+
     return () => {
+      vivo = false;
       window.removeEventListener("resize", medirCv);
-      ro?.disconnect();
+      observadores.forEach(o => o.disconnect());
     };
   }, [medirCv, selectedPanel]);
 
