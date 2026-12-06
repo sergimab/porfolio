@@ -9,6 +9,7 @@ import MeshGradient from "@/components/shared/MeshGradient";
 import { CATEGORIAS, PROYECTOS, rutaDe } from "@/components/shared/proyectos";
 import FiguraGirando from "./FiguraGirando";
 import NombreScript from "./NombreScript";
+import { useEntrada } from "./entrada";
 import { useParalaje, useRevelado } from "./useRevelado";
 import "./Panel.css";
 
@@ -309,16 +310,19 @@ export default function PanelSobreMi({
   onContacto?: () => void;
 }) {
   const raiz = useRef<HTMLDivElement>(null);
+  const portada = useRef<HTMLElement>(null);
+  const nombre = useRef<HTMLHeadingElement>(null);
   useRevelado(raiz);
   useParalaje(raiz);
+  useEntrada(portada, nombre);
 
   return (
     <div className="sobremi-portada" ref={raiz}>
       {/* ── Quién soy ────────────────────────────────────────────────────── */}
-      <section className="sm-portada">
+      <section className="sm-portada" ref={portada}>
         {/* El nombre va ARRIBA DEL TODO y la foto le pisa la mitad de abajo.
             Para quien no ve la pantalla es texto normal y corriente. */}
-        <h1 className="sm-nombre">
+        <h1 className="sm-nombre" ref={nombre}>
           <NombreScript />
         </h1>
 

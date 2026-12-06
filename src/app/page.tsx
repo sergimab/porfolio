@@ -7,7 +7,10 @@ export default function Home() {
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <Header />
-      <main className="main-content" style={{ paddingTop: "48px", paddingBottom: "48px", flex: 1 }}>
+      {/* El aire de arriba va en la hoja de estilos y no aquí: escrito en el
+          atributo gana a cualquier regla, y la entrada de la home necesita
+          poder abrirle un hueco de una pantalla. Ver page.css. */}
+      <main className="main-content" style={{ paddingBottom: "48px", flex: 1 }}>
         {/* El título de la página, solo para quien la escucha. A la vista no
             hace falta —el saludo de la cabecera y las cápsulas ya dicen dónde
             estás—, pero sin él esta página no tenía encabezado de primer nivel:

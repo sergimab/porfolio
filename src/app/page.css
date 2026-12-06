@@ -15,6 +15,12 @@
 [data-theme="dark"] .tagline-img {
   filter: invert(1);
 }
+/* El aire de arriba de la home. Estaba escrito en el atributo `style` de la
+   página, donde gana a todo: la entrada no podía abrirle hueco. */
+.main-content {
+  padding-top: 48px;
+}
+
 @media (min-width: 1300px) {
   .header-wrap {
     max-width: none;
@@ -565,4 +571,15 @@
   .project-trio {
     grid-template-columns: 1fr;
   }
+}
+
+/* ══ El primer vistazo ══════════════════════════════════════════════════
+   La home abre con el nombre solo, centrado, y todo lo demás llega al
+   bajar. El hueco que lo hace posible es este: una pantalla entera por
+   encima del contenido, que es también lo que dura el viaje del nombre
+   hasta su sitio. Ver entrada.ts, que es quien enciende esto y quien mueve
+   las piezas; sin JavaScript —o con menos movimiento pedido— el atributo no
+   se escribe y la home abre montada, como siempre. */
+.main-content[data-entrada] {
+  padding-top: 100svh;
 }

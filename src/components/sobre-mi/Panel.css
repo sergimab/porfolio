@@ -175,6 +175,32 @@
   overflow-x: clip;
 }
 
+/* ══ La entrada ═════════════════════════════════════════════════════════
+   El primer vistazo es el nombre solo, centrado en la pantalla, y la
+   portada entera llega al bajar. Quién mueve qué está en entrada.ts; aquí
+   están el hueco que se abre y de dónde viene cada pieza.
+
+   EL HUECO ES UNA PANTALLA JUSTA. Es lo que dura el viaje del nombre, y es
+   también lo que hace que de primeras no se vea nada más que él: todo lo
+   demás queda por debajo del filo. */
+/* El hueco no va aquí sino en el contenido de la home —ver page.css—,
+   porque lo que tiene que quedarse fuera del primer vistazo no es solo la
+   portada: es también el tablero de categorías que lleva encima. */
+/* La foto y el saludo, subiendo desde abajo mientras se encienden. Los
+   noventa píxeles son de camino, no de sitio: a cero llegan puestos.
+   El `--ent-resto` lo escribe la entrada en cada fotograma; el 1 de reserva
+   es para el instante anterior a que lo haga y para quien no la tenga. */
+.sm-portada[data-entrada] .sm-foto,
+.sm-portada[data-entrada] .sm-saludo {
+  opacity: var(--ent-resto, 1);
+  transform: translateY(calc((1 - var(--ent-resto, 1)) * 90px));
+}
+/* Las figuras solo se encienden: ya tienen su propio giro escrito encima, y
+   dos transformaciones en la misma pieza se borran la una a la otra. */
+.sm-portada[data-entrada] .figura-girando {
+  opacity: var(--ent-resto, 1);
+}
+
 /* El nombre, detrás de todo. Se corta a los lados en pantallas estrechas y es
    a propósito: lo que se busca es la mancha de letra grande, no leerlo entero,
    que para eso está el saludo. */
