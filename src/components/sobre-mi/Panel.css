@@ -1035,7 +1035,7 @@ button.sm-pieza {
      apiladas. Lo que iba debajo sube con la foto, que es lo que buscaba:
      la portada entera empieza antes. */
   .sm-nombre {
-    top: -13cqw;
+    top: -10cqw;
     font-size: 14.5cqw;
   }
   /* MÁS GRANDE, y hacía falta QUITARLE EL TOPE para que creciera.
@@ -1048,12 +1048,12 @@ button.sm-pieza {
      derecha, que no se ve. La persona pasa de ocupar la mitad del ancho de
      la pantalla a ocupar siete décimas. */
   .sm-foto {
-    width: 147cqw;
+    width: 168cqw;
     max-width: none;
     /* El tirón hacia arriba. Negativo y no un hueco menor, porque lo que
        hace falta es que se SOLAPE con el nombre, y un hueco solo puede
        llegar a cero. */
-    margin-top: -18cqw;
+    margin-top: -14cqw;
   }
   .sm-saludo {
     position: static;

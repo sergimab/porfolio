@@ -253,6 +253,19 @@
   white-space: nowrap;
 }
 
+/* ── APAGADO DE MOMENTO ───────────────────────────────────────────────────
+   La cápsula con el lanzador y sus destinos, y las burbujas que despliega,
+   se esconden en todos los tamaños. Se queda solo la esfera de volver
+   arriba, que es la que de verdad se usaba.
+   SE ESCONDE Y NO SE BORRA a propósito: la idea es volver a ponerlo más
+   adelante, y lo que hay debajo —la física de las cápsulas, los paneles que
+   abre, la navegación desde las páginas de proyecto— sigue entero y
+   probado. Para devolverlo, se quitan estas dos líneas. */
+.mf-raya,
+.mf-globos {
+  display: none;
+}
+
 /* ── La flecha ────────────────────────────────────────────────────────── */
 /* Su propia esfera, debajo y aparte. Es la misma que llevan las páginas de
    proyecto, para que volver arriba sea el mismo gesto en toda la web. */

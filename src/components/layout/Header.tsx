@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import MenuHamburguesa from "./MenuHamburguesa";
 import "./Header.css";
 
 // LO QUE SE ESCRIBE SOLO DESPUÉS DE «Hola, soy».
@@ -318,6 +319,10 @@ export default function Header() {
             EN
           </button>
         </div>
+
+        {/* La navegación del teléfono, al lado del idioma. En escritorio no
+            se pinta: allí está todo a la vista. */}
+        <MenuHamburguesa lang={lang} />
 
         </div> {/* end header-toggles */}
       </div>

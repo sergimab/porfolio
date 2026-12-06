@@ -847,6 +847,24 @@ export default function SkillDrop() {
     else scrollToPanel();
   };
 
+  // LO QUE PIDE LA HAMBURGUESA DE LA CABECERA.
+  //
+  // Aquí los destinos no son páginas sino paneles de esta misma pantalla,
+  // así que la cabecera no puede llegar a ellos cambiando la dirección: el
+  // navegador no recarga «/» estando ya en «/». Avisa por este evento y lo
+  // que hace falta es exactamente lo que hacía el menú de abajo, que son las
+  // dos funciones de siempre.
+  useEffect(() => {
+    const pedido = (e: Event) => {
+      const { tipo, id } = (e as CustomEvent<{ tipo: "cat" | "panel"; id: string }>).detail ?? {};
+      if (!id) return;
+      if (tipo === "cat") colocarCapsula(id);
+      else abrirPanel(id);
+    };
+    window.addEventListener("menu-sitio", pedido);
+    return () => window.removeEventListener("menu-sitio", pedido);
+  }, [colocarCapsula, abrirPanel]);
+
   return (
     <div className="skill-drop">
       <div className="skill-grid" ref={rejillaRef}>
