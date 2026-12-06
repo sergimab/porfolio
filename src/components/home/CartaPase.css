@@ -21,17 +21,21 @@
 }
 
 /* LA ESCENA, clavada mientras se baja por la pista. Mide una pantalla menos
-   el sitio de la barra de arriba, para que no quede nada debajo de ella. */
+   el sitio de la barra de arriba, para que no quede nada debajo de ella.
+   El aire de arriba es justo el de la barra y un dedo más: lo que había antes
+   dejaba un palmo de nada bajo la cabecera y empujaba la escena entera hacia
+   abajo, que es lo que hacía que el apartado se leyera apretado contra el
+   filo de la pantalla. */
 .cp-escena {
   position: sticky;
-  top: var(--cp-aire-arriba, 88px);
+  top: var(--cp-aire-arriba, 68px);
   /* UNA PANTALLA DE VERDAD, no una pantalla agrandada. En las pantallas
      grandes la web se dibuja con `zoom`, y el navegador agranda también los
      `svh`: la escena pedía una pantalla de alto y se dibujaba un 24 % más
      alta que la pantalla, así que el apartado se veía cortado por abajo y
      había que bajar para leerlo entero. Dividir por el factor devuelve el
      alto a lo que cabe. Ver `--zoom` en globals.css. */
-  height: calc(100svh / var(--zoom, 1) - var(--cp-aire-arriba, 88px) - 22px);
+  height: calc(100svh / var(--zoom, 1) - var(--cp-aire-arriba, 68px) - 22px);
   /* DOS PIEZAS, UNA ENCIMA DE OTRA: la caja de las tarjetas con sus rayas,
      y el pie. Las dos ocupan lo que piden, y EL HUECO QUE SOBRA SE REPARTE
      EN TRES PARTES IGUALES: encima de la caja, entre la caja y el pie, y
@@ -202,7 +206,13 @@
 /* ══ El pie ═════════════════════════════════════════════════════════════
    Lo que se queda abajo mientras pasan las tarjetas. */
 .cp-pie {
-  flex: none;
+  /* NO CRECE, PERO SÍ ENCOGE. Con el alto clavado, en una pantalla que no
+     da para todo el pie se salía por abajo y el bolso aparecía cortado por
+     la mitad. Dejándole encoger, cuando no cabe se queda con lo que hay y
+     la escena entera sigue dentro de la pantalla; cuando cabe, mide lo que
+     pide y no se nota. */
+  flex: 0 1 auto;
+  min-height: 0;
   /* EL ALTO LO MANDA EL PIE, NO SU CONTENIDO. El bolso saca su alto de su
      ancho —es una escena con proporción fija— y a la anchura de la página
      eso son cuatrocientos y pico píxeles, más de lo que queda libre: se
@@ -213,14 +223,24 @@
      se reparte en tres por igual con el de arriba y el de abajo.
      Y es la mitad larga de la escena a propósito: es lo único que no
      cambia en todo el pase, así que es lo que sostiene la pantalla
-     mientras las tarjetas se turnan. */
-  height: clamp(210px, 40vh, 430px);
+     mientras las tarjetas se turnan.
+     Y el `vh` va dividido por el agrandado de las pantallas grandes, igual
+     que la escena: sin eso el pie pedía un 24 % más de lo que creía pedir.
+     Ver `--zoom` en globals.css. */
+  height: clamp(210px, calc(40vh / var(--zoom, 1)), 430px);
 }
-.cp-pie > * {
+.cp-pie > *,
+.cp-pie > .bolso {
   height: 100%;
   width: 100%;
   /* El hueco que el bolso se deja por arriba es de cuando iba suelto detrás
-     de la carta; aquí el hueco lo pone la rejilla de la escena. */
+     de la carta; aquí el hueco lo pone la rejilla de la escena.
+
+     Y HAY QUE NOMBRARLO. El selector de hijo suelto empata en peso con
+     `.bolso` de su propia hoja y perdía por orden de carga, así que seguía
+     con sus 24 de margen: el pie medía lo que debía, pero su contenido
+     arrancaba 24 más abajo y acababa 24 por debajo del filo. Eso era lo que
+     cortaba el bolso. */
   margin-top: 0;
   padding-top: 0;
 }

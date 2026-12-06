@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useLang } from "@/components/shared/useLang";
 import MenuFlotante from "@/components/home/MenuFlotante";
+import { caminoDePanel } from "@/lib/rutas-panel";
 
 // EL MISMO MENÚ, PERO FUERA DE CASA.
 //
@@ -15,8 +16,9 @@ import MenuFlotante from "@/components/home/MenuFlotante";
 // Así que aquí está el mismo objeto con las manos cambiadas: donde la portada
 // abre un panel, esto va a la portada y le pide ese panel; donde la portada
 // coloca una cápsula, esto va a la portada con la categoría puesta. La
-// portada ya sabe leer las dos cosas de la dirección —`?panel=` y `?cat=`—,
-// que es lo que hace que no haya que escribir nada nuevo al otro lado.
+// portada ya sabe leer las dos cosas de la dirección —su ruta propia y
+// `?cat=`—, que es lo que hace que no haya que escribir nada nuevo al otro
+// lado.
 //
 // Sustituye al botón suelto de volver arriba: esa flecha sigue estando, pero
 // ahora dentro del menú, que es donde está el resto de la navegación.
@@ -37,7 +39,7 @@ export default function MenuSitio() {
       // Nada marcado: ninguno de los destinos es esta página.
       activo=""
       onCategoria={id => router.push(`/?cat=${id}`)}
-      onPanel={id => router.push(id === "home" ? "/" : `/?panel=${id}`)}
+      onPanel={id => router.push(caminoDePanel(id))}
     />
   );
 }

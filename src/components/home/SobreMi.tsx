@@ -269,7 +269,7 @@ export default function SobreMi() {
                       de dónde mirar. */}
                   {t.id === "hablamos" && (
                     <p className="sm-tramo-remate">
-                      <Link className="sobremi-cierre" href="/?panel=contacto">
+                      <Link className="sobremi-cierre" href="/contacto">
                         <LangText es="¡contacta conmigo!" en="get in touch!" />
                       </Link>
                     </p>

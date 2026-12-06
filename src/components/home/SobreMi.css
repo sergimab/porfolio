@@ -259,6 +259,12 @@
   flex-wrap: nowrap;
   white-space: nowrap;
 }
+/* EN MINÚSCULA, al revés que los demás titulares del sitio. Los otros son
+   rótulos —nombran un apartado— y las versales les sientan bien; este no
+   nombra nada, saluda, y gritado deja de sonar a quien te recibe. */
+.sobremi-titulo .dropcap-rest {
+  text-transform: none;
+}
 .sobremi-titulo .dropcap-letter {
   /* Vez y media el resto, que es la proporción de la capitular en los
      títulos del sitio: la cursiva de la marca tiene el ojo mucho más

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CATEGORIAS } from "@/components/shared/proyectos";
+import { caminoDePanel, esLaPortada } from "@/lib/rutas-panel";
 import "./MenuHamburguesa.css";
 
 // LA HAMBURGUESA DE LA CABECERA.
@@ -17,7 +18,12 @@ import "./MenuHamburguesa.css";
 //    los paneles no se enterarían. Así que se avisa con un evento y la
 //    portada hace lo que ya hacía con el menú de abajo.
 //  · Fuera de la portada sí hay que ir a otro sitio, y la portada ya sabe
-//    leer «?cat=» y «?panel=» al cargar.
+//    abrir el panel que le pide su ruta, o la categoría de «?cat=».
+//
+// Y «estar en la portada» ya no es «estar en /»: los apartados tienen ruta
+// propia —/cv, /sobre-mi, /contacto— y siguen siendo la misma pantalla, así
+// que preguntarlo a mano dejaba la hamburguesa recargando la página entera
+// para cambiar de panel desde cualquiera de ellos.
 // Las dos puertas estaban abiertas desde antes: aquí solo se elige una.
 
 const ROTULOS = {
@@ -55,11 +61,11 @@ export default function MenuHamburguesa({ lang }: { lang: Lang }) {
 
   const ir = (tipo: "cat" | "panel", id: string) => {
     setAbierto(false);
-    if (window.location.pathname === "/") {
+    if (esLaPortada(window.location.pathname)) {
       window.dispatchEvent(new CustomEvent("menu-sitio", { detail: { tipo, id } }));
       return;
     }
-    router.push(tipo === "cat" ? `/?cat=${id}` : id === "home" ? "/" : `/?panel=${id}`);
+    router.push(tipo === "cat" ? `/?cat=${id}` : caminoDePanel(id));
   };
 
   const destinos: { id: string; texto: string }[] = [

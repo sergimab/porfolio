@@ -11,6 +11,7 @@ import MarcoHormigas from "@/components/shared/MarcoHormigas";
 import { seeded, paletaLegible, degradadoLegible, paletaClara, degradadoClaro, CAPSULE_DRIFT_SIZE, drift } from "@/components/shared/organico";
 import MeshGradient from "@/components/shared/MeshGradient";
 import { CATEGORIAS, PROYECTOS } from "@/components/shared/proyectos";
+import { CAMINO_DE_PANEL, caminoDePanel } from "@/lib/rutas-panel";
 import "./SkillDrop.css";
 
 const skills = CATEGORIAS;
@@ -183,7 +184,7 @@ const DZ_H   = 64;
 const PILL_W = 140;
 const PILL_H = 42;
 
-export default function SkillDrop() {
+export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
   const sceneRef     = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const panelRef     = useRef<HTMLDivElement>(null);
@@ -209,7 +210,12 @@ export default function SkillDrop() {
   const [lang, setLang]           = useState<"es"|"en">("es");
   // Oscuro de salida, como el atributo que trae el HTML. Ver layout.tsx.
   const [theme, setTheme]         = useState<"light"|"dark">("dark");
-  const [selectedPanel, setSelectedPanel] = useState<string>(PANEL_DE_CASA);
+  // De salida, el panel que pide la ruta: entrando por /cv esto ya arranca en
+  // «cv». Esperar al efecto dejaba un paso con la portada puesta, y en ese
+  // paso el guardián de la dirección de abajo reescribía la barra a «/».
+  const [selectedPanel, setSelectedPanel] = useState<string>(
+    panelInicial ?? PANEL_DE_CASA,
+  );
   // Dos maneras de elegir categoría: las cápsulas que se arrastran, y un menú
   // vertical corriente. Lo segundo no es un modo «de repuesto»: arrastrar pide
   // ratón, pulso y ver la pantalla, y hay quien no tiene las tres cosas. La
@@ -269,14 +275,17 @@ export default function SkillDrop() {
     });
   };
 
-  // Llegando con un panel pedido desde fuera: /?panel=contacto. Es la puerta
-  // para enlazar a contacto, al CV o a «Sobre mí» desde otra página, que de
-  // otro modo no tienen dirección propia —viven dentro de esta pantalla—.
+  // Llegando con un panel pedido desde fuera: /cv, /sobre-mi, /contacto, o la
+  // forma antigua /?panel=contacto.
   //
   // Va aparte del de las categorías porque no hay cápsula que colocar ni
   // parrilla que abrir: solo se cambia el panel y se baja hasta él.
   useEffect(() => {
-    const panel = new URLSearchParams(window.location.search).get("panel");
+    // Dos puertas, y la buena es la primera: la ruta propia (/cv) que la
+    // página de arriba ya ha resuelto. El `?panel=` se sigue entendiendo
+    // porque hay enlaces sueltos por ahí con esa forma, dentro y fuera.
+    const panel =
+      panelInicial ?? new URLSearchParams(window.location.search).get("panel");
     if (!panel || !["home", "about", "cv", "contacto"].includes(panel)) return;
     setSelectedPanel(panel);
     // Un respiro antes de bajar: el panel acaba de montarse y hasta que no
@@ -285,7 +294,30 @@ export default function SkillDrop() {
       panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 120);
     return () => clearTimeout(id);
-  }, []);
+  }, [panelInicial]);
+
+  // Y LA BARRA DE DIRECCIONES, AL DÍA.
+  //
+  // Cambiar de panel aquí dentro no es navegar: no se carga nada, solo se
+  // enseña otra cosa. Pero la dirección se quedaba en «/» dijera lo que dijera
+  // la pantalla, así que copiar el enlace estando en el currículum daba la
+  // portada. Con `replaceState` la barra dice dónde estás sin recargar y sin
+  // llenar el historial de pasos falsos: volver atrás sigue sacando de la web,
+  // no paseando por los paneles.
+  //
+  // Se queda quieto mientras hay una categoría puesta: esas cuelgan de `?cat=`
+  // y tienen su propio dueño; pisarlas aquí borraría la cápsula de la
+  // dirección.
+  useEffect(() => {
+    if (dropped) return;
+    // Una categoría abierta manda sobre esto: su dirección es `?cat=` y la
+    // escribe quien la pone. Aquí solo se tocan los cuatro sitios propios.
+    if (selectedPanel !== PANEL_DE_CASA && !(selectedPanel in CAMINO_DE_PANEL)) return;
+    if (new URLSearchParams(window.location.search).has("cat")) return;
+    const camino = caminoDePanel(selectedPanel);
+    if (window.location.pathname === camino && !window.location.search) return;
+    window.history.replaceState(null, "", camino);
+  }, [selectedPanel, dropped]);
 
   // PONER UNA CÁPSULA EN EL HUECO SIN ARRASTRARLA.
   //
@@ -353,10 +385,25 @@ export default function SkillDrop() {
   }, []);
 
   // Al cambiar el ancho de la ventana, el aumento cambia con él.
+  //
+  // Y TAMBIÉN AL CAMBIAR LA CAJA, que no es lo mismo. El aumento se calculaba
+  // una vez y solo se rehacía al mover la ventana, así que cualquier cosa que
+  // estrechara la caja después —una barra de desplazamiento que aparece, el
+  // panel que acaba de ocupar su sitio, una letra que llega tarde— dejaba la
+  // cuenta hecha con un ancho que ya no era, y la hoja se dibujaba más ancha
+  // que su caja: en pantallas grandes el currículum salía cortado por la
+  // derecha. El observador mira la caja de verdad y vuelve a medir cuando
+  // cambia, venga el cambio de donde venga.
   useEffect(() => {
     window.addEventListener("resize", medirCv);
-    return () => window.removeEventListener("resize", medirCv);
-  }, [medirCv]);
+    const caja = cvIframeRef.current?.parentElement;
+    const ro = caja ? new ResizeObserver(() => medirCv()) : null;
+    if (caja && ro) ro.observe(caja);
+    return () => {
+      window.removeEventListener("resize", medirCv);
+      ro?.disconnect();
+    };
+  }, [medirCv, selectedPanel]);
 
 
   useEffect(() => {
