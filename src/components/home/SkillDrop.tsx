@@ -388,6 +388,20 @@ export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
     // grandes. Ver `.panel-cv iframe` en SkillDrop.css.
     const raiz = doc.documentElement;
     if (!raiz) return;
+
+    // Y EL ANCHO DEL DOCUMENTO SE LE DICE A MANO, que si no Safari se lo
+    // inventa. En las pantallas grandes la página entera se dibuja agrandada.
+    // Al entrar en un marco, Chrome le da al documento de dentro el ancho sin
+    // agrandar y lo agranda después; Safari le da el ancho YA AGRANDADO para
+    // maquetar —en un hueco de 982 le dice 1218— pero luego solo enseña los
+    // 982 primeros. Y como la hoja va centrada, lo que sobra se lo come el
+    // borde derecho: ahí estaba el currículum cortado.
+    //
+    // No hace falta preguntar qué navegador es. Se le pone a la raíz el ancho
+    // exacto que va a caber —el hueco dividido por el aumento, porque el
+    // aumento lo multiplica otra vez al dibujar— y los dos navegadores acaban
+    // maquetando sobre el mismo ancho. En Chrome es decirle lo que ya hacía.
+    raiz.style.width = `${el.offsetWidth / z}px`;
     raiz.style.zoom = String(z);
     // SE MIDE EL CUERPO, NO LA RAÍZ. La raíz crece hasta llenar el hueco que
     // le damos al marco, así que preguntarle cuánto ocupa es preguntarle

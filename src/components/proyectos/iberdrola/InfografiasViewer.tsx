@@ -52,15 +52,33 @@ function ModuleFrame({ slug, lang, size }: { slug: string; lang: "es" | "en"; si
     const iframe = ref.current;
     if (!iframe) return;
     let ro: ResizeObserver | null = null;
+    let roMarco: ResizeObserver | null = null;
+
+    // EL ANCHO DEL MÓDULO SE LE DICE A MANO. En las pantallas grandes la
+    // página entera se dibuja agrandada, y Safari le da al documento de un
+    // marco el ancho YA AGRANDADO para maquetar aunque luego solo enseñe el
+    // de verdad: la infografía se maquetaba sobre un 24 % más de sitio del
+    // que tenía y se cortaba por la derecha. Decirle el hueco exacto lo
+    // arregla en Safari y no cambia nada en Chrome, que ya usaba ese número.
+    const ajustarAncho = (doc: Document) => {
+      if (iframe.offsetWidth > 0) doc.documentElement.style.width = `${iframe.offsetWidth}px`;
+    };
 
     const attach = () => {
       const doc = iframe.contentDocument;
       if (!doc?.body) return;
-      const fit = () => setHeight(doc.body.scrollHeight);
+      const fit = () => {
+        ajustarAncho(doc);
+        setHeight(doc.body.scrollHeight);
+      };
       fit();
       ro?.disconnect();
       ro = new ResizeObserver(fit);
       ro.observe(doc.body);
+      // Y cuando cambia el hueco —al estirar la ventana— se vuelve a decir.
+      roMarco?.disconnect();
+      roMarco = new ResizeObserver(fit);
+      roMarco.observe(iframe);
     };
 
     iframe.addEventListener("load", attach);
@@ -68,6 +86,7 @@ function ModuleFrame({ slug, lang, size }: { slug: string; lang: "es" | "en"; si
     return () => {
       iframe.removeEventListener("load", attach);
       ro?.disconnect();
+      roMarco?.disconnect();
     };
   }, [slug, lang]);
 
