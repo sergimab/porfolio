@@ -84,11 +84,16 @@ export default function RootLayout({
         <ScrollSuave />
         <PixelBlastBackground />
         {EFFECTS.hover === "beam" && <HoverTrail />}
-        <div style={{ position: "relative", zIndex: 1 }}>{children}</div>
-        {/* El velo de cristal del filo de abajo, en todas las páginas. Va el
-            último para quedar por encima de lo que haya, y se apaga solo al
-            llegar al final del documento. */}
-        <VeloAbajo />
+        {/* EL VELO VA DENTRO Y NO FUERA. La página entera vive en esta caja,
+            que con su `zIndex` monta una capa aparte: desde fuera, un velo
+            con el número que sea le pasa por encima a TODO lo de dentro, y
+            los botones flotantes —el de subir arriba y el menú— quedaban
+            emborronados debajo. Metido aquí juega en la misma liga que
+            ellos, así que vela la página y ellos siguen por encima. */}
+        <div style={{ position: "relative", zIndex: 1 }}>
+          {children}
+          <VeloAbajo />
+        </div>
       </body>
     </html>
   );
