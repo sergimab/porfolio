@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import HoverTrail from "@/components/effects/HoverTrail";
 import PixelBlastBackground from "@/components/effects/PixelBlastBackground";
 import ScrollSuave from "@/components/effects/ScrollSuave";
+import VeloAbajo from "@/components/effects/VeloAbajo";
 import { EFFECTS } from "@/config/effects";
 import "./globals.css";
 
@@ -84,6 +85,10 @@ export default function RootLayout({
         <PixelBlastBackground />
         {EFFECTS.hover === "beam" && <HoverTrail />}
         <div style={{ position: "relative", zIndex: 1 }}>{children}</div>
+        {/* El velo de cristal del filo de abajo, en todas las páginas. Va el
+            último para quedar por encima de lo que haya, y se apaga solo al
+            llegar al final del documento. */}
+        <VeloAbajo />
       </body>
     </html>
   );

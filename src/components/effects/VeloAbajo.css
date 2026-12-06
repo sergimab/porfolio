@@ -1,0 +1,61 @@
+/* El velo de abajo. Ver VeloAbajo.tsx para qué es y cuándo se va. */
+
+.velo-abajo {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(72px, 9vh, 128px);
+  /* Por encima de la página y por debajo de la barra de abajo del teléfono y
+     de los botones flotantes: es un velo, no una capa que tape cosas con las
+     que se puede hacer algo. */
+  z-index: 3;
+  /* No se toca: el dedo y el ratón lo atraviesan como si no estuviera. */
+  pointer-events: none;
+
+  /* EL DESENFOQUE, EN RAMPA. Un solo desenfoque con su filo recto se ve como
+     una banda pegada encima; lo que hace que esto parezca cristal es que el
+     desenfoque CREZCA hacia abajo. Como el filtro no sabe de degradados, la
+     rampa se hace con dos capas: esta, que esmerila poco y empieza antes, y
+     la de dentro, que esmerila el doble en la mitad de abajo. */
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  mask-image: linear-gradient(to top, #000 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, #000 55%, transparent 100%);
+
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.velo-abajo[data-visible="si"] {
+  opacity: 1;
+}
+
+/* La segunda capa de la rampa, y además la tinta: el color del tema subiendo
+   desde el filo, que es lo que apaga lo que pasa por debajo en vez de dejarlo
+   desenfocado pero a plena luz. */
+.velo-abajo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(11px);
+  -webkit-backdrop-filter: blur(11px);
+  mask-image: linear-gradient(to top, #000 10%, transparent 72%);
+  -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 72%);
+  background: linear-gradient(
+    to top,
+    var(--background) 0%,
+    color-mix(in srgb, var(--background) 55%, transparent) 48%,
+    transparent 100%
+  );
+}
+
+/* Quien pide menos movimiento se queda igual: esto no se mueve, solo está.
+   Pero en una pantalla que no admita el desenfoque se vería la tinta sola, y
+   eso ya lo hace el degradado de arriba. */
+@media (prefers-reduced-transparency: reduce) {
+  .velo-abajo,
+  .velo-abajo::after {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

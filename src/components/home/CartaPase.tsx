@@ -100,6 +100,17 @@ export default function CartaPase({
 
       // Solo escribir, que es la regla del latido compartido. Ver vaiven.ts.
       e.dataset.tarjeta = String(toca);
+
+      // Y A CADA TARJETA, SI YA PASÓ O SI AÚN NO HA LLEGADO. Es lo que le da
+      // dirección al relevo: la que se va sube y se esconde por arriba, bajo
+      // la cabecera, y la que entra llega desde abajo. En CSS esto no se
+      // puede decir —no sabe comparar el número de la escena con el de la
+      // tarjeta—, así que se escribe aquí, que además es una palabra por
+      // tarjeta y solo cuando el número cambia.
+      for (const t of e.querySelectorAll<HTMLElement>(".cp-tarjeta")) {
+        const i = Number(t.dataset.indice);
+        t.dataset.estado = i === toca ? "ahora" : i < toca ? "pasada" : "porVenir";
+      }
     });
 
     return () => {

@@ -94,8 +94,8 @@
      encima de lo que sí se ve. */
   opacity: 0;
   pointer-events: none;
-  /* Entra subiendo un poco. Lo justo para que se lea como un relevo y no
-     como un corte. */
+  /* De dónde viene y a dónde se va. Por defecto —antes de que el pase haya
+     dicho nada— sube un poco al entrar, que es el gesto de siempre. */
   transform: translateY(26px);
   transition:
     opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
@@ -114,6 +114,33 @@
   opacity: 1;
   pointer-events: auto;
   transform: none;
+}
+
+/* LA QUE SE VA, HACIA ARRIBA Y DETRÁS DE LA CABECERA. Antes todas entraban y
+   salían por el mismo sitio, así que bajando o subiendo el gesto era idéntico
+   y no decía hacia dónde se iba. Ahora la que ya pasó sube y la que aún no ha
+   llegado espera abajo: el pase tiene sentido de la marcha, como pasar hojas.
+
+   Sube bastante más de lo que baja la que entra —el doble y pico— porque
+   tiene que salirse de la caja para que el recorte la esconda; la que llega
+   solo necesita que se le note que viene de algún sitio. */
+.cp-tarjeta[data-estado="pasada"] {
+  transform: translateY(-70px);
+}
+.cp-tarjeta[data-estado="porVenir"] {
+  transform: translateY(26px);
+}
+
+/* Y EL RECORTE QUE LA ESCONDE. La caja corta por su filo de arriba, que es
+   justo el de debajo de la cabecera, así que la tarjeta no se desvanece en
+   el aire: se mete detrás de ella.
+   Recorta el bloque entero y no la rejilla de dentro, para que la tarjeta
+   todavía se vea cruzando el margen de la mancha y se esconda en su filo y
+   no un dedo antes.
+   `clip` y no `hidden`: `hidden` fabrica un contenedor de scroll, y uno de
+   esos entre medias deja sin agarre a la escena clavada. */
+.cp-bloque {
+  overflow: clip;
 }
 
 .cp-tarjeta-dentro {
