@@ -14,7 +14,10 @@
      son tres, que es lo que dura un gesto de trackpad, y el relevo se nota
      al tirar sin que las tarjetas pasen de largo solas. Por debajo de esto
      una sola rueda se come dos apartados. */
-  height: calc(var(--cp-tarjetas) * 58svh);
+  /* Dividido por el agrandado de las pantallas grandes, igual que la escena:
+     si la pista no se encoge con ella, el recorrido deja de corresponderse
+     con lo que se ve clavado. Ver `--zoom` en globals.css. */
+  height: calc(var(--cp-tarjetas) * 58svh / var(--zoom, 1));
 }
 
 /* LA ESCENA, clavada mientras se baja por la pista. Mide una pantalla menos
@@ -22,7 +25,13 @@
 .cp-escena {
   position: sticky;
   top: var(--cp-aire-arriba, 88px);
-  height: calc(100svh - var(--cp-aire-arriba, 88px) - 22px);
+  /* UNA PANTALLA DE VERDAD, no una pantalla agrandada. En las pantallas
+     grandes la web se dibuja con `zoom`, y el navegador agranda también los
+     `svh`: la escena pedía una pantalla de alto y se dibujaba un 24 % más
+     alta que la pantalla, así que el apartado se veía cortado por abajo y
+     había que bajar para leerlo entero. Dividir por el factor devuelve el
+     alto a lo que cabe. Ver `--zoom` en globals.css. */
+  height: calc(100svh / var(--zoom, 1) - var(--cp-aire-arriba, 88px) - 22px);
   /* DOS PIEZAS, UNA ENCIMA DE OTRA: la caja de las tarjetas con sus rayas,
      y el pie. Las dos ocupan lo que piden, y EL HUECO QUE SOBRA SE REPARTE
      EN TRES PARTES IGUALES: encima de la caja, entre la caja y el pie, y

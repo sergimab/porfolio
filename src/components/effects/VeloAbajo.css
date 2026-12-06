@@ -30,6 +30,15 @@
   opacity: 1;
 }
 
+/* EN «SOBRE MÍ» NO HAY VELO. Allí el apartado va clavado en la pantalla y
+   ocupa justo lo que cabe, así que no hay nada pasando por debajo del filo
+   que haya que desvanecer: lo único que hacía el velo era esmerilar el pie
+   de un bloque que está entero a la vista. Se apaga mientras ese panel esté
+   puesto, y vuelve solo en cuanto se cambia de sitio. */
+body:has(.sobremi .cp-escena) .velo-abajo {
+  display: none;
+}
+
 /* La segunda capa de la rampa, la que de verdad esmerila, y un velo de tinta
    por encima.
 

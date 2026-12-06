@@ -129,10 +129,16 @@
    ventana de escritorio píxel a píxel.
 
    Hasta 1600 no se toca nada: un portátil se queda exactamente como estaba. */
-@media (min-width: 1600px) { body { zoom: 1.12; } }
-@media (min-width: 1900px) { body { zoom: 1.24; } }
-@media (min-width: 2200px) { body { zoom: 1.38; } }
-@media (min-width: 2600px) { body { zoom: 1.5; } }
+/* EL FACTOR, TAMBIÉN ESCRITO COMO NÚMERO. Quien mida contra el alto de la
+   ventana lo necesita: el navegador agranda también los `svh`, así que una
+   escena de «una pantalla de alto» se dibuja un 24 % más alta que la
+   pantalla y se ve cortada. Dividiendo por esto, la cuenta vuelve a cerrar.
+   Va junto al `zoom` y en la misma consulta para que no puedan separarse. */
+body { --zoom: 1; }
+@media (min-width: 1600px) { body { zoom: 1.12; --zoom: 1.12; } }
+@media (min-width: 1900px) { body { zoom: 1.24; --zoom: 1.24; } }
+@media (min-width: 2200px) { body { zoom: 1.38; --zoom: 1.38; } }
+@media (min-width: 2600px) { body { zoom: 1.5;  --zoom: 1.5;  } }
 
 /* CON UNA EXCEPCIÓN: lo que se mide contra el alto de la ventana.
    `zoom` agranda también las medidas en vh y dvh, y eso no lo compensa nadie: un
@@ -142,7 +148,7 @@
    barra de desplazamiento donde no debe haberla.
    Son el prototipo y la página del Elysium en 3D, las dos con escenas que se
    pegan a la pantalla mientras se baja. Se marcan con data-sin-zoom. */
-body:has([data-sin-zoom]) { zoom: 1; }
+body:has([data-sin-zoom]) { zoom: 1; --zoom: 1; }
 
 body {
   background: var(--background);

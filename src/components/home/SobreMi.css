@@ -249,8 +249,15 @@
      diez veces y pico su propio cuerpo, así que a ese tanto por ciento del
      ancho de la columna cabe de un renglón con un dedo de aire. */
   font-size: clamp(26px, 9.4cqw, 68px);
-  /* En dos renglones no: son dos palabras y partido pierde el golpe. */
+  /* EN DOS RENGLONES NO, y dicho de las dos maneras que hacen falta: son dos
+     palabras y partido pierde el golpe. `flex-wrap` impide que se separen
+     las piezas del titular —capitular y resto—, pero el texto de dentro
+     podía seguir partiéndose por su cuenta, y en alguna pantalla grande
+     «BUENAS» se quedaba arriba y «NOCHES!» debajo. Con `nowrap` no hay
+     renglón que partir: como mucho, si algún día no cupiera, se saldría un
+     poco por el lado, que es menos feo que un salto a mitad del saludo. */
   flex-wrap: nowrap;
+  white-space: nowrap;
 }
 .sobremi-titulo .dropcap-letter {
   /* Vez y media el resto, que es la proporción de la capitular en los
