@@ -14,16 +14,15 @@
 .bounceCardsContainer {
   --bc-card: 200px;
   --bc-spread: 145px;
-  /* La proporción de la banda del nombre: cinco de ancho por uno de alto, o sea
-     un quinto del ancho de la tarjeta.
-     Va en proporción y no en píxeles a propósito. La tarjeta es cuadrada y la
-     portada es lo que queda al restarle la banda, así que con un alto fijo la
-     proporción de la portada cambiaría con el tamaño de la tarjeta —y no
-     habría un tamaño único con el que diseñar las portadas—. Así la portada es
-     SIEMPRE 5:4. */
-  /* Siete de ancho por uno de alto: la banda era de cinco y pesaba
-     demasiado al pie de la tarjeta, que es donde está el nombre y no el
-     color. */
+  /* LA PORTADA MANDA, Y MIDE 5:4. Es la proporción con la que están hechas
+     las portadas, así que es lo primero que se fija y la tarjeta mide lo que
+     midan la portada y la banda juntas.
+     Antes era al revés —tarjeta cuadrada y portada lo que sobrara—, y al
+     adelgazar la banda la portada se quedó con el alto de más: las portadas
+     se recortaban distinto y las tarjetas se veían estiradas. */
+  --bc-portada: 5 / 4;
+  /* La banda del nombre: siete de ancho por uno de alto. En proporción y no
+     en píxeles, para que la tarjeta se vea igual mida lo que mida. */
   --bc-banda: 7 / 1;
   position: relative;
   display: flex;
@@ -36,16 +35,11 @@
 .bc-card {
   position: absolute;
   width: var(--bc-card);
-  /* Cuadrada la TARJETA, contando la banda: la portada es lo que sobra. */
-  aspect-ratio: 1;
-  /* EN REJILLA Y NO EN COLUMNA FLEXIBLE, y por una razón concreta: aquí la
-     fila de arriba se lleva TODO lo que sobre, mida lo que mida la tarjeta.
-     En columna, cuando algo le daba a la tarjeta más alto del que pide su
-     cuadrado —estirarse para igualar a su vecina en la parrilla del
-     teléfono, por ejemplo—, ese alto de más se quedaba como una franja
-     vacía debajo del nombre. */
+  /* Sin alto propio: lo ponen la portada y la banda, cada una con su
+     proporción. Así ninguna de las dos se estira ni queda hueco debajo del
+     nombre, da igual el tamaño de la tarjeta. */
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
   /* Transparente, no ausente: el aro de degradado se dibuja encima justo aquí,
      y quitando el borde la tarjeta cambiaría de tamaño. */
   border: 1px solid transparent;
@@ -57,15 +51,13 @@
   will-change: transform;
 }
 
-/* La caja de la portada: se queda con todo el alto que la banda no usa. La
-   imagen la llena con object-fit, así que se recorta por donde sobre y lo que
-   se ve es siempre el centro. */
+/* La caja de la portada, siempre 5:4. La imagen la llena con object-fit, así
+   que se recorta por donde sobre y lo que se ve es siempre el centro. */
 .bc-medio {
   display: block;
   position: relative;
-  flex: 1;
-  min-height: 0;
   width: 100%;
+  aspect-ratio: var(--bc-portada, 5 / 4);
   overflow: hidden;
   border-radius: calc(var(--r-caja) - 1px) calc(var(--r-caja) - 1px) 0 0;
 }
