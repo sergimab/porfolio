@@ -1028,8 +1028,14 @@ button.sm-pieza {
      cuerpo, así que 15,5 la deja en el 106 % del ancho, el mismo desborde
      corto que arriba. Y el −6,5 es el −5 % de escritorio traducido: allí es
      un cinco por ciento del alto de la foto, y aquí la foto mide 131,8. */
+  /* Y MÁS ARRIBA QUE ANTES: el nombre sube y la foto sube todavía más, así
+     que la cabeza cruza por delante de la palabra en vez de empezar justo
+     debajo de ella. Eso es lo que hace que se lea como una composición —la
+     figura recortada sobre la mancha de letra— y no como dos piezas
+     apiladas. Lo que iba debajo sube con la foto, que es lo que buscaba:
+     la portada entera empieza antes. */
   .sm-nombre {
-    top: -6.5cqw;
+    top: -13cqw;
     font-size: 14.5cqw;
   }
   /* MÁS GRANDE, y hacía falta QUITARLE EL TOPE para que creciera.
@@ -1044,6 +1050,10 @@ button.sm-pieza {
   .sm-foto {
     width: 147cqw;
     max-width: none;
+    /* El tirón hacia arriba. Negativo y no un hueco menor, porque lo que
+       hace falta es que se SOLAPE con el nombre, y un hueco solo puede
+       llegar a cero. */
+    margin-top: -18cqw;
   }
   .sm-saludo {
     position: static;
