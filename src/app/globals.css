@@ -140,6 +140,25 @@ body { --zoom: 1; }
 @media (min-width: 2200px) { body { zoom: 1.38; --zoom: 1.38; } }
 @media (min-width: 2600px) { body { zoom: 1.5;  --zoom: 1.5;  } }
 
+/* ── LA VENTANA, MEDIDA DE VERDAD ────────────────────────────────────────────
+   `100vw` es el ancho de la ventana, pero DENTRO del agrandado eso ya no es lo
+   que parece: el navegador lo mide en la ventana y luego lo dibuja agrandado,
+   así que una pieza «a sangre» de 100vw acaba ocupando un 38 % más que la
+   pantalla y se sale por la derecha. Medido en el carrusel del afiche de la
+   orquesta: 3533 píxeles de ancho en una ventana de 2560, con su barra de
+   desplazamiento horizontal y las fotos cortadas.
+
+   Es el mismo fallo que el de los `svh` de más arriba, y se arregla igual:
+   dividiendo. Esta medida es la ventana TAL Y COMO SE VA A DIBUJAR, así que
+   es la que tiene que usar todo lo que quiera ir de filo a filo.
+
+   Y la mitad, aparte, porque el truco de sacar una pieza de su columna
+   —`margin-left: calc(50% - 50vw)`— necesita la mitad exacta de lo mismo. */
+body {
+  --ventana: calc(100vw / var(--zoom, 1));
+  --media-ventana: calc(50vw / var(--zoom, 1));
+}
+
 /* CON UNA EXCEPCIÓN: lo que se mide contra el alto de la ventana.
    `zoom` agranda también las medidas en vh y dvh, y eso no lo compensa nadie: un
    panel de «100 de alto de ventana» pasa a dibujarse un 38% más alto que la
