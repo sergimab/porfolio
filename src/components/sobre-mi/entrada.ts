@@ -44,13 +44,52 @@ export function useEntrada(portada: React.RefObject<HTMLElement | null>) {
 
     caja.dataset.entrada = "si";
 
+    const nom = sec.querySelector<HTMLElement>(".sm-nombre");
+
     /** Dónde empieza la portada en la página entera. */
     let suPagina = 0;
     const remedir = () => {
-      suPagina = sec.getBoundingClientRect().top + window.scrollY;
+      const rs = sec.getBoundingClientRect();
+      suPagina = rs.top + window.scrollY;
+      if (!nom) return;
+
+      // Sin la transformación puesta, que es justo lo que se va a calcular.
+      nom.style.transform = "";
+      const rn = nom.getBoundingClientRect();
+
+      // EL NOMBRE, EN MEDIO DEL HUECO. Antes de bajar, debajo de los
+      // módulos de arriba queda una franja vacía —la que luego llena la
+      // foto— y el nombre se pone en su centro. Se mide y no se escribe
+      // porque el hueco cambia con el alto de la pantalla y con lo que
+      // midan los módulos.
+      const medioDelHueco = (suPagina + window.innerHeight) / 2;
+      const suCentro = rn.top + window.scrollY + rn.height / 2;
+      // Nunca hacia arriba: si no hay hueco que repartir, se queda donde
+      // está y la entrada es solo la de la foto.
+      sec.style.setProperty("--ent-baja", `${Math.max(0, medioDelHueco - suCentro)}px`);
+
+      // Y SIN CORTARSE POR LOS LADOS. El nombre pasa del ancho de su caja a
+      // propósito —lo que se busca es la mancha de letra—, pero pasarse
+      // tanto que la sección le corte las puntas es otra cosa: en pantallas
+      // grandes se comía la ese del final. Se encoge lo justo para caber
+      // con un dedo de aire, y en las pantallas donde ya cabía no se toca.
+      // Se miden con `scrollWidth` y `clientWidth`, que no saben de
+      // transformaciones: con los rectángulos, la medida saldría del nombre
+      // YA encogido y la cuenta se perseguiría a sí misma hasta dejar de
+      // encoger. (Y las dos van en píxeles de maquetación, así que la
+      // división sigue valiendo con el `zoom` de las pantallas grandes.)
+      const libre = sec.clientWidth - 48;
+      const ancho = nom.scrollWidth;
+      const cabe = ancho > libre ? libre / ancho : 1;
+      sec.style.setProperty("--ent-escala", String(cabe));
     };
     remedir();
     window.addEventListener("resize", remedir);
+
+    // Y SE VUELVE A MEDIR CUANDO LLEGA LA LETRA. La cursiva de la marca se
+    // descarga, así que la primera medida se toma con la de repuesto puesta
+    // y el nombre mide otra cosa.
+    document.fonts?.ready.then(remedir).catch(() => {});
 
     // Y SE VUELVE A MEDIR CUANDO LA PÁGINA CAMBIA DE ALTO. Encima de la
     // portada hay fotos y tableros que llegan cuando llegan, y cada uno que

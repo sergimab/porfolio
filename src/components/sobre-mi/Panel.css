@@ -198,11 +198,15 @@
 .sobremi-portada[data-entrada] .sm-saludo {
   opacity: clamp(0, (var(--ent, 1) - 0.25) / 0.6, 1);
 }
-/* Y EL NOMBRE SUBE UN POCO. Es el único que ya estaba a la vista al cargar,
-   así que no se enciende: solo se coloca. Los sesenta píxeles son los que
-   lo dejan debajo del hueco de la foto y no pisándolo. */
+/* Y EL NOMBRE SUBE A SU SITIO. Es el único que ya estaba a la vista al
+   cargar, así que no se enciende: solo se coloca. Cuánto baja antes de
+   subir lo calcula entrada.ts —es el centro del hueco vacío que tiene
+   debajo—, y la escala es la que hace que no se corte por los lados. */
 .sobremi-portada[data-entrada] .sm-nombre {
-  transform: translateX(-50%) translateY(calc((1 - var(--ent, 1)) * 60px));
+  transform:
+    translateX(-50%)
+    translateY(calc((1 - var(--ent, 1)) * var(--ent-baja, 0px)))
+    scale(var(--ent-escala, 1));
 }
 
 /* LA FLECHA DE «HAY MÁS ABAJO». Centrada bajo el nombre y del tamaño de un
@@ -211,9 +215,9 @@
 .sm-flecha {
   position: fixed;
   left: 50%;
-  /* Por encima del velo de cristal del filo de abajo, no dentro de él: ahí
-     se vería desenfocada, que es lo contrario de un aviso. */
-  bottom: calc(clamp(110px, 14vh, 190px) + 12px);
+  /* Abajo del todo, lejos del nombre: pegada a él no se leía como un aviso
+     aparte sino como parte del rótulo. */
+  bottom: 26px;
   z-index: 5;
   display: block;
   color: var(--foreground);
@@ -230,6 +234,10 @@
 @keyframes sm-flecha-salto {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(6px); }
+}
+/* En el teléfono, por encima de la barra de abajo. */
+@media (max-width: 760px) {
+  .sm-flecha { bottom: 96px; }
 }
 /* Sin la entrada encendida no hay nada que anunciar: la portada ya está
    puesta. */
