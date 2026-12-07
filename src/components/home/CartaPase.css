@@ -105,7 +105,7 @@
    el teléfono alto se gasta ese sobrante en separar lo que hay que separar
    en vez de dejarlo flotando alrededor. */
 .cp-escena:has(.cp-cabecera) {
-  --cp-aire: clamp(10px, 2.1svh, 24px);
+  --cp-aire: clamp(10px, 1.95svh, 24px);
   /* Y EL SOBRANTE, TODO ENTRE LA CARTA Y EL BOLSO. Repartido en tres por
      igual, la mejor franja de blanco quedaba por encima de la cabecera y
      por debajo del bolso, donde no separa nada, mientras las cosas que sí
@@ -133,12 +133,20 @@
 /* Y EL BOLSO, A LA TAJADA QUE QUEDA. Sigue siendo una franja reconocible
    —el saco y las cosas encima—, que es lo que hace falta para que se vea
    que ahí abajo hay algo con lo que jugar cuando se acabe la carta. */
+/* Y LAS COSAS DEL BOLSO, MÁS PEQUEÑAS AQUÍ. Sus tamaños salen del ANCHO de
+   la mesa —son centímetros de verdad, ver ANCHO_ESCENA_CM en Bolso.tsx—, y
+   esta mesa es ancha y bajita: a su tamaño de siempre, el montón se salía
+   por arriba de su franja y se montaba sobre el último renglón de la carta.
+   Encogido, el montón entero cae dentro de la franja. */
+.cp-escena:has(.cp-cabecera) .cp-pie .bolso {
+  --bo-escala: 1.2;
+}
 .cp-escena:has(.cp-cabecera) .cp-pie {
   /* Y NO MÁS ALTO, aunque la pantalla dé para ello: lo que sobra vale más
      como franja de blanco entre el último renglón de la carta y el montón
      de trastos que como trastos más grandes. Sin esa franja, las rayas del
      pase y el bolso se tocaban y todo se leía como una sola mancha. */
-  height: clamp(100px, 13.5svh, 150px);
+  height: clamp(90px, 13.2svh, 150px);
 }
 
 /* LA CAJA DE LAS TARJETAS. Rejilla de una sola casilla: las seis van
