@@ -217,17 +217,23 @@ export default function FiguraTramada({ src, srcColor, alt, ancho, alto, classNa
       listo = true;
     };
 
-    // ── El cursor ──
+    // ── El cursor, y el dedo ──
     // Se guarda a dónde apunta y con cuánta fuerza, y la fuerza sube y baja
-    // sola. El dedo no entra: en un teléfono no hay «pasar por encima», y lo
-    // que haría sería abrir la trama en cuanto alguien toca la pantalla para
-    // bajar.
+    // sola.
+    //
+    // EL DEDO TAMBIÉN ABRE LA TRAMA, pero solo mientras se arrastra por
+    // encima: al levantarlo la trama se recoge igual que cuando el ratón se
+    // va. No se corta el gesto —nada de `preventDefault`— porque ese mismo
+    // arrastre es con el que se baja la página, y quitárselo dejaría el
+    // retrato como una trampa en medio del recorrido. Quien pasa de largo
+    // deja un rastro de puntos abiertos y sigue bajando; quien se para a
+    // jugar, juega.
+    //
     // `x` e `y` son a dónde apunta de verdad; `sx` y `sy`, a dónde cree la
     // trama que apunta, que va un poco por detrás. Sin ese retraso, al mover
     // el ratón rápido el hueco da saltos de un sitio a otro.
     const raton = { x: 0, y: 0, sx: 0, sy: 0, puesto: false, destino: 0, fuerza: 0 };
     const alMover = (e: PointerEvent) => {
-      if (e.pointerType === "touch") return;
       const r = canvas.getBoundingClientRect();
       raton.x = e.clientX - r.left;
       raton.y = e.clientY - r.top;
@@ -245,8 +251,15 @@ export default function FiguraTramada({ src, srcColor, alt, ancho, alto, classNa
       raton.puesto = false;
     };
     if (!quieto) {
-      envoltorio.addEventListener("pointermove", alMover);
+      // En pasivo: estos oyentes no cortan el gesto, y decírselo al navegador
+      // le deja mover la página sin esperar a ver qué hacemos.
+      envoltorio.addEventListener("pointermove", alMover, { passive: true });
       envoltorio.addEventListener("pointerleave", alSalir);
+      // Al levantar el dedo no hay «salir»: el puntero deja de existir donde
+      // estaba, así que hay que recoger la trama a mano. `pointercancel` es
+      // lo que llega cuando el navegador se queda el gesto para desplazar.
+      envoltorio.addEventListener("pointerup", alSalir);
+      envoltorio.addEventListener("pointercancel", alSalir);
     }
 
     // ── Pintar ──
@@ -414,6 +427,8 @@ export default function FiguraTramada({ src, srcColor, alt, ancho, alto, classNa
       io.disconnect();
       envoltorio.removeEventListener("pointermove", alMover);
       envoltorio.removeEventListener("pointerleave", alSalir);
+      envoltorio.removeEventListener("pointerup", alSalir);
+      envoltorio.removeEventListener("pointercancel", alSalir);
     };
   }, [src, srcColor]);
 

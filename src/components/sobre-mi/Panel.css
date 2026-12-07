@@ -191,12 +191,44 @@
   opacity: var(--ent, 1);
   transform: translateY(calc((1 - var(--ent, 1)) * 120px));
 }
-/* Las figuras, solo encendiéndose: ya llevan su propio giro escrito encima
-   y dos transformaciones en la misma pieza se borran la una a la otra. Van
-   un paso por detrás de la foto para que no llegue todo a la vez. */
-.sobremi-portada[data-entrada] .figura-girando,
 .sobremi-portada[data-entrada] .sm-saludo {
   opacity: clamp(0, (var(--ent, 1) - 0.25) / 0.6, 1);
+}
+
+/* LAS FIGURAS LLEGAN DE FUERA DE CUADRO, DANDO VUELTAS. Cada una entra por
+   su esquina —la de arriba a la izquierda desde la izquierda, y así las
+   cuatro—, de manera que no cruzan por encima de la cara para llegar a su
+   sitio, y van frenando el giro hasta quedarse en la inclinación con la que
+   están dibujadas.
+
+   NO SE ESCRIBE EN `transform`, QUE YA ESTÁ OCUPADO: encima de cada figura
+   está su propio vaivén de scroll, y dos transformaciones en la misma pieza
+   se borran la una a la otra. `translate` y `rotate` son propiedades aparte y
+   se aplican ANTES, así que las dos cosas se suman en vez de pelearse.
+
+   Se encienden antes que el saludo —a un décimo del camino ya están—, que si
+   no el viaje se hace invisible y lo único que se ve es el aterrizaje. */
+.sobremi-portada[data-entrada] .figura-girando {
+  opacity: clamp(0, (var(--ent, 1) - 0.1) / 0.3, 1);
+  translate:
+    calc((1 - var(--ent, 1)) * var(--ent-fuera-x, 0px))
+    calc((1 - var(--ent, 1)) * var(--ent-fuera-y, 0px));
+  rotate: calc((1 - var(--ent, 1)) * var(--ent-vuelta, 0deg));
+}
+/* Lo que viaja cada una. Las vueltas son distintas y de signo contrario entre
+   vecinas, por lo mismo que lo son las del scroll: con el mismo giro
+   parecerían una sola pieza repetida. */
+.sobremi-portada[data-entrada] .sm-adorno-1 { --ent-fuera-x: -82vw; --ent-fuera-y: -14vh; --ent-vuelta: -540deg; }
+.sobremi-portada[data-entrada] .sm-adorno-2 { --ent-fuera-x:  84vw; --ent-fuera-y: -10vh; --ent-vuelta:  480deg; }
+.sobremi-portada[data-entrada] .sm-adorno-3 { --ent-fuera-x: -80vw; --ent-fuera-y:  16vh; --ent-vuelta:  600deg; }
+.sobremi-portada[data-entrada] .sm-adorno-4 { --ent-fuera-x:  86vw; --ent-fuera-y:  12vh; --ent-vuelta: -660deg; }
+/* Quien pide menos movimiento se encuentra las figuras ya puestas: se
+   encienden y nada más. */
+@media (prefers-reduced-motion: reduce) {
+  .sobremi-portada[data-entrada] .figura-girando {
+    translate: none;
+    rotate: none;
+  }
 }
 /* Y EL NOMBRE SUBE A SU SITIO. Es el único que ya estaba a la vista al
    cargar, así que no se enciende: solo se coloca. Cuánto baja antes de
@@ -1048,12 +1080,17 @@ button.sm-pieza {
      derecha, que no se ve. La persona pasa de ocupar la mitad del ancho de
      la pantalla a ocupar siete décimas. */
   .sm-foto {
-    width: 168cqw;
+    /* Y CON EL RETRATO NUEVO, UN PASO ATRÁS. El archivo de ahora es un
+       primer plano, no el medio cuerpo de antes, así que al mismo ancho la
+       cara salía desbordada y pegada al filo de arriba. Se aleja y se baja:
+       lo que se busca no es que la caja quepa, sino que la persona se vea
+       entera y con aire por encima. */
+    width: 150cqw;
     max-width: none;
     /* El tirón hacia arriba. Negativo y no un hueco menor, porque lo que
        hace falta es que se SOLAPE con el nombre, y un hueco solo puede
        llegar a cero. */
-    margin-top: -14cqw;
+    margin-top: -4cqw;
   }
   .sm-saludo {
     position: static;
