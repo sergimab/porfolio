@@ -6,16 +6,14 @@ import "./FiguraTramada.css";
 // LA FIGURA, DIBUJADA A PUNTOS.
 //
 // La foto de la portada no se enseña tal cual: se reduce a una rejilla de
-// puntos de un solo color, como la pantalla de un teléfono de los de antes.
-// La escala de grises la hace la TRAMA ORDENADA —cuántos puntos encendidos
-// hay en un trozo—, no el color de cada punto, que solo puede estar o no
-// estar. Es la misma técnica del periódico, y es lo que hace que una imagen
-// de dos colores siga teniendo sombras.
+// puntos sueltos, cada uno con el color medio del trozo que le toca. Entre
+// punto y punto queda aire, y es ese aire el que hace que se vea que la
+// imagen está hecha de piezas en vez de parecer una foto borrosa.
 //
-// Y la trama no está quieta. El umbral se mueve muy despacio, así que los
-// puntos del borde de cada sombra parpadean como los de una pantalla que se
-// refresca. Al acercar el cursor, la rejilla se abre a su alrededor y vuelve
-// a su sitio al retirarlo.
+// Y la rejilla no está quieta. Un puñado de puntos se apaga y se enciende
+// continuamente, como los de una pantalla que se refresca, y abajo se van
+// quedando sueltos hasta que la figura se deshace en la hoja. Al acercar el
+// cursor, los puntos se apartan a su alrededor y vuelven solos al retirarlo.
 
 // LA TRAMA SE MIDE EN COLUMNAS, NO EN PÍXELES. Lo que hace que se reconozca
 // una cara no es lo grande que sea cada punto sino cuántos caben de lado a
@@ -23,27 +21,25 @@ import "./FiguraTramada.css";
 // y en un móvil se convierte en una mancha, porque ahí mide la mitad y le
 // tocan la mitad de puntos. Fijando las columnas, el dibujo es el mismo en
 // todas partes y lo que cambia es el tamaño del punto.
-const COLUMNAS = 200;
+const COLUMNAS = 300;
 // Con topes, que es lo que evita los dos extremos: puntos de un píxel en una
 // pantalla pequeña —ruido— y cuadrados enormes en un monitor grande.
-const CELDA_MIN = 2.2;
-const CELDA_MAX = 4.4;
+const CELDA_MIN = 1.7;
+const CELDA_MAX = 3.1;
 // Lo que ocupa el punto dentro de su celda. El resto es el aire que deja ver
-// que la imagen está hecha de piezas sueltas.
-const RELLENO = 0.78;
+// que la imagen está hecha de piezas sueltas. A color hay que apretarlo más
+// que a una tinta: con mucho aire se cuela el papel entre punto y punto y la
+// foto no parece pixelada, parece desteñida.
+const RELLENO = 0.88;
+
+// A partir de qué opacidad se considera que un punto es parte de la figura.
+// La foto viene recortada y el borde no es limpio: tiene un par de píxeles
+// de transición, y sin este corte la silueta sale rodeada de sucio.
+const RECORTE = 0.28;
 
 // El alcance del cursor y cuánto abre la trama en el centro, los dos en
 // píxeles. El alcance es generoso a propósito: un radio corto se lee como un
 // agujero y lo que se busca es que la imagen respire al pasar por encima.
-// DÓNDE SE PARTE EN DOS LA FOTO Y CON CUÁNTA DUREZA. A dos colores no hay
-// medios tonos: lo que decide si un trozo sale oscuro o claro es dónde se
-// pone la raya. Esta foto es casi toda blanco —la camiseta, el fondo— con una
-// mancha muy oscura, así que la raya va por debajo del medio, a la altura de
-// la piel, y se estira el contraste para que dentro de la mancha quede algo
-// de dibujo en vez de un borrón.
-const CENTRO = 0.6;
-const CONTRASTE = 1.35;
-
 const RADIO = 150;
 const EMPUJE = 34;
 
@@ -71,8 +67,10 @@ const PASO_AZAR = 0.09;
 // Treinta es el suelo: por debajo, el ir y venir del cursor se ve a saltos.
 const FPS = 30;
 
-// La matriz de Bayer de 8 × 8: el orden en que se van encendiendo los puntos
-// dentro de cada cuadrícula. Es la tabla de siempre, normalizada de 0 a 1.
+// La matriz de Bayer de 8 × 8: el orden en que se van apagando los puntos
+// dentro de cada cuadrícula de ocho por ocho. Es la tabla de siempre,
+// normalizada de 0 a 1, y es la que reparte los huecos del desvanecido y del
+// parpadeo en vez de dejarlos caer donde quieran, que se vería como ruido.
 const BAYER = [
   0, 32, 8, 40, 2, 34, 10, 42,
   48, 16, 56, 24, 50, 18, 58, 26,
@@ -118,11 +116,14 @@ export default function FiguraTramada({ src, alt, ancho, alto, className }: Prop
 
     // ── La imagen, reducida a rejilla ──
     // El navegador hace la media de cada trozo al encogerla, que es
-    // exactamente lo que hace falta: un valor de luz y uno de opacidad por
-    // punto. La foto viene recortada, así que lo transparente no se pinta.
+    // exactamente lo que hace falta: un color y una opacidad por punto. La
+    // foto viene recortada, así que lo transparente no se pinta.
     let cols = 0;
     let filas = 0;
-    let luz = new Float32Array(0);
+    // El color de cada punto se guarda ya escrito, no en números. Es el mismo
+    // en todos los fotogramas y montar treinta mil cadenas por fotograma solo
+    // para tirarlas se nota en el reloj.
+    let tono: string[] = [];
     let alfa = new Float32Array(0);
     // Dónde está ahora mismo cada punto respecto a su casilla. No se calcula
     // de cero en cada fotograma: se guarda y se va acercando a donde debería
@@ -159,39 +160,21 @@ export default function FiguraTramada({ src, alt, ancho, alto, className }: Prop
       if (!cc) return;
       cc.drawImage(imagen, 0, 0, cols, filas);
       const d = cc.getImageData(0, 0, cols, filas).data;
-      luz = new Float32Array(cols * filas);
+      tono = new Array(cols * filas);
       alfa = new Float32Array(cols * filas);
       despX = new Float32Array(cols * filas);
       despY = new Float32Array(cols * filas);
       for (let i = 0; i < cols * filas; i++) {
         const p = i * 4;
-        // Luz percibida, no media de canales: el ojo ve el verde mucho más
-        // que el azul, y con la media una camiseta azul oscuro y una roja
-        // del mismo valor salían iguales.
-        luz[i] = (0.2126 * d[p] + 0.7152 * d[p + 1] + 0.0722 * d[p + 2]) / 255;
-        alfa[i] = d[p + 3] / 255;
+        const a = d[p + 3] / 255;
+        alfa[i] = a;
+        // Los puntos de fuera de la figura ni se guardan: son más de la mitad
+        // de la rejilla y no se pintan nunca.
+        if (a < RECORTE) continue;
+        tono[i] = `rgb(${d[p]},${d[p + 1]},${d[p + 2]})`;
       }
       listo = true;
     };
-
-    // ── El color, del tema ──
-    // La tinta es la del texto y el papel el del sitio. En tema oscuro el
-    // papel es casi negro, así que la figura se dibuja al revés: los puntos
-    // van donde la foto tiene luz, no donde tiene sombra. Sin esto, en
-    // oscuro la cara salía en negativo.
-    let tinta = "#1C1A16";
-    let invertir = false;
-    const leerColores = () => {
-      tinta = getComputedStyle(canvas).color;
-      const fondo = getComputedStyle(document.body).backgroundColor;
-      const m = fondo.match(/\d+(\.\d+)?/g);
-      if (!m) return;
-      const l = (0.2126 * +m[0] + 0.7152 * +m[1] + 0.0722 * +m[2]) / 255;
-      invertir = l < 0.5;
-    };
-    leerColores();
-    const vigiaTema = new MutationObserver(leerColores);
-    vigiaTema.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
     // ── El cursor ──
     // Se guarda a dónde apunta y con cuánta fuerza, y la fuerza sube y baja
@@ -249,7 +232,6 @@ export default function FiguraTramada({ src, alt, ancho, alto, className }: Prop
       const t = quieto ? 0 : ahora / 1000;
 
       ctx.clearRect(0, 0, anchoCss, altoCss);
-      ctx.fillStyle = tinta;
 
       const fuerza = raton.fuerza;
       // Mientras quede algún punto fuera de su casilla hay que seguir
@@ -262,7 +244,7 @@ export default function FiguraTramada({ src, alt, ancho, alto, className }: Prop
         for (let c = 0; c < cols; c++) {
           const i = r * cols + c;
           const a = alfa[i];
-          if (a < 0.28) continue;
+          if (a < RECORTE) continue;
 
           // EL EMPUJÓN DEL CURSOR SE CALCULA ANTES DE DECIDIR SI EL PUNTO SE
           // PINTA. Con la trama temblando, un punto se enciende y se apaga
@@ -301,25 +283,27 @@ export default function FiguraTramada({ src, alt, ancho, alto, className }: Prop
             despY[i] += (objY - despY[i]) * paso;
           }
 
-          // EL DESVANECIDO DE ABAJO, HECHO CON LA TRAMA Y NO CON UNA MÁSCARA.
-          // El recorte termina en un corte recto y flotando en el papel eso
-          // se lee como un error. Aclarando el último quinto, los puntos se
-          // van quedando sueltos y la figura se deshace en la hoja, que es
-          // lo que hacía antes el degradado de la máscara. Con transparencia
-          // no se puede: un punto a medio gas ya no es de un solo color.
+          // EL DESVANECIDO DE ABAJO, HECHO QUITANDO PUNTOS Y NO CON UNA
+          // MÁSCARA. El recorte termina en un corte recto y flotando en el
+          // papel eso se lee como un error. En el último quinto se van
+          // apagando puntos repartidos por la matriz, así que la figura se
+          // deshace en la hoja, que es lo que hacía antes el degradado. Bajar
+          // la opacidad en vez de quitarlos daría una niebla, no piezas.
           const y = r / filas;
           const difumina = y > 0.8 ? (y - 0.8) / 0.2 : 0;
 
-          // EL CONTRASTE, ESTIRADO ALREDEDOR DE LA PIEL. Ver CENTRO y CONTRASTE.
-          let v = invertir ? 1 - luz[i] : luz[i];
-          v = (v - CENTRO) * CONTRASTE + 0.5;
-          v = v + difumina + (1 - a) * 0.7;
+          // Y UN PUÑADO DE PUNTOS QUE VA Y VIENE, para que la imagen respire
+          // como una pantalla que se refresca en vez de quedarse clavada.
+          // CADA UNO CON SU PROPIO COMPÁS: con la fase atada a la posición se
+          // veían franjas diagonales barriendo la cara, y a color un punto
+          // apagado no es una sombra, es papel, así que se notaba mucho. Son
+          // pocos a la vez, repartidos y sin dibujar nada.
+          const temblor = quieto ? 0 : Math.max(0, Math.sin(t * 1.6 + azarFijo(c, r) * 6.28)) * 0.012;
 
-          // El umbral se mueve despacio y por franjas diagonales: es lo que
-          // hace que la trama tiemble como una pantalla vieja en vez de
-          // quedarse clavada.
-          const temblor = quieto ? 0 : Math.sin(t * 1.6 + (c + r) * 0.22) * 0.045;
-          if (v + temblor > BAYER[(r & 7) * 8 + (c & 7)]) continue;
+          // Cuánto se apaga este punto: lo que le toque del desvanecido, lo
+          // que le falte de opacidad en el borde del recorte y el temblor.
+          const apagar = difumina + (1 - a) * 0.8 + temblor;
+          if (apagar > BAYER[(r & 7) * 8 + (c & 7)]) continue;
 
           let x = c * celda;
           let yy = r * celda;
@@ -336,6 +320,7 @@ export default function FiguraTramada({ src, alt, ancho, alto, className }: Prop
             lado += Math.min(1, (Math.abs(ex) + Math.abs(ey)) / EMPUJE) * celda * 0.6;
           }
 
+          ctx.fillStyle = tono[i];
           ctx.fillRect(x, yy, lado, lado);
         }
       }
@@ -362,7 +347,6 @@ export default function FiguraTramada({ src, alt, ancho, alto, className }: Prop
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
-      vigiaTema.disconnect();
       envoltorio.removeEventListener("pointermove", alMover);
       envoltorio.removeEventListener("pointerleave", alSalir);
     };

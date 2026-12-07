@@ -19,10 +19,10 @@
   visibility: hidden;
 }
 /* Y CON LA TRAMA PUESTA SE VAN LA SOMBRA Y LA MÁSCARA que lleva .sm-foto.
-   La sombra, porque una imagen de un solo color no proyecta un borrón suave
-   sin dejar de ser de un solo color —y porque recalcularla sobre un lienzo
-   que se repinta sale caro—. La máscara, porque el desvanecido de abajo lo
-   hace ya la propia trama aclarando el último quinto. */
+   La sombra, porque recalcular un borrón suave sobre un lienzo que se
+   repinta treinta veces por segundo sale caro y encima emborrona justo lo
+   que se busca, que son piezas con el canto limpio. La máscara, porque el
+   desvanecido de abajo lo hace ya la propia rejilla quitando puntos. */
 .figura-tramada:has(> img[data-oculta]) {
   filter: none;
   -webkit-mask-image: none;
@@ -34,7 +34,4 @@
   width: 100%;
   height: 100%;
   display: block;
-  /* El lienzo se pinta con el color del texto, así que lo hereda de aquí y
-     cambia solo con el tema. */
-  color: var(--foreground);
 }
