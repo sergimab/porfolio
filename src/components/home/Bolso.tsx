@@ -147,13 +147,30 @@ export default function Bolso() {
     }
   }, [colocar]);
 
+  // CERRADO HASTA EL FINAL DE LA CARTA. El bolso es el pie del pase y está a
+  // la vista desde el primer apartado, pero mientras quede carta por leer no
+  // se le puede meter mano: en el teléfono, arrastrar una cosa es el mismo
+  // gesto que pasar de apartado, y el bolso se lo quedaba —el dedo movía una
+  // zapatilla y la carta se paraba en seco—. Al llegar al último apartado ya
+  // no hay nada que pasar y se suelta.
+  //
+  // Se pregunta al pase y no a un estado propio: quien lleva la cuenta es él
+  // y esto corre en cada fotograma de scroll. Donde no hay pase —quien pide
+  // menos movimiento, o el bolso puesto en cualquier otro sitio— no hay nada
+  // que esperar y el bolso va suelto desde el principio.
+  const cerrado = useCallback(() => {
+    const pista = escena.current?.closest<HTMLElement>(".cp-pista[data-pase]");
+    if (!pista) return false;
+    return !pista.querySelector<HTMLElement>(".cp-escena")?.dataset.fin;
+  }, []);
+
   // EL ARRASTRE. Con eventos de puntero y no de ratón: así el dedo, el lápiz y
   // el ratón entran por la misma puerta y no hay que escribir el mismo código
   // tres veces.
   const alAgarrar = (e: React.PointerEvent<HTMLElement>, id: string) => {
     const raiz = escena.current;
     const el = e.currentTarget;
-    if (!raiz) return;
+    if (!raiz || cerrado()) return;
 
     const caja = raiz.getBoundingClientRect();
     const sitio = sitios.current.get(id);
@@ -202,7 +219,7 @@ export default function Bolso() {
       ArrowDown: [0, PASO_TECLA],
     };
     const paso = flechas[e.key];
-    if (!paso) return;
+    if (!paso || cerrado()) return;
     e.preventDefault();
     const sitio = sitios.current.get(id);
     const caja = escena.current?.getBoundingClientRect();

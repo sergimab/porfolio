@@ -127,6 +127,10 @@ function TituloTramo({ es, en }: { es: string; en: string }) {
   );
 }
 
+/** De aquí para abajo la presentación deja de ser una tarjeta del pase y se
+ *  queda puesta arriba. Es el mismo corte que usa el CSS del pase. */
+const SOLO_ESTRECHO = "(max-width: 900px)";
+
 function saludo(hora: number) {
   if (hora >= 6 && hora < 14) return { es: "Buenos días!", en: "Good morning!" };
   if (hora >= 14 && hora < 21) return { es: "Buenas tardes!", en: "Good afternoon!" };
@@ -140,23 +144,115 @@ export default function SobreMi() {
   // solo al cargar. Hasta entonces, el título va vacío pero ocupando su sitio,
   // así que no hay salto.
   const [hora, setHora] = useState<number | null>(null);
-  // La rueda se puede parar: hay quien no quiere movimiento en pantalla
-  // mientras lee, y el botón aparece al pasar por encima de la foto.
-  const [pausado, setPausado] = useState(false);
+
+  // EN EL TELÉFONO LA PRESENTACIÓN NO PASA, SE QUEDA. Allí la pantalla da
+  // para poco y la carta arrancaba con una tarjeta entera de saludo que había
+  // que pasar antes de leer nada: el primer apartado quedaba a una rueda de
+  // distancia y no se intuía que hubiera más. Así el saludo y la
+  // presentación están puestos desde el principio —arriba del todo, con los
+  // retratos al lado— y lo que se releva debajo son solo los apartados.
+  // En escritorio no hace falta: ahí la presentación es una tarjeta más
+  // porque sobra sitio y el pase se ve entero.
+  const [estrecho, setEstrecho] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(SOLO_ESTRECHO);
+    const mirar = () => setEstrecho(mq.matches);
+    mirar();
+    mq.addEventListener("change", mirar);
+    return () => mq.removeEventListener("change", mirar);
+  }, []);
 
   useEffect(() => setHora(new Date().getHours()), []);
 
   useEffect(() => {
     // Quien pide menos movimiento se queda con un solo retrato, quieto. Una
     // cara cambiando cada segundo es justo lo que molesta a quien lo pide.
-    if (pausado) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = setInterval(
       () => setRetrato((i) => (i + 1) % RETRATOS.length),
       CADENCIA_RETRATO
     );
     return () => clearInterval(id);
-  }, [pausado]);
+  }, []);
+
+  // LA PRESENTACIÓN. Las mismas tres piezas en los dos sitios —saludo,
+  // retratos y texto—; lo único que cambia es si van de tarjeta o de
+  // cabecera, y de colocarlas se encarga el CSS con sus áreas.
+  const presentacion = (
+    <div className="sobremi-cabecera">
+      {/* EL SALUDO, SEGÚN LA HORA DE QUIEN MIRA. Va el primero de todo: es
+          lo que una carta dice antes de presentarse. El renglón está
+          reservado desde el principio aunque el saludo todavía no esté
+          —hace falta el reloj del visitante, que no se sabe hasta estar en
+          el navegador—, así que nada da un salto al aparecer.
+          Va envuelto porque el cuerpo de la letra se mide contra el ancho
+          de SU columna, que no es la del texto de debajo. */}
+      <div className="sobremi-saludo">
+        <h2 className="sobremi-titulo">
+          {hora === null ? null : (
+            <DropcapTitle es={saludo(hora).es} en={saludo(hora).en} />
+          )}
+        </h2>
+      </div>
+
+      <div className="sobremi-foto">
+        {/* Los tres retratos, uno encima de otro y turnándose. Se pintan
+            los tres a la vez y solo cambia cuál se ve: cambiando el `src`
+            de uno solo, la primera vuelta iría a tirones porque cada
+            archivo llegaría cuando le tocase. */}
+        {RETRATOS.map((src, i) => (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            key={src}
+            className={`sobremi-capa es-retrato${i === retrato ? " es-visible" : ""}`}
+            src={src}
+            /* Solo el primero se nombra: son la misma persona y leer tres
+               veces la misma descripción no añade nada. */
+            alt={i === 0 ? "Sergio, de frente, con gafas" : ""}
+            aria-hidden={i === 0 ? undefined : true}
+          />
+        ))}
+      </div>
+
+      <div className="sobremi-presentacion">
+        {/* LA ENTRADA. Es lo único que va sin rótulo: la presentación no
+            necesita que nadie la anuncie, y poniéndole uno la carta
+            empezaba con dos títulos seguidos. */}
+        <p className="sobremi-entrada">
+          <LangText es="Hola, soy **Sergio**." en="Hi, I'm **Sergio**." />
+        </p>
+        <p className="sobremi-lema">
+          <LangText
+            es="Diseñador gráfico formado en la ESD Madrid, curioso por defecto y con facilidad para liarme a probar cosas nuevas."
+            en="Graphic designer trained at ESD Madrid, curious by default and quick to get caught up trying something new."
+          />
+        </p>
+      </div>
+    </div>
+  );
+
+  const tramos = TRAMOS.map((t) => ({
+    id: t.id,
+    contenido: (
+      <div className="sm-tramo">
+        <TituloTramo es={t.titulo.es} en={t.titulo.en} />
+        <div className="sm-tramo-texto">
+          <p>
+            <LangText es={t.cuerpo.es} en={t.cuerpo.en} />
+          </p>
+          {/* El cierre es la única parte de la carta que PIDE algo, así que
+              la petición es un enlace y no una indicación de dónde mirar. */}
+          {t.id === "hablamos" && (
+            <p className="sm-tramo-remate">
+              <Link className="sobremi-cierre" href="/contacto">
+                <LangText es="¡contacta conmigo!" en="get in touch!" />
+              </Link>
+            </p>
+          )}
+        </div>
+      </div>
+    ),
+  }));
 
   return (
     <div className="sobremi">
@@ -167,118 +263,14 @@ export default function SobreMi() {
           Las tarjetas se montan aquí y no allí porque allí no sabe nada de
           esta carta: es solo el mecanismo de pasarlas. */}
       <CartaPase
-        tarjetas={[
-          {
-            id: "presentacion",
-            contenido: (
-              <div className="sobremi-cabecera">
-            {/* Toda la foto para y arranca la rueda. El botón de la esquina sigue
-                estando —es lo que se ve y lo que responde al teclado—, pero el blanco
-                de pulsación es la imagen entera, que es lo que la mano espera cuando
-                hay algo moviéndose delante. */}
-            <div className="sobremi-foto" onClick={() => setPausado(p => !p)}>
-              {/* Los tres retratos, uno encima de otro y turnándose con un fundido.
-                  Se pintan los tres a la vez y solo cambia cuál se ve: cambiando el
-                  `src` de uno solo, la primera vuelta iría a tirones porque cada
-                  archivo llegaría cuando le tocase. */}
-              {RETRATOS.map((src, i) => (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  key={src}
-                  className={`sobremi-capa es-retrato${i === retrato ? " es-visible" : ""}`}
-                  src={src}
-                  /* Solo el primero se nombra: son la misma persona y leer tres
-                     veces la misma descripción no añade nada. */
-                  alt={i === 0 ? "Sergio, de frente, con gafas" : ""}
-                  aria-hidden={i === 0 ? undefined : true}
-                />
-              ))}
-
-              {/* El botón asoma al pasar por encima de la foto, y se queda a la vista
-                  mientras está parada, que si no no habría manera de volver a
-                  arrancarla. */}
-              <button
-                type="button"
-                className={`sobremi-pausa${pausado ? " es-pausado" : ""}`}
-                onClick={(e) => {
-                  // Sin esto el clic contaría dos veces —aquí y en la foto— y se
-                  // quedaría todo igual.
-                  e.stopPropagation();
-                  setPausado((p) => !p);
-                }}
-                aria-pressed={pausado}
-                aria-label={pausado ? "Reanudar los gestos" : "Parar los gestos"}
-              >
-                <span className="sobremi-pausa-texto">
-                  {pausado ? "Reanudar" : "Parar"}
-                </span>
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  {pausado ? (
-                    <path d="M9 6.5 L18 12 L9 17.5 Z" fill="currentColor" />
-                  ) : (
-                    <>
-                      <rect x="8.5" y="7" width="2.5" height="10" fill="currentColor" />
-                      <rect x="13" y="7" width="2.5" height="10" fill="currentColor" />
-                    </>
-                  )}
-                </svg>
-              </button>
-            </div>
-                <div className="sobremi-presentacion">
-                {/* EL SALUDO, SEGÚN LA HORA DE QUIEN MIRA. Va el primero de
-                    todo: es lo que una carta dice antes de presentarse. El
-                    renglón está reservado desde el principio aunque el
-                    saludo todavía no esté —hace falta el reloj del
-                    visitante, que no se sabe hasta estar en el navegador—,
-                    así que la tarjeta no da ningún salto al aparecer. */}
-                <h2 className="sobremi-titulo">
-                  {hora === null ? null : (
-                    <DropcapTitle es={saludo(hora).es} en={saludo(hora).en} />
-                  )}
-                </h2>
-                {/* LA ENTRADA. Es lo único que va sin rótulo: la presentación no
-                    necesita que nadie la anuncie, y poniéndole uno la carta empezaba
-                    con dos títulos seguidos. */}
-                <p className="sobremi-entrada">
-                  <LangText
-                    es="Hola, soy **Sergio**."
-                    en="Hi, I'm **Sergio**."
-                  />
-                </p>
-                <p className="sobremi-lema">
-                  <LangText
-                    es="Diseñador gráfico formado en la ESD Madrid, curioso por defecto y con facilidad para liarme a probar cosas nuevas."
-                    en="Graphic designer trained at ESD Madrid, curious by default and quick to get caught up trying something new."
-                  />
-                </p>
-                </div>
-              </div>
-            ),
-          },
-          ...TRAMOS.map((t) => ({
-            id: t.id,
-            contenido: (
-              <div className="sm-tramo">
-                <TituloTramo es={t.titulo.es} en={t.titulo.en} />
-                <div className="sm-tramo-texto">
-                  <p>
-                    <LangText es={t.cuerpo.es} en={t.cuerpo.en} />
-                  </p>
-                  {/* El cierre es la única parte de la carta que PIDE algo,
-                      así que la petición es un enlace y no una indicación
-                      de dónde mirar. */}
-                  {t.id === "hablamos" && (
-                    <p className="sm-tramo-remate">
-                      <Link className="sobremi-cierre" href="/contacto">
-                        <LangText es="¡contacta conmigo!" en="get in touch!" />
-                      </Link>
-                    </p>
-                  )}
-                </div>
-              </div>
-            ),
-          })),
-        ]}
+        /* En estrecho, la presentación se queda arriba y el pase solo
+           releva los apartados; en ancho es una tarjeta más. */
+        cabecera={estrecho ? presentacion : undefined}
+        tarjetas={
+          estrecho
+            ? tramos
+            : [{ id: "presentacion", contenido: presentacion }, ...tramos]
+        }
         /* EL BOLSO VA DE PIE DEL PASE y no detrás: así está a la vista
            desde la primera tarjeta, se puede coger un objeto mientras se
            lee, y la pantalla no se queda medio vacía con un párrafo corto.

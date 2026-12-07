@@ -20,22 +20,42 @@
    foto ya no flota dentro del texto: la carta son tramos de dos columnas y
    un flotante en medio les estrechaba la primera fila y descuadraba las
    columnas de las demás. Aquí presenta y deja paso. */
+/* SON TRES PIEZAS Y UNA REJILLA CON ÁREAS, y no dos columnas sin más. Las
+   mismas tres —saludo, retratos y texto— se colocan de una manera en
+   escritorio y de otra en el teléfono, y con áreas eso es cambiar el dibujo
+   y nada más: el orden del HTML es el de leerlas y no tiene que pelearse con
+   el de verlas. */
 .sobremi-cabecera {
   display: grid;
   /* El mismo reparto que los apartados, para que la primera tarjeta y las
      otras cinco caigan en la misma retícula: la foto ocupa la columna del
      título y la presentación la del texto. */
   grid-template-columns: 1fr 1.15fr;
+  grid-template-areas:
+    "foto saludo"
+    "foto texto";
+  /* A LO QUE OCUPEN, y el hueco que sobre repartido por el `align-content`.
+     Con la primera fila en `1fr`, la foto —que cruza las dos— le pasaba su
+     alto entero a esa fila y la cabecera medía casi el doble de lo que hay
+     dentro: un palmo de aire entre el saludo y la presentación. */
+  grid-template-rows: auto auto;
   gap: clamp(26px, 3.6vw, 60px);
-  align-items: start;
   width: 100%;
   /* El alto de la tarjeta, que es el de la más larga de las seis: así la
      foto y la presentación se reparten ese alto en vez de amontonarse
      arriba cuando la tarjeta es de las cortas. */
   height: 100%;
-  grid-template-rows: minmax(0, 1fr);
+  align-content: center;
   align-items: center;
 }
+/* El saludo y el texto, pegados el uno al otro: son la misma pieza partida
+   en dos para que en el teléfono el saludo pueda irse al lado de la foto.
+   El hueco de la rejilla es el que separa la foto de la columna, no estos
+   dos renglones. */
+.sobremi-saludo { grid-area: saludo; align-self: end; }
+.sobremi-presentacion { grid-area: texto; align-self: start; }
+.sobremi-cabecera > .sobremi-foto { grid-area: foto; }
+.sobremi-cabecera { row-gap: 0; column-gap: clamp(26px, 3.6vw, 60px); }
 
 .sobremi-foto {
   /* CENTRADA EN SU HUECO Y CON TOPE. El alto de la caja lo manda ahora la
@@ -57,7 +77,6 @@
      según el retrato. */
   aspect-ratio: 975 / 1200;
   position: relative;
-  cursor: pointer;
   border-radius: var(--r-caja);
   /* Suelo de recorte. Las figuras se salen por arriba y por los lados a la
      vista, pero por debajo no asoma nada: la máscara se estira 300 % hacia los
@@ -80,81 +99,12 @@
   display: block;
 }
 
-/* El marco, dibujado ENCIMA de las capas y no como borde de la caja. Un borde
-   normal lo pinta el navegador por debajo de lo que hay dentro, así que las
-   figuras que se salen por los lados lo cruzaban y se lo comían. Aquí va como
-   una tapa por delante: mismo hilo que las cajas del sitio, y las figuras pasan
-   por detrás. */
-.sobremi-foto::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  /* Por delante también del botón: sus lados de fuera —el derecho y el de
-     abajo— son el borde de la foto, y si el botón se pintara encima ese tramo
-     del marco desaparecería. */
-  z-index: 4;
-  border: 1px solid var(--foreground);
-  border-radius: inherit;
-  pointer-events: none;
-}
-/* El botón de parar, abajo a la derecha de la foto. Es la misma pieza que el de
-   las flechas de las cápsulas, girada a la otra punta: un mordisco en la
-   esquina, que por fuera sigue el redondeo de la foto y por dentro dobla al
-   revés. Aparece al pasar por encima de la foto y se queda fijo mientras está
-   parada. Está siempre a la vista: un botón que solo aparece al pasar por
-   encima no existe para quien no usa ratón, y este es justo el que hace falta
-   cuando el movimiento molesta. */
-.sobremi-pausa {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  height: 46px;
-  padding: 0 13px;
-  border: 0;
-  border-top: 1px solid var(--foreground);
-  border-left: 1px solid var(--foreground);
-  border-radius: var(--r-pieza) 0 var(--r-pieza) 0;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: inherit;
-  font-size: 13px;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s;
-}
-.sobremi-pausa svg {
-  width: 21px;
-  height: 21px;
-  flex: 0 0 auto;
-}
-/* El nombre se despliega al pasar por encima del botón, como en el de las
-   flechas. El hueco lo pone él al abrirse, no un `gap` fijo: con `gap`, el
-   botón cerrado arrastraría ese espacio y el icono quedaría descentrado. */
-.sobremi-pausa-texto {
-  max-width: 0;
-  margin-right: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  opacity: 0;
-  transition: max-width 0.25s, margin-right 0.25s, opacity 0.2s;
-}
-.sobremi-pausa:hover,
-.sobremi-pausa:focus-visible {
-  background: var(--foreground);
-  color: var(--background);
-}
-/* Igual que el botón de las flechas: el nombre solo se despliega donde hay
-   ratón. En táctil se quedaba abierto después de pulsarlo. */
-@media (hover: hover) {
-  .sobremi-pausa:hover .sobremi-pausa-texto,
-  .sobremi-pausa:focus-visible .sobremi-pausa-texto {
-    max-width: 120px;
-    margin-right: 9px;
-    opacity: 1;
-  }
-}
+/* SIN MARCO Y SIN BOTÓN. La foto iba dentro de un hilo del mismo grosor que
+   las cajas del sitio y llevaba un botón de parar en la esquina. Los dos se
+   han ido: el marco encerraba unas figuras que están hechas justo para
+   salirse, y el botón era un mando de más para una rueda de tres caras que
+   nadie estaba mirando tanto rato. Quien pide menos movimiento sigue
+   atendido, que la rueda ni siquiera arranca para esa gente. */
 /* Las dos capas de la foto llenan la casilla. El redondeo va en ellas y no en
    la caja: si lo llevara la caja habría que recortar lo que se sale, y entonces
    las figuras se cortarían en el borde, que es justo lo que no se quiere. */
@@ -224,6 +174,7 @@
    siendo el mismo, y «buenas noches» se partía en dos renglones con la
    capitular montada encima. Midiendo contra la columna —`cqw`— el saludo
    vale lo mismo en cualquier pantalla, con zoom o sin él. */
+.sobremi-saludo,
 .sobremi-presentacion {
   container-type: inline-size;
   min-width: 0;
@@ -389,36 +340,57 @@
 
 /* ══ Estrecho ═══════════════════════════════════════════════════════════ */
 @media (max-width: 900px) {
-  /* La cabecera se apila: la foto encima y la presentación debajo. Al lado,
-     en una columna de móvil, la foto se quedaba en un sello y la
-     presentación en renglones de tres palabras. */
+  /* EL SALUDO AL LADO DE LOS RETRATOS, Y EL TEXTO DEBAJO DE LOS DOS. La
+     foto iba encima de todo, a lo ancho de media pantalla, y entre ella y
+     el saludo se comían la primera pantalla entera: la carta empezaba
+     fuera de la vista. Puestos en la misma fila —el saludo ocupa un
+     renglón y la foto es cuadrada— esa fila mide lo que la foto y ya no
+     hay dos alturas que sumar.
+     Este es además el corte en el que la presentación deja de ser una
+     tarjeta y se queda puesta arriba (ver SOLO_ESTRECHO en SobreMi.tsx),
+     así que de aquí para abajo comparte pantalla con el apartado de turno
+     y con el bolso: ya no puede ocupar lo que quiera. */
   .sobremi-cabecera {
-    grid-template-columns: 1fr;
-    /* Y las filas a lo que ocupen: la de arriba tenía medida propia para
-       que la foto pudiera medirse contra ella, y apilados eso le daba a la
-       foto todo el hueco libre y dejaba un palmo entre ella y el saludo. */
-    grid-template-rows: auto auto;
-    gap: 18px;
+    grid-template-columns: minmax(0, 1fr) 34%;
+    grid-template-areas:
+      "saludo foto"
+      "texto  texto";
+    column-gap: 16px;
+    row-gap: 12px;
+    height: auto;
   }
-  /* Y la foto no a todo el ancho: a esa talla, en un teléfono, el retrato
-     ocupa media pantalla de alto y la carta empieza fuera de la vista. */
-  /* Y en una columna de móvil vuelve a mandar el ancho: la foto va encima
-     del texto y no a su lado, así que el alto de la tarjeta es de los dos
-     y no suyo. */
+  /* El saludo, abajo del todo de su casilla: así se apoya en la misma
+     línea en la que acaba la foto y los dos se leen como una fila y no
+     como dos cosas flotando a distinta altura. */
+  .sobremi-saludo { align-self: end; }
+  /* Y la foto a lo que le da su columna, que ya es una tajada y no media
+     pantalla. */
   .sobremi-foto {
-    width: 62%;
+    width: 100%;
     max-width: none;
-    justify-self: start;
+    justify-self: end;
   }
+  /* Y TODO UN PUNTO MÁS PEQUEÑO. La presentación ya no se pasa sola, y a
+     su tamaño de tarjeta se comía al apartado y al bolso. */
+  .sobremi-entrada { font-size: clamp(19px, 2.4vw, 22px); margin-bottom: 4px; }
+  .sobremi-lema { font-size: 13.5px; line-height: 1.45; }
 
   /* Y LOS TRAMOS SE APILAN TAMBIÉN: título arriba, párrafo debajo. Dos
      columnas en 375 px dejaban el título en una palabra por renglón. */
   .sm-tramo {
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 10px;
+  }
+  .sm-tramo-titulo {
+    font-size: clamp(27px, 7.4vw, 40px);
   }
   .sm-tramo-texto {
     padding-top: 0;
+    font-size: 14px;
+    /* Los renglones, más juntos que en escritorio. El apartado comparte
+       pantalla con la presentación y con el bolso, y el interlineado
+       holgado era medio apartado de alto en puro aire. */
+    line-height: 1.45;
   }
 
   .sobremi-titulo { min-height: 0; margin-bottom: 6px; }
@@ -430,15 +402,19 @@
    lo primero que sobra: a su tamaño normal empujaba al saludo y a la
    presentación contra el borde. */
 @media (max-height: 760px) {
-  .sobremi-foto {
-    width: 44%;
-    max-width: none;
-  }
   .sobremi-cabecera {
-    gap: 12px;
+    row-gap: 10px;
   }
   .sobremi-titulo {
     min-height: 0;
+  }
+}
+/* Y si además es estrecha, la foto se encoge en su columna: ahí el alto es
+   lo que falta, y la foto es cuadrada, así que recortarle el ancho es
+   recortarle el alto. */
+@media (max-width: 900px) and (max-height: 760px) {
+  .sobremi-cabecera {
+    grid-template-columns: minmax(0, 1fr) 30%;
   }
 }
 

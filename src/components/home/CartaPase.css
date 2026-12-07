@@ -79,11 +79,61 @@
   min-width: 0;
 }
 
+/* LA CABECERA, encima de las tarjetas y dentro de su misma mancha. Lo que
+   se presenta una vez y no pasa; debajo se relevan los apartados.
+   Lleva una raya por debajo —un hilo del grosor de las cajas del sitio— que
+   es lo que dice que arriba y abajo son dos cosas: sin ella, el apartado de
+   turno parecía la continuación del párrafo de la presentación. */
+.cp-cabecera {
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--foreground);
+  /* A un tercio: es un hilo de separación, no un marco. */
+  border-color: color-mix(in srgb, var(--foreground) 30%, transparent);
+}
+
+/* CON CABECERA PUESTA, LA PANTALLA SE REPARTE DE OTRA MANERA, y eso no es
+   cosa del ancho sino de que haya cabecera: lo que está arriba todo el rato
+   se paga en cada apartado y en el bolso. Se pregunta por ella y no por una
+   medida de pantalla para que las dos cosas no puedan descompasarse nunca
+   —el corte en el que la presentación se sale del pase está en SobreMi.tsx,
+   y aquí no hace falta saberlo—. */
+.cp-escena:has(.cp-cabecera) .cp-cabecera {
+  padding-bottom: 11px;
+  margin-bottom: 11px;
+}
+.cp-escena:has(.cp-cabecera) .cp-cuenta {
+  margin-top: 12px;
+}
+/* EL BLOQUE CEDE ANTES QUE EL PIE. Sin cabecera el bloque mide lo suyo y lo
+   que sobra se reparte; con ella no sobra nada, y con el alto clavado era
+   el bolso el que se quedaba aplastado hasta desaparecer. Ahora encoge el
+   de arriba, que es el que tiene de dónde: las tarjetas van centradas en su
+   caja y pierden aire antes que letra. */
+.cp-escena:has(.cp-cabecera) .cp-bloque {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+/* Y EL BOLSO, A LA TAJADA QUE QUEDA. Sigue siendo una franja reconocible
+   —el saco y las cosas encima—, que es lo que hace falta para que se vea
+   que ahí abajo hay algo con lo que jugar cuando se acabe la carta. */
+.cp-escena:has(.cp-cabecera) .cp-pie {
+  height: clamp(96px, 16vh, 160px);
+}
+
 /* LA CAJA DE LAS TARJETAS. Rejilla de una sola casilla: las seis van
    dentro de ella, así que mide lo que la más alta y ninguna se sale. */
 .cp-marco {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+}
+/* CON CABECERA, EL RECORTE SE MUDA AQUÍ. La que se va sube setenta píxeles
+   para esconderse por el filo de arriba del bloque, y con una cabecera
+   puesta ese filo ya no está encima de ella: la tarjeta saliente cruzaba
+   por delante del saludo. Recortando el marco, se esconde bajo la raya de
+   la cabecera, que es donde ahora empieza el pase. */
+.cp-cabecera ~ .cp-marco {
+  overflow: clip;
 }
 
 /* CADA TARJETA, en la misma casilla de la rejilla: todas ocupan el mismo
@@ -244,6 +294,21 @@
   margin-top: 0;
   padding-top: 0;
 }
+/* EL PIE, CERRADO MIENTRAS QUEDA CARTA. Ver `cerrado()` en Bolso.tsx: allí
+   se cierra el arrastre, y aquí se quita lo que invitaba a hacerlo. Lo
+   importante de verdad es el `touch-action`: las cosas del bolso lo llevan
+   en `none` para que el dedo las arrastre, y eso le come el gesto al scroll
+   justo en la mitad de abajo de la pantalla, que en un teléfono es por donde
+   se pasa la carta. Devuelto a `auto`, el dedo pasa por encima del bolso y
+   la carta sigue. */
+.cp-pista[data-pase] .cp-escena:not([data-fin]) .bolso-cosa {
+  touch-action: auto;
+  cursor: default;
+}
+.cp-pista[data-pase] .cp-escena:not([data-fin]) .bolso-cosa:hover {
+  scale: 1;
+}
+
 .cp-pie .bolso-escena {
   /* DE FILO A FILO Y CON EL ALTO DEL PIE. Antes sacaba su ancho de su alto
      y quedaba una mesa estrecha en mitad de la pantalla con las cosas
@@ -270,14 +335,14 @@
      lados y un margen gordo se comía el ancho de lectura. */
   .cp-bloque,
   .cp-pie {
-    --cp-colchon: 14px;
+    --cp-colchon: 12px;
   }
   /* El pie, más bajo que en grande. En un teléfono la tarjeta es una
      columna —la foto encima del texto y no a su lado—, así que necesita
      bastante más alto que en escritorio; dejándole al bolso la misma
      tajada, el texto no cabía y se salía por encima de las rayas. */
   .cp-pie {
-    height: clamp(140px, 24vh, 220px);
+    height: clamp(118px, 20vh, 190px);
   }
   .cp-raya { width: 16px; }
   .cp-escena[data-tarjeta="0"] .cp-raya[data-indice="0"],

@@ -34,9 +34,13 @@ export type Tarjeta = {
 
 export default function CartaPase({
   tarjetas,
+  cabecera,
   pie,
 }: {
   tarjetas: Tarjeta[];
+  /** Lo que se queda ARRIBA, encima de las tarjetas y sin pasar con ellas.
+   *  En el teléfono la presentación va aquí: ver SobreMi.tsx. */
+  cabecera?: React.ReactNode;
   /** Lo que se queda abajo, a la vista durante todo el pase. */
   pie?: React.ReactNode;
 }) {
@@ -101,6 +105,15 @@ export default function CartaPase({
       // Solo escribir, que es la regla del latido compartido. Ver vaiven.ts.
       e.dataset.tarjeta = String(toca);
 
+      // Y SI SE HA LLEGADO AL FINAL DE LA CARTA. Lo de abajo —el bolso— no
+      // se puede tocar mientras quedan apartados por leer: arrastrando una
+      // cosa con el dedo, el gesto se lo come el bolso y la carta deja de
+      // pasar, que es justo lo contrario de lo que esta pantalla pide
+      // mientras hay texto que ver. Al llegar al último apartado ya no hay
+      // nada que pasar y el bolso se suelta.
+      if (toca === total - 1) e.dataset.fin = "si";
+      else delete e.dataset.fin;
+
       // Y A CADA TARJETA, SI YA PASÓ O SI AÚN NO HA LLEGADO. Es lo que le da
       // dirección al relevo: la que se va sube y se esconde por arriba, bajo
       // la cabecera, y la que entra llega desde abajo. En CSS esto no se
@@ -135,6 +148,11 @@ export default function CartaPase({
             la caja, entre la caja y el pie, y debajo del pie. Lo reparte el
             propio CSS, ver `space-evenly` en CartaPase.css. */}
         <div className="cp-bloque">
+          {/* LA CABECERA, QUE NO PASA. Va dentro de la misma mancha que las
+              tarjetas y encima de ellas: lo que se presenta una vez y se
+              queda, mientras debajo se van relevando los apartados. */}
+          {cabecera ? <div className="cp-cabecera">{cabecera}</div> : null}
+
           {/* LA CAJA MIDE LO QUE LA TARJETA MÁS ALTA DE LAS SEIS, y eso no
               hay que calcularlo: las seis van en la misma casilla de una
               rejilla, y una casilla mide lo que el mayor de los que están
