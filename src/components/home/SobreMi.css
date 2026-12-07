@@ -108,43 +108,67 @@
 /* Las dos capas de la foto llenan la casilla. El redondeo va en ellas y no en
    la caja: si lo llevara la caja habría que recortar lo que se sale, y entonces
    las figuras se cortarían en el borde, que es justo lo que no se quiere. */
-/* Los retratos. Llenan el cuadro y se recortan por donde haga falta —`cover`
-   y no `contain`— porque vienen en vertical y la caja es cuadrada: con
-   `contain` quedaban dos franjas de papel a los lados y la cara diminuta.
-   El encuadre tira hacia arriba, que es donde está la cara. */
-/* Los retratos, a sangre en su cuadro. Llenan la caja y vienen ya en su
-   proporción, así que `cover` no recorta nada. */
-.sobremi-capa.es-retrato {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: var(--r-caja);
-  /* Apilados y turnándose con el cambio SECO. Sin fundido a propósito: tres
-     fotos del mismo encuadre cambiando de golpe se leen como una persona
-     moviéndose; con un fundido de por medio, como un pase de diapositivas. */
-  visibility: hidden;
-}
-.sobremi-capa.es-retrato.es-visible {
-  visibility: visible;
-}
+/* ══ LA PILA DE RETRATOS ════════════════════════════════════════════════
+   Las tres fotos están puestas Y LAS TRES SE VEN, una encima de otra y
+   descuadradas a propósito, como un montón de copias recién sacadas del
+   sobre. Antes solo se veía una y las otras dos estaban escondidas: la
+   caja parecía una foto sola que cambiaba de cara, que es otra cosa y
+   bastante más sosa.
 
-/* Los retratos, a sangre en su cuadro. Llenan la caja y vienen ya en su
-   proporción, así que `cover` no recorta nada. */
+   LO QUE GIRA ES QUIÉN ESTÁ ENCIMA, NO DÓNDE ESTÁ CADA UNA. Los tres
+   sitios de la pila están clavados en el CSS —el de arriba derecho y los
+   otros dos asomando por detrás—, y lo que cambia cada segundo es qué foto
+   ocupa cada sitio. Así el montón se queda quieto y lo único que se mueve
+   es la cara de encima; moviendo también los sitios, la pila entera
+   bailaba y no se sabía dónde mirar. El número de sitio lo escribe
+   SobreMi.tsx en `data-capa`.
+
+   Y EL CAMBIO ES SECO, sin fundido: tres fotos del mismo encuadre
+   cambiando de golpe se leen como una persona moviéndose; con un fundido
+   de por medio, como un pase de diapositivas. */
 .sobremi-capa.es-retrato {
   inset: 0;
   width: 100%;
   height: 100%;
+  /* Llenan su cuadro y vienen ya en su proporción, así que `cover` no
+     recorta nada. */
   object-fit: cover;
   border-radius: var(--r-caja);
-  /* Apilados y turnándose con el cambio SECO. Sin fundido a propósito: tres
-     fotos del mismo encuadre cambiando de golpe se leen como una persona
-     moviéndose; con un fundido de por medio, como un pase de diapositivas. */
-  visibility: hidden;
+  /* El giro, desde el filo de abajo: las copias de un montón pivotan por
+     donde se apoyan, no por su centro. */
+  transform-origin: 50% 100%;
+  /* Un hilo de sombra para que se note cuál está delante de cuál. Sin
+     nada, las tres se leían como una sola mancha recortada en tres. */
+  filter: drop-shadow(0 2px 5px rgb(0 0 0 / 0.18));
 }
-.sobremi-capa.es-retrato.es-visible {
-  visibility: visible;
+/* LA DE ENCIMA, derecha y en su sitio. Es la que se mira, así que no lleva
+   ni giro ni desplazamiento: las otras dos están descuadradas respecto a
+   ELLA y no al revés. */
+.sobremi-capa.es-retrato[data-capa="0"] {
+  z-index: 3;
+  rotate: 0deg;
+  translate: 0 0;
 }
+/* Y LAS DOS DE DETRÁS, asomando por un lado cada una y un poco más
+   pequeñas, que es lo que las manda al fondo sin tener que taparlas.
+   Hacia arriba y hacia los lados, nunca hacia abajo: la caja de la foto
+   lleva un recorte por el filo de abajo —ver la máscara de `.sobremi-foto`—
+   y lo que caiga por ahí se corta. */
+.sobremi-capa.es-retrato[data-capa="1"] {
+  z-index: 2;
+  rotate: 3.5deg;
+  translate: 4% -3%;
+  scale: 0.965;
+}
+.sobremi-capa.es-retrato[data-capa="2"] {
+  z-index: 1;
+  rotate: -4.5deg;
+  translate: -4% -5%;
+  scale: 0.94;
+}
+/* Quien pide menos movimiento se queda con la pila quieta: la rueda no
+   arranca (ver SobreMi.tsx), así que la de encima es siempre la misma. El
+   montón sigue siendo un montón, que eso no es movimiento. */
 
 /* LA CAJA DE LA CARTA YA NO ESTÁ. Era el recuadro de guiones con todo el
    texto dentro, y con la carta pasando a pantalla completa no hay caja que

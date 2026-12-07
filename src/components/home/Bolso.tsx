@@ -147,21 +147,30 @@ export default function Bolso() {
     }
   }, [colocar]);
 
-  // CERRADO HASTA EL FINAL DE LA CARTA. El bolso es el pie del pase y está a
-  // la vista desde el primer apartado, pero mientras quede carta por leer no
-  // se le puede meter mano: en el teléfono, arrastrar una cosa es el mismo
-  // gesto que pasar de apartado, y el bolso se lo quedaba —el dedo movía una
-  // zapatilla y la carta se paraba en seco—. Al llegar al último apartado ya
-  // no hay nada que pasar y se suelta.
+  // CERRADO HASTA EL FINAL DE LA CARTA, Y SOLO DONDE HACE FALTA. El bolso es
+  // el pie del pase y está a la vista desde el primer apartado, pero con el
+  // dedo arrastrar una cosa es el MISMO GESTO que pasar de apartado, y el
+  // bolso se lo quedaba: el dedo movía una zapatilla y la carta se paraba en
+  // seco. Mientras quede carta, las cosas le devuelven el gesto al scroll.
   //
-  // Se pregunta al pase y no a un estado propio: quien lleva la cuenta es él
-  // y esto corre en cada fotograma de scroll. Donde no hay pase —quien pide
-  // menos movimiento, o el bolso puesto en cualquier otro sitio— no hay nada
-  // que esperar y el bolso va suelto desde el principio.
+  // EN ESCRITORIO NO SE CIERRA NUNCA. Allí el pase va con la rueda y el
+  // arrastre con el botón del ratón, que son dos cosas distintas y no se
+  // pisan: se puede cambiar de apartado con una cosa a medio mover. Cerrarlo
+  // allí era quitar algo sin arreglar nada.
+  //
+  // El corte es tener cabecera o no, que es lo que dice si la presentación
+  // se ha salido del pase: así el cierre y el reparto de la pantalla no
+  // pueden descompasarse. Ver SOLO_ESTRECHO en SobreMi.tsx.
+  //
+  // Y se pregunta al pase y no a un estado propio: quien lleva la cuenta es
+  // él y esto corre en cada fotograma de scroll. Donde no hay pase —quien
+  // pide menos movimiento, o el bolso puesto en cualquier otro sitio— no hay
+  // nada que esperar.
   const cerrado = useCallback(() => {
     const pista = escena.current?.closest<HTMLElement>(".cp-pista[data-pase]");
-    if (!pista) return false;
-    return !pista.querySelector<HTMLElement>(".cp-escena")?.dataset.fin;
+    const esc = pista?.querySelector<HTMLElement>(".cp-escena");
+    if (!esc || !esc.querySelector(".cp-cabecera")) return false;
+    return !esc.dataset.fin;
   }, []);
 
   // EL ARRASTRE. Con eventos de puntero y no de ratón: así el dedo, el lápiz y

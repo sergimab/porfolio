@@ -204,7 +204,13 @@ export default function SobreMi() {
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
             key={src}
-            className={`sobremi-capa es-retrato${i === retrato ? " es-visible" : ""}`}
+            className="sobremi-capa es-retrato"
+            /* EN QUÉ LUGAR DE LA PILA ESTÁ AHORA, contando desde arriba.
+               El sitio de cada lugar no se mueve nunca —lo pone el CSS—:
+               lo que gira es qué foto ocupa cuál, así que la de encima
+               cambia y las dos que asoman detrás se quedan donde estaban.
+               Las tres están puestas y las tres se ven. */
+            data-capa={(i - retrato + RETRATOS.length) % RETRATOS.length}
             src={src}
             /* Solo el primero se nombra: son la misma persona y leer tres
                veces la misma descripción no añade nada. */

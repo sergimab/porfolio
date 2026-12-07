@@ -294,18 +294,22 @@
   margin-top: 0;
   padding-top: 0;
 }
-/* EL PIE, CERRADO MIENTRAS QUEDA CARTA. Ver `cerrado()` en Bolso.tsx: allí
-   se cierra el arrastre, y aquí se quita lo que invitaba a hacerlo. Lo
-   importante de verdad es el `touch-action`: las cosas del bolso lo llevan
-   en `none` para que el dedo las arrastre, y eso le come el gesto al scroll
-   justo en la mitad de abajo de la pantalla, que en un teléfono es por donde
-   se pasa la carta. Devuelto a `auto`, el dedo pasa por encima del bolso y
-   la carta sigue. */
-.cp-pista[data-pase] .cp-escena:not([data-fin]) .bolso-cosa {
+/* EL PIE, CERRADO MIENTRAS QUEDA CARTA, Y SOLO DONDE HAY CABECERA. Ver
+   `cerrado()` en Bolso.tsx: allí se cierra el arrastre y aquí se quita lo
+   que invitaba a hacerlo. Lo importante de verdad es el `touch-action`: las
+   cosas del bolso lo llevan en `none` para que el dedo las arrastre, y eso
+   le come el gesto al scroll justo en la mitad de abajo de la pantalla, que
+   en un teléfono es por donde se pasa la carta. Devuelto a `auto`, el dedo
+   pasa por encima del bolso y la carta sigue.
+   Con cabecera es que la presentación se ha salido del pase, o sea que
+   estamos en estrecho. Donde no la hay —escritorio— el pase va con la rueda
+   y el arrastre con el botón del ratón, que no se pisan: ahí el bolso está
+   suelto desde el primer apartado. */
+.cp-escena:has(.cp-cabecera):not([data-fin]) .bolso-cosa {
   touch-action: auto;
   cursor: default;
 }
-.cp-pista[data-pase] .cp-escena:not([data-fin]) .bolso-cosa:hover {
+.cp-escena:has(.cp-cabecera):not([data-fin]) .bolso-cosa:hover {
   scale: 1;
 }
 
