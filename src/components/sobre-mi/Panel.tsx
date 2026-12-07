@@ -359,6 +359,7 @@ export default function PanelSobreMi({
         <FiguraTramada
           className="sm-foto"
           src="/sobre-mi/figura-grande.webp"
+          srcColor="/sobre-mi/figura-grande-color.webp"
           alt="Sergio, con gafas de sol y sacando la lengua"
           ancho={1268}
           alto={1103}

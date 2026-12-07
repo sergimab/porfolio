@@ -93,13 +93,17 @@ function azarFijo(c: number, r: number) {
 
 type Props = {
   src: string;
+  /** La misma foto sin desaturar, del mismo tamaño y con el mismo recorte:
+   *  es la que asoma por donde pasa el cursor. Sin ella todo se queda como
+   *  está, en blanco y negro. */
+  srcColor?: string;
   alt: string;
   ancho: number;
   alto: number;
   className?: string;
 };
 
-export default function FiguraTramada({ src, alt, ancho, alto, className }: Props) {
+export default function FiguraTramada({ src, srcColor, alt, ancho, alto, className }: Props) {
   const lienzo = useRef<HTMLCanvasElement>(null);
   const caja = useRef<HTMLSpanElement>(null);
   // Hasta que la trama no está pintada se enseña la foto: si la máquina no
@@ -126,6 +130,9 @@ export default function FiguraTramada({ src, alt, ancho, alto, className }: Prop
     // en todos los fotogramas y montar treinta mil cadenas por fotograma solo
     // para tirarlas se nota en el reloj.
     let tono: string[] = [];
+    // Y el mismo punto en la foto a color, que es lo que se enseña por donde
+    // va el cursor. Ver srcColor.
+    let tonoColor: string[] = [];
     let alfa = new Float32Array(0);
     // Dónde está ahora mismo cada punto respecto a su casilla. No se calcula
     // de cero en cada fotograma: se guarda y se va acercando a donde debería
@@ -140,6 +147,20 @@ export default function FiguraTramada({ src, alt, ancho, alto, className }: Prop
 
     const imagen = new Image();
     imagen.decoding = "async";
+
+    // La de color se carga aparte y puede no llegar nunca: si falla o si no
+    // se ha pedido, la figura se queda en blanco y negro y el cursor sigue
+    // abriendo la trama igual.
+    //
+    // Y NO SE PIDE DONDE NO HAY CURSOR. En un teléfono el color no se enseña
+    // nunca, así que bajarla serían casi doscientos kilos de nada. Se mira si
+    // el aparato tiene un puntero fino que pueda posarse encima, no el ancho
+    // de la pantalla: hay tabletas anchas sin ratón y portátiles estrechos
+    // con él.
+    const conRaton = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const imagenColor = srcColor && conRaton && !quieto ? new Image() : null;
+    let hayColor = false;
+    if (imagenColor) imagenColor.decoding = "async";
 
     const rejilla = () => {
       const r = envoltorio.getBoundingClientRect();
@@ -175,6 +196,24 @@ export default function FiguraTramada({ src, alt, ancho, alto, className }: Prop
         if (a < RECORTE) continue;
         tono[i] = `rgb(${d[p]},${d[p + 1]},${d[p + 2]})`;
       }
+
+      // Y la misma operación con la foto a color, en el mismo lienzo pequeño
+      // y con la misma rejilla: las dos fotos tienen el mismo recorte y el
+      // mismo tamaño, así que cada punto cae en el mismo sitio en las dos.
+      hayColor = false;
+      if (imagenColor?.naturalWidth) {
+        cc.clearRect(0, 0, cols, filas);
+        cc.drawImage(imagenColor, 0, 0, cols, filas);
+        const dc = cc.getImageData(0, 0, cols, filas).data;
+        tonoColor = new Array(cols * filas);
+        for (let i = 0; i < cols * filas; i++) {
+          if (alfa[i] < RECORTE) continue;
+          const p = i * 4;
+          tonoColor[i] = `rgb(${dc[p]},${dc[p + 1]},${dc[p + 2]})`;
+        }
+        hayColor = true;
+      }
+
       listo = true;
     };
 
@@ -310,20 +349,35 @@ export default function FiguraTramada({ src, alt, ancho, alto, className }: Prop
           let x = c * celda;
           let yy = r * celda;
           let lado = punto;
+          let mezcla = 0;
 
           if (conCursor) {
             const ex = despX[i];
             const ey = despY[i];
             x += ex;
             yy += ey;
-            // El punto engorda según lo lejos que esté de su casilla, no
-            // según dónde esté el cursor: así crece y adelgaza con el mismo
-            // retraso con el que se mueve, y no hay dos tiempos distintos.
-            lado += Math.min(1, (Math.abs(ex) + Math.abs(ey)) / EMPUJE) * celda * 0.6;
+            // CUÁNTO LE HA LLEGADO EL CURSOR A ESTE PUNTO, medido por lo
+            // lejos que está de su casilla y no por la distancia al ratón.
+            // Así el color y el tamaño van con el mismo retraso con el que
+            // se mueve, y no hay tres tiempos distintos para lo mismo.
+            mezcla = Math.min(1, (Math.abs(ex) + Math.abs(ey)) / EMPUJE);
+            lado += mezcla * celda * 0.6;
           }
 
           ctx.fillStyle = tono[i];
           ctx.fillRect(x, yy, lado, lado);
+
+          // EL COLOR ASOMA POR DONDE PASA EL CURSOR. El punto se vuelve a
+          // pintar encima con la foto sin desaturar y la transparencia que
+          // le toque, así que el color entra y se va solo, con el mismo
+          // vaivén que la trama. Solo pagan este segundo trazo los puntos
+          // que el cursor está tocando.
+          if (hayColor && mezcla > 0.02) {
+            ctx.globalAlpha = mezcla;
+            ctx.fillStyle = tonoColor[i];
+            ctx.fillRect(x, yy, lado, lado);
+            ctx.globalAlpha = 1;
+          }
         }
       }
     };
@@ -339,6 +393,15 @@ export default function FiguraTramada({ src, alt, ancho, alto, className }: Prop
     else imagen.onload = arrancar;
     imagen.src = src;
 
+    // La de color no hace esperar a nada: la figura se dibuja con la primera
+    // y cuando llega esta se rehace la rejilla para añadirle el color.
+    if (imagenColor && srcColor) {
+      imagenColor.onload = () => {
+        if (listo) rejilla();
+      };
+      imagenColor.src = srcColor;
+    }
+
     const ro = new ResizeObserver(() => {
       rejilla();
       ultimo = 0;
@@ -352,7 +415,7 @@ export default function FiguraTramada({ src, alt, ancho, alto, className }: Prop
       envoltorio.removeEventListener("pointermove", alMover);
       envoltorio.removeEventListener("pointerleave", alSalir);
     };
-  }, [src]);
+  }, [src, srcColor]);
 
   return (
     <span className={`figura-tramada${className ? ` ${className}` : ""}`} ref={caja}>
