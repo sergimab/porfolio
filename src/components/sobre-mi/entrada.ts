@@ -148,6 +148,31 @@ export function useEntrada(portada: React.RefObject<HTMLElement | null>) {
       const bajado = suPagina - r.top;
       const p = Math.min(1, Math.max(0, bajado / (alto * RECORRIDO)));
       caja.style.setProperty("--ent", String(p));
+
+      // LO QUE LE QUEDA A LAS FIGURAS PARA LLEGAR, y no cuánto llevan: así
+      // el cero es estar en su sitio y lo que no tenga este número puesto
+      // —el móvil, quien pide menos movimiento— se encuentra la portada
+      // montada sin tener que decir nada.
+      //
+      // Media pantalla es lo que tarda la portada en montarse, y las figuras
+      // que llegan de fuera de cuadro no caben en eso: terminaban de
+      // colocarse con la sección aún entera a la vista y se quedaban un buen
+      // rato ahí paradas, girando en el sitio, que es justo lo que delata que
+      // son un adorno. Este segundo reparto no se acaba hasta que la portada
+      // sale por arriba, así que no se las llega a ver quietas.
+      //
+      // A LA QUINTA, Y NO A PELO. Repartido por igual, al llegar la portada
+      // al centro de la pantalla las cuatro iban por la mitad del camino, o
+      // sea todavía fuera de cuadro: la sección se veía entera y sin
+      // figuras, que es peor que verlas paradas. Elevándolo, el grueso del
+      // viaje se hace mientras la portada sube —cuando llena la pantalla les
+      // falta un siete por ciento— y lo que queda es un arrimarse lento que
+      // no termina hasta que la sección se va. Medido en esta página: al
+      // cubo quedaban todavía a dos décimas, con las cuatro pegadas al filo.
+      const fuera = suPagina + r.height;
+      const largo = fuera > 0 ? Math.min(1, Math.max(0, bajado / fuera)) : 1;
+      const resto = (1 - largo) ** 5;
+      caja.style.setProperty("--ent-resto", resto.toFixed(4));
     });
 
     return () => {
@@ -156,6 +181,7 @@ export function useEntrada(portada: React.RefObject<HTMLElement | null>) {
       baja();
       delete caja.dataset.entrada;
       caja.style.removeProperty("--ent");
+      caja.style.removeProperty("--ent-resto");
     };
   }, [portada, ancha]);
 }

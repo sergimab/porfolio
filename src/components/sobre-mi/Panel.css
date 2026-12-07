@@ -207,27 +207,46 @@
    se aplican ANTES, así que las dos cosas se suman en vez de pelearse.
 
    Se encienden antes que el saludo —a un décimo del camino ya están—, que si
-   no el viaje se hace invisible y lo único que se ve es el aterrizaje. */
+   no el viaje se hace invisible y lo único que se ve es el aterrizaje.
+
+   Y EL VIAJE DURA TODO LO QUE DURA LA PORTADA. El encendido va con `--ent`,
+   que es el reparto corto de media pantalla, pero el desplazamiento va con
+   `--ent-resto`, que es lo que les falta para llegar y no se acaba hasta que
+   la portada sale por arriba. Con el corto terminaban de colocarse con la
+   sección aún entera a la vista y se quedaban ahí paradas dando vueltas en
+   el sitio, que es justo lo que las delata como adorno; con el largo no se
+   las llega a ver quietas. Cuánto queda en cada momento lo reparte
+   entrada.ts; aquí está solo el camino de cada una.
+
+   UNAS LLEGAN CRECIENDO Y OTRAS ENCOGIENDO, y cada una en el sentido en que
+   ya la mueve el scroll: la que crece al bajar viene de lejos pequeña y la
+   que encoge viene de cerca grande. Así las dos cosas son el mismo gesto
+   seguido y no un movimiento que se da la vuelta a mitad. Eso es lo que da
+   profundidad, que es también por lo que se reparten dos y dos. */
 .sobremi-portada[data-entrada] .figura-girando {
   opacity: clamp(0, (var(--ent, 1) - 0.1) / 0.3, 1);
   translate:
-    calc((1 - var(--ent, 1)) * var(--ent-fuera-x, 0px))
-    calc((1 - var(--ent, 1)) * var(--ent-fuera-y, 0px));
-  rotate: calc((1 - var(--ent, 1)) * var(--ent-vuelta, 0deg));
+    calc(var(--ent-resto, 0) * var(--ent-fuera-x, 0px))
+    calc(var(--ent-resto, 0) * var(--ent-fuera-y, 0px));
+  rotate: calc(var(--ent-resto, 0) * var(--ent-vuelta, 0deg));
+  scale: calc(1 + var(--ent-resto, 0) * (var(--ent-bulto, 1) - 1));
 }
 /* Lo que viaja cada una. Las vueltas son distintas y de signo contrario entre
    vecinas, por lo mismo que lo son las del scroll: con el mismo giro
-   parecerían una sola pieza repetida. */
-.sobremi-portada[data-entrada] .sm-adorno-1 { --ent-fuera-x: -82vw; --ent-fuera-y: -14vh; --ent-vuelta: -540deg; }
-.sobremi-portada[data-entrada] .sm-adorno-2 { --ent-fuera-x:  84vw; --ent-fuera-y: -10vh; --ent-vuelta:  480deg; }
-.sobremi-portada[data-entrada] .sm-adorno-3 { --ent-fuera-x: -80vw; --ent-fuera-y:  16vh; --ent-vuelta:  600deg; }
-.sobremi-portada[data-entrada] .sm-adorno-4 { --ent-fuera-x:  86vw; --ent-fuera-y:  12vh; --ent-vuelta: -660deg; }
+   parecerían una sola pieza repetida. Y `--ent-bulto` es el tamaño con el que
+   sale de fuera de cuadro: por encima de uno llega encogiendo y por debajo,
+   creciendo. */
+.sobremi-portada[data-entrada] .sm-adorno-1 { --ent-fuera-x: -82vw; --ent-fuera-y: -14vh; --ent-vuelta: -540deg; --ent-bulto: 1.75; }
+.sobremi-portada[data-entrada] .sm-adorno-2 { --ent-fuera-x:  84vw; --ent-fuera-y: -10vh; --ent-vuelta:  480deg; --ent-bulto: 0.42; }
+.sobremi-portada[data-entrada] .sm-adorno-3 { --ent-fuera-x: -80vw; --ent-fuera-y:  16vh; --ent-vuelta:  600deg; --ent-bulto: 0.45; }
+.sobremi-portada[data-entrada] .sm-adorno-4 { --ent-fuera-x:  86vw; --ent-fuera-y:  12vh; --ent-vuelta: -660deg; --ent-bulto: 1.68; }
 /* Quien pide menos movimiento se encuentra las figuras ya puestas: se
    encienden y nada más. */
 @media (prefers-reduced-motion: reduce) {
   .sobremi-portada[data-entrada] .figura-girando {
     translate: none;
     rotate: none;
+    scale: none;
   }
 }
 /* Y EL NOMBRE SUBE A SU SITIO. Es el único que ya estaba a la vista al
