@@ -7,6 +7,7 @@ import ToolIcons from "@/components/shared/ToolIcons";
 import Recomendados from "@/components/shared/Recomendados";
 import DropcapTitle from "@/components/shared/DropcapTitle";
 import SimboloScroll, { GaleriaSimbolos } from "./SimboloScroll";
+import EraSimbolos from "./EraSimbolos";
 import PosesFusion from "./PosesFusion";
 import LienzoMetal from "./LienzoMetal";
 
@@ -92,6 +93,11 @@ export default function ElysiumLanding() {
             preload="metadata"
           />
         </div>
+
+        {/* Las siete eras en fila, cada símbolo sobre su retrato. Va aquí,
+            nada más abrir, porque es el punto de partida: el lenguaje que ya
+            existía antes de que el proyecto generara nada. */}
+        <EraSimbolos />
 
         {/* Cómo nace cada símbolo: tres pasos con el bloque fijo en
             pantalla, y después la galería de símbolos de fans. */}

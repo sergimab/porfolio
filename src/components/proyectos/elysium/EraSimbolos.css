@@ -1,0 +1,130 @@
+/* ── CADA ERA, UN SÍMBOLO ────────────────────────────────────────────────────
+   Una pantalla entera para la fila de las siete eras: el símbolo arriba,
+   flotando, y debajo su retrato recortado dentro de una banda vertical.
+
+   EL APARTADO OCUPA LA PANTALLA porque es un alto en el camino, no un bloque
+   más de la columna: al llegar aquí no tiene que verse nada más. Se descuenta
+   la cabecera del sitio, que va pegada arriba, para que la fila quede centrada
+   de verdad y no un poco baja. */
+.eras {
+  --eras-cabecera: 70px;
+  min-height: calc(100svh - var(--eras-cabecera));
+  margin-top: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.eras-titulo {
+  margin-top: 0;
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+/* LA FILA. Siete columnas iguales, que es lo que hace que las bandas midan
+   todas lo mismo: el recorte es el mismo cristal para las siete, y es ahí
+   donde se lee que son una serie y no siete fotos sueltas. */
+.eras-fila {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px;
+  align-items: end;
+}
+
+.eras-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* ── EL SÍMBOLO, LEVITANDO ──
+   Dos movimientos a la vez y con duraciones distintas: uno sube y baja y el
+   otro mece. Al no ser múltiplos, la combinación no se repite nunca y ninguna
+   pieza va al compás de la de al lado. Los números los pone el componente a
+   partir del sitio en la fila. */
+.eras-simbolo {
+  display: block;
+  height: clamp(58px, 9vw, 104px);
+  animation: eras-sube var(--eras-sube, 6s) ease-in-out var(--eras-retraso, 0s) infinite,
+    eras-mece var(--eras-mece, 8s) ease-in-out var(--eras-retraso, 0s) infinite;
+}
+.eras-simbolo img {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+@keyframes eras-sube {
+  0%, 100% { transform: translateY(calc(var(--eras-alto, 8px) * -0.5)); }
+  50%      { transform: translateY(calc(var(--eras-alto, 8px) * 0.5)); }
+}
+@keyframes eras-mece {
+  0%, 100% { rotate: calc(var(--eras-giro, 3deg) * -1); }
+  50%      { rotate: var(--eras-giro, 3deg); }
+}
+
+/* ── LA BANDA ──
+   La foto viene recortada y sin fondo, así que lo que hace la banda es
+   encuadrarla: una ventana estrecha y alta, siempre del mismo ancho, con la
+   figura apoyada abajo y centrada. `cover` recorta por los lados, que en un
+   retrato de medio cuerpo es donde menos se pierde. */
+.eras-banda {
+  display: block;
+  width: 100%;
+  height: clamp(220px, 42svh, 430px);
+  overflow: hidden;
+  /* De abajo arriba: la banda empieza cerrada contra su propio borde
+     inferior y se abre hacia el techo. */
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  /* UNA DETRÁS DE OTRA. El turno lo da el sitio en la fila, así que añadir
+     una era no obliga a repartir los tiempos otra vez. */
+  transition-delay: calc(var(--eras-turno, 0) * 150ms);
+}
+.eras.es-abierto .eras-banda {
+  clip-path: inset(0 0 0 0);
+}
+.eras-banda img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  display: block;
+}
+
+/* En pantallas estrechas siete columnas se quedan en tiras de cuarenta
+   píxeles, que ya no son un retrato. La fila pasa a desplazarse de lado con
+   un ancho mínimo por columna: se sigue leyendo como una serie y cada era se
+   ve entera. */
+@media (max-width: 760px) {
+  .eras-fila {
+    grid-template-columns: repeat(7, minmax(96px, 1fr));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding-bottom: 8px;
+  }
+  .eras-banda {
+    height: clamp(200px, 34svh, 300px);
+  }
+}
+
+/* Sin movimiento: ni levitación ni cortinilla. Las bandas se quedan abiertas
+   —el componente las abre de entrada— y los símbolos, quietos. */
+@media (prefers-reduced-motion: reduce) {
+  .eras-simbolo {
+    animation: none;
+  }
+  .eras-banda {
+    transition: none;
+  }
+}
