@@ -44,18 +44,32 @@ const RELLENO = 0.78;
 const CENTRO = 0.6;
 const CONTRASTE = 1.35;
 
-const RADIO = 108;
-const EMPUJE = 30;
+const RADIO = 150;
+const EMPUJE = 34;
 
-// Cuánto se acerca cada fotograma el empuje a donde tiene que estar. Es lo
-// que hace que al salir el cursor la trama no vuelva de golpe: va por
-// aproximaciones, así que frena sola al llegar.
-const ACERCAMIENTO = 0.12;
+// EL BORDE DEL ALCANCE, DESIGUAL Y EN MOVIMIENTO. Un radio igual para todos
+// los puntos dibuja un círculo perfecto alrededor del cursor, y un círculo
+// perfecto no parece que la imagen respire: parece un agujero recortado.
+// Cada punto tiene su propio alcance, entre poco más de la mitad y poco más
+// del radio, y encima ondula muy despacio.
+const BORDE_AZAR = 0.62;
+const BORDE_ONDA = 0.16;
+
+// Cuánto se acerca cada fotograma la fuerza del cursor a donde tiene que
+// estar, y cuánto se acerca cada punto a su sitio. Los dos son lentos a
+// propósito: es lo que hace que la trama no salte ni vuelva de golpe, sino
+// que se abra y se recoja frenando sola. Y como el paso de cada punto es
+// distinto, unos llegan antes que otros y el conjunto se desplaza como una
+// tela y no como un bloque.
+const ACERCAMIENTO = 0.08;
+const PASO_MIN = 0.07;
+const PASO_AZAR = 0.09;
 
 // LOS FOTOGRAMAS POR SEGUNDO, A PROPÓSITO POCOS. Una pantalla de matriz de
 // puntos no iba a sesenta, y el parpadeo de la trama se lee mejor a tirones
 // que fluido. De paso, esta pieza comparte máquina con el fondo animado.
-const FPS = 24;
+// Treinta es el suelo: por debajo, el ir y venir del cursor se ve a saltos.
+const FPS = 30;
 
 // La matriz de Bayer de 8 × 8: el orden en que se van encendiendo los puntos
 // dentro de cada cuadrícula. Es la tabla de siempre, normalizada de 0 a 1.
@@ -110,6 +124,11 @@ export default function FiguraTramada({ src, alt, ancho, alto, className }: Prop
     let filas = 0;
     let luz = new Float32Array(0);
     let alfa = new Float32Array(0);
+    // Dónde está ahora mismo cada punto respecto a su casilla. No se calcula
+    // de cero en cada fotograma: se guarda y se va acercando a donde debería
+    // estar, que es lo que le da la inercia.
+    let despX = new Float32Array(0);
+    let despY = new Float32Array(0);
     let anchoCss = 0;
     let altoCss = 0;
     let celda = CELDA_MAX;
@@ -142,6 +161,8 @@ export default function FiguraTramada({ src, alt, ancho, alto, className }: Prop
       const d = cc.getImageData(0, 0, cols, filas).data;
       luz = new Float32Array(cols * filas);
       alfa = new Float32Array(cols * filas);
+      despX = new Float32Array(cols * filas);
+      despY = new Float32Array(cols * filas);
       for (let i = 0; i < cols * filas; i++) {
         const p = i * 4;
         // Luz percibida, no media de canales: el ojo ve el verde mucho más
@@ -177,16 +198,27 @@ export default function FiguraTramada({ src, alt, ancho, alto, className }: Prop
     // sola. El dedo no entra: en un teléfono no hay «pasar por encima», y lo
     // que haría sería abrir la trama en cuanto alguien toca la pantalla para
     // bajar.
-    const raton = { x: 0, y: 0, destino: 0, fuerza: 0 };
+    // `x` e `y` son a dónde apunta de verdad; `sx` y `sy`, a dónde cree la
+    // trama que apunta, que va un poco por detrás. Sin ese retraso, al mover
+    // el ratón rápido el hueco da saltos de un sitio a otro.
+    const raton = { x: 0, y: 0, sx: 0, sy: 0, puesto: false, destino: 0, fuerza: 0 };
     const alMover = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
       const r = canvas.getBoundingClientRect();
       raton.x = e.clientX - r.left;
       raton.y = e.clientY - r.top;
+      if (!raton.puesto) {
+        raton.sx = raton.x;
+        raton.sy = raton.y;
+        raton.puesto = true;
+      }
       raton.destino = 1;
     };
     const alSalir = () => {
       raton.destino = 0;
+      // Al volver a entrar, el punto de apoyo se pone donde esté el cursor en
+      // vez de venir arrastrándose desde donde salió.
+      raton.puesto = false;
     };
     if (!quieto) {
       envoltorio.addEventListener("pointermove", alMover);
@@ -196,6 +228,7 @@ export default function FiguraTramada({ src, alt, ancho, alto, className }: Prop
     // ── Pintar ──
     let raf = 0;
     let ultimo = 0;
+    let asentando = 0;
     let aLaVista = true;
     const io = new IntersectionObserver(([e]) => (aLaVista = e.isIntersecting), { threshold: 0 });
     io.observe(envoltorio);
@@ -205,25 +238,68 @@ export default function FiguraTramada({ src, alt, ancho, alto, className }: Prop
       if (!listo || !aLaVista) return;
       // La trama solo se repinta si hay algo que contar: el parpadeo, el
       // cursor o la vuelta a su sitio. Quieta y sin cursor, no gasta nada.
-      const moviendose = !quieto || raton.fuerza > 0.002 || raton.destino > 0;
+      const moviendose = !quieto || raton.fuerza > 0.002 || raton.destino > 0 || asentando > 0;
       if (!moviendose && ultimo) return;
       if (ahora - ultimo < 1000 / FPS) return;
       ultimo = ahora;
 
       raton.fuerza += (raton.destino - raton.fuerza) * ACERCAMIENTO;
+      raton.sx += (raton.x - raton.sx) * 0.16;
+      raton.sy += (raton.y - raton.sy) * 0.16;
       const t = quieto ? 0 : ahora / 1000;
 
       ctx.clearRect(0, 0, anchoCss, altoCss);
       ctx.fillStyle = tinta;
 
       const fuerza = raton.fuerza;
-      const conCursor = fuerza > 0.002;
+      // Mientras quede algún punto fuera de su casilla hay que seguir
+      // moviéndolos, aunque el cursor ya se haya ido: la vuelta va por detrás
+      // de la fuerza y si se cortara aquí, se quedarían colgados a medias.
+      const conCursor = fuerza > 0.002 || asentando > 0;
+      asentando = fuerza > 0.002 ? 90 : Math.max(0, asentando - 1);
 
       for (let r = 0; r < filas; r++) {
         for (let c = 0; c < cols; c++) {
           const i = r * cols + c;
           const a = alfa[i];
           if (a < 0.28) continue;
+
+          // EL EMPUJÓN DEL CURSOR SE CALCULA ANTES DE DECIDIR SI EL PUNTO SE
+          // PINTA. Con la trama temblando, un punto se enciende y se apaga
+          // cada pocos fotogramas; si solo se moviesen los encendidos, al
+          // volver lo harían desde donde los dejamos hace rato y se verían
+          // los saltos. Así todos siguen el mismo recorrido, se vean o no.
+          if (conCursor) {
+            const cx = c * celda + celda / 2;
+            const cy = r * celda + celda / 2;
+            const dx = cx - raton.sx;
+            const dy = cy - raton.sy;
+            const d2 = dx * dx + dy * dy;
+
+            let objX = 0;
+            let objY = 0;
+            // El alcance de ESTE punto. Ver BORDE_AZAR y BORDE_ONDA.
+            const borde =
+              RADIO *
+              (1 - BORDE_AZAR / 2 + azarFijo(c, r) * BORDE_AZAR + Math.sin(t * 0.6 + c * 0.09 + r * 0.13) * BORDE_ONDA);
+            if (d2 < borde * borde) {
+              // Curva en ese: el empujón nace y muere con pendiente cero, así
+              // que no hay un escalón en el borde del alcance ni en el centro.
+              const u = 1 - Math.sqrt(d2) / borde;
+              const cerca = u * u * (3 - 2 * u);
+              // Cada punto se aparta un poco torcido respecto a la línea que
+              // lo une con el cursor, y no todos lo mismo: es lo que hace que
+              // la trama se despeine en vez de estirarse en abanico.
+              const ang = Math.atan2(dy, dx) + (azarFijo(c, r) - 0.5) * 1.1 * cerca;
+              const empuje = EMPUJE * cerca * fuerza * (0.6 + azarFijo(r, c) * 0.8);
+              objX = Math.cos(ang) * empuje;
+              objY = Math.sin(ang) * empuje;
+            }
+
+            const paso = PASO_MIN + azarFijo(r + 7, c) * PASO_AZAR;
+            despX[i] += (objX - despX[i]) * paso;
+            despY[i] += (objY - despY[i]) * paso;
+          }
 
           // EL DESVANECIDO DE ABAJO, HECHO CON LA TRAMA Y NO CON UNA MÁSCARA.
           // El recorte termina en un corte recto y flotando en el papel eso
@@ -250,24 +326,14 @@ export default function FiguraTramada({ src, alt, ancho, alto, className }: Prop
           let lado = punto;
 
           if (conCursor) {
-            const dx = x + celda / 2 - raton.x;
-            const dy = yy + celda / 2 - raton.y;
-            const d2 = dx * dx + dy * dy;
-            if (d2 < RADIO * RADIO) {
-              const d = Math.sqrt(d2) || 0.001;
-              // Campana: todo lo que sale va a más cuanto más cerca del
-              // centro, y se apaga suavemente en el borde del alcance.
-              const cerca = Math.exp(-(d2 / (RADIO * RADIO)) * 2.6);
-              // Cada punto se abre un poco más o un poco menos que su vecino
-              // y no en línea recta, que es lo que hace que parezca que la
-              // trama se despeina en vez de estirarse.
-              const desvio = (azarFijo(c, r) - 0.5) * 0.9;
-              const ang = Math.atan2(dy, dx) + desvio * cerca;
-              const empuje = EMPUJE * cerca * fuerza * (0.6 + azarFijo(r, c) * 0.8);
-              x += Math.cos(ang) * empuje;
-              yy += Math.sin(ang) * empuje;
-              lado += cerca * fuerza * celda * 0.55;
-            }
+            const ex = despX[i];
+            const ey = despY[i];
+            x += ex;
+            yy += ey;
+            // El punto engorda según lo lejos que esté de su casilla, no
+            // según dónde esté el cursor: así crece y adelgaza con el mismo
+            // retraso con el que se mueve, y no hay dos tiempos distintos.
+            lado += Math.min(1, (Math.abs(ex) + Math.abs(ey)) / EMPUJE) * celda * 0.6;
           }
 
           ctx.fillRect(x, yy, lado, lado);

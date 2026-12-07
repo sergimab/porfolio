@@ -359,9 +359,9 @@ export default function PanelSobreMi({
         <FiguraTramada
           className="sm-foto"
           src="/sobre-mi/figura-grande.webp"
-          alt="Sergio, con cascos y gafas de sol"
-          ancho={1835}
-          alto={1530}
+          alt="Sergio, con gafas de sol y sacando la lengua"
+          ancho={1268}
+          alto={1103}
         />
 
         {DELANTE.map(a => (
