@@ -21,16 +21,18 @@ import "./FiguraTramada.css";
 // y en un móvil se convierte en una mancha, porque ahí mide la mitad y le
 // tocan la mitad de puntos. Fijando las columnas, el dibujo es el mismo en
 // todas partes y lo que cambia es el tamaño del punto.
-const COLUMNAS = 300;
+const COLUMNAS = 200;
 // Con topes, que es lo que evita los dos extremos: puntos de un píxel en una
 // pantalla pequeña —ruido— y cuadrados enormes en un monitor grande.
-const CELDA_MIN = 1.7;
-const CELDA_MAX = 3.1;
+const CELDA_MIN = 2.2;
+const CELDA_MAX = 4.4;
 // Lo que ocupa el punto dentro de su celda. El resto es el aire que deja ver
 // que la imagen está hecha de piezas sueltas. A color hay que apretarlo más
 // que a una tinta: con mucho aire se cuela el papel entre punto y punto y la
-// foto no parece pixelada, parece desteñida.
-const RELLENO = 0.88;
+// foto no parece pixelada, parece desteñida. Pero tampoco hasta taparlo: la
+// rejilla tiene que seguir viéndose, y con la casilla grande medio píxel de
+// separación no se ve.
+const RELLENO = 0.84;
 
 // A partir de qué opacidad se considera que un punto es parte de la figura.
 // La foto viene recortada y el borde no es limpio: tiene un par de píxeles
