@@ -195,55 +195,84 @@
   opacity: clamp(0, (var(--ent, 1) - 0.25) / 0.6, 1);
 }
 
-/* LAS FIGURAS LLEGAN DE FUERA DE CUADRO, DANDO VUELTAS. Cada una entra por
-   su esquina —la de arriba a la izquierda desde la izquierda, y así las
-   cuatro—, de manera que no cruzan por encima de la cara para llegar a su
-   sitio, y van frenando el giro hasta quedarse en la inclinación con la que
-   están dibujadas.
+/* ══ LAS FIGURAS, DOS GESTOS OPUESTOS SEGÚN LA PANTALLA ═════════════════
+   Quién manda cuál lo decide entrada.ts escribiendo `data-figuras`, y el
+   porqué de que sean distintos está explicado allí. En resumen: en el
+   teléfono la portada se ve entera de un vistazo, así que lo que aporta es
+   el VIAJE de las figuras; en escritorio se mira de frente y bien grande,
+   así que lo que aporta es verla completa desde el primer momento y que el
+   scroll la DESHAGA.
 
    NO SE ESCRIBE EN `transform`, QUE YA ESTÁ OCUPADO: encima de cada figura
    está su propio vaivén de scroll, y dos transformaciones en la misma pieza
-   se borran la una a la otra. `translate` y `rotate` son propiedades aparte y
-   se aplican ANTES, así que las dos cosas se suman en vez de pelearse.
+   se borran la una a la otra. `translate`, `rotate` y `scale` son
+   propiedades aparte y se aplican ANTES, así que las dos cosas se suman en
+   vez de pelearse. */
 
-   Se encienden antes que el saludo —a un décimo del camino ya están—, que si
-   no el viaje se hace invisible y lo único que se ve es el aterrizaje.
+/* ── Escritorio: ya están puestas, y el scroll las junta ───────────────── */
 
-   Y EL VIAJE DURA TODO LO QUE DURA LA PORTADA. El encendido va con `--ent`,
-   que es el reparto corto de media pantalla, pero el desplazamiento va con
-   `--ent-resto`, que es lo que les falta para llegar y no se acaba hasta que
-   la portada sale por arriba. Con el corto terminaban de colocarse con la
-   sección aún entera a la vista y se quedaban ahí paradas dando vueltas en
-   el sitio, que es justo lo que las delata como adorno; con el largo no se
-   las llega a ver quietas. Cuánto queda en cada momento lo reparte
-   entrada.ts; aquí está solo el camino de cada una.
-
-   UNAS LLEGAN CRECIENDO Y OTRAS ENCOGIENDO, y cada una en el sentido en que
-   ya la mueve el scroll: la que crece al bajar viene de lejos pequeña y la
-   que encoge viene de cerca grande. Así las dos cosas son el mismo gesto
-   seguido y no un movimiento que se da la vuelta a mitad. Eso es lo que da
-   profundidad, que es también por lo que se reparten dos y dos. */
-.sobremi-portada[data-entrada] .figura-girando {
+/* SE ENCIENDEN CON LA FOTO, cada una en su esquina y en su sitio: al llegar
+   a la portada bajando, la escena está completa. Antes llegaban de fuera de
+   cuadro dando vueltas y la sección se veía un buen rato a medio montar. */
+.sobremi-portada[data-figuras="juntan"] .figura-girando {
   opacity: clamp(0, (var(--ent, 1) - 0.1) / 0.3, 1);
+  /* Y A PARTIR DE AHÍ SE ARRIMAN AL CENTRO, unas creciendo mucho y otras
+     encogiendo mucho. `--ent-ida` va de 0 —puestas— a 1 —juntas—, y no
+     empieza a moverse hasta que la portada llena la pantalla. */
+  translate:
+    calc(var(--ent-ida, 0) * var(--jun-x, 0px))
+    calc(var(--ent-ida, 0) * var(--jun-y, 0px));
+  scale: calc(1 + var(--ent-ida, 0) * (var(--jun-talla, 1) - 1));
+}
+/* HACIA DÓNDE VA CADA UNA Y EN QUÉ SE CONVIERTE.
+   El camino es el que la lleva de su esquina al centro, así que el signo
+   sale de dónde está puesta: la de arriba a la izquierda baja y va a la
+   derecha, y así las cuatro.
+
+   Y CRECEN LAS DE DELANTE, ENCOGEN LAS DE DETRÁS, y esto hay que medirlo
+   antes de elegirlo: probado al revés, las que se hinchaban lo hacían por
+   DETRÁS del retrato y no se veía ninguna —el retrato es una trama tupida y
+   se las comía enteras—, así que la mitad del gesto se perdía. De las de
+   delante no se pierde nada: se hinchan por encima y barren la cara justo
+   cuando la sección ya se está yendo. Las de detrás encogen, que es lo que
+   pueden hacer sin que importe que las tape. Cuál va delante y cuál detrás
+   lo reparte Panel.tsx. */
+.sobremi-portada[data-figuras="juntan"] .sm-adorno-1 { --jun-x:  30vw; --jun-y:  19vh; --jun-talla: 0.16; }
+.sobremi-portada[data-figuras="juntan"] .sm-adorno-2 { --jun-x: -27vw; --jun-y:  22vh; --jun-talla: 0.2;  }
+.sobremi-portada[data-figuras="juntan"] .sm-adorno-3 { --jun-x:  26vw; --jun-y: -17vh; --jun-talla: 2.6;  }
+.sobremi-portada[data-figuras="juntan"] .sm-adorno-4 { --jun-x: -29vw; --jun-y: -15vh; --jun-talla: 2.9;  }
+
+/* ── Teléfono: llegan de fuera de cuadro ───────────────────────────────── */
+
+/* CADA UNA ENTRA POR SU ESQUINA —la de arriba a la izquierda desde la
+   izquierda, y así las cuatro—, de manera que no cruzan por encima de la
+   cara para llegar a su sitio, y van frenando el giro hasta quedarse en la
+   inclinación con la que están dibujadas.
+
+   `--ent-resto` es lo que les FALTA para llegar, así que el cero es estar
+   en su sitio; dura todo lo que la sección tarda en pasar por la pantalla.
+   Ver entrada.ts. */
+.sobremi-portada[data-figuras="llegan"] .figura-girando {
   translate:
     calc(var(--ent-resto, 0) * var(--ent-fuera-x, 0px))
     calc(var(--ent-resto, 0) * var(--ent-fuera-y, 0px));
   rotate: calc(var(--ent-resto, 0) * var(--ent-vuelta, 0deg));
   scale: calc(1 + var(--ent-resto, 0) * (var(--ent-bulto, 1) - 1));
 }
-/* Lo que viaja cada una. Las vueltas son distintas y de signo contrario entre
-   vecinas, por lo mismo que lo son las del scroll: con el mismo giro
-   parecerían una sola pieza repetida. Y `--ent-bulto` es el tamaño con el que
-   sale de fuera de cuadro: por encima de uno llega encogiendo y por debajo,
-   creciendo. */
-.sobremi-portada[data-entrada] .sm-adorno-1 { --ent-fuera-x: -82vw; --ent-fuera-y: -14vh; --ent-vuelta: -540deg; --ent-bulto: 1.75; }
-.sobremi-portada[data-entrada] .sm-adorno-2 { --ent-fuera-x:  84vw; --ent-fuera-y: -10vh; --ent-vuelta:  480deg; --ent-bulto: 0.42; }
-.sobremi-portada[data-entrada] .sm-adorno-3 { --ent-fuera-x: -80vw; --ent-fuera-y:  16vh; --ent-vuelta:  600deg; --ent-bulto: 0.45; }
-.sobremi-portada[data-entrada] .sm-adorno-4 { --ent-fuera-x:  86vw; --ent-fuera-y:  12vh; --ent-vuelta: -660deg; --ent-bulto: 1.68; }
-/* Quien pide menos movimiento se encuentra las figuras ya puestas: se
-   encienden y nada más. */
+/* Lo que viaja cada una. Las vueltas son distintas y de signo contrario
+   entre vecinas, por lo mismo que lo son las del scroll: con el mismo giro
+   parecerían una sola pieza repetida. Y `--ent-bulto` es el tamaño con el
+   que sale de fuera de cuadro: por encima de uno llega encogiendo y por
+   debajo, creciendo, que es lo que le da profundidad al viaje. */
+.sobremi-portada[data-figuras="llegan"] .sm-adorno-1 { --ent-fuera-x: -82vw; --ent-fuera-y: -14vh; --ent-vuelta: -540deg; --ent-bulto: 1.75; }
+.sobremi-portada[data-figuras="llegan"] .sm-adorno-2 { --ent-fuera-x:  84vw; --ent-fuera-y: -10vh; --ent-vuelta:  480deg; --ent-bulto: 0.42; }
+.sobremi-portada[data-figuras="llegan"] .sm-adorno-3 { --ent-fuera-x: -80vw; --ent-fuera-y:  16vh; --ent-vuelta:  600deg; --ent-bulto: 0.45; }
+.sobremi-portada[data-figuras="llegan"] .sm-adorno-4 { --ent-fuera-x:  86vw; --ent-fuera-y:  12vh; --ent-vuelta: -660deg; --ent-bulto: 1.68; }
+
+/* Quien pide menos movimiento se encuentra las figuras ya puestas y quietas.
+   entrada.ts ni siquiera enciende el modo, así que esto es por si acaso. */
 @media (prefers-reduced-motion: reduce) {
-  .sobremi-portada[data-entrada] .figura-girando {
+  .sobremi-portada[data-figuras] .figura-girando {
     translate: none;
     rotate: none;
     scale: none;

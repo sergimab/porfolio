@@ -35,11 +35,13 @@ const RECORRIDO = 0.55;
 const SOLO_ESCRITORIO = "(min-width: 761px)";
 
 export function useEntrada(portada: React.RefObject<HTMLElement | null>) {
-  // EN EL TELÉFONO NO HAY ENTRADA. Allí la pantalla es un rollo largo y
-  // estrecho: la portada ya se ve entera de un vistazo y hacerla llegar con
-  // el scroll no cuenta nada, solo retrasa lo que el dedo iba a ver igual.
-  // Así que se queda como siempre estuvo, con la foto puesta, el nombre en
-  // su sitio y sin flecha —que el CSS esconde solo cuando no hay entrada—.
+  // EN EL TELÉFONO NO SE MONTA LA PORTADA, PERO LAS FIGURAS SÍ LLEGAN. Allí
+  // la pantalla es un rollo largo y estrecho: la portada ya se ve entera de
+  // un vistazo y hacerla llegar con el scroll no cuenta nada, solo retrasa lo
+  // que el dedo iba a ver igual. Así que la foto está puesta, el nombre en su
+  // sitio y no hay flecha —que el CSS esconde solo cuando no hay entrada—.
+  // Lo que sí pasa en los dos sitios es lo de las figuras, y no es lo mismo
+  // en uno que en otro: ver MODO más abajo.
   const [ancha, setAncha] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia(SOLO_ESCRITORIO);
@@ -50,7 +52,6 @@ export function useEntrada(portada: React.RefObject<HTMLElement | null>) {
   }, []);
 
   useEffect(() => {
-    if (!ancha) return;
     const sec = portada.current;
     // La caja de fuera es la que lleva la marca y el número: la flecha vive
     // ahí, fuera de la sección, y desde dentro no podría leerlos.
@@ -62,9 +63,27 @@ export function useEntrada(portada: React.RefObject<HTMLElement | null>) {
     // esté ya en lo que hay debajo.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    caja.dataset.entrada = "si";
+    // EL MODO DE LAS FIGURAS, que es lo único que hay en los dos sitios.
+    //
+    // En el teléfono LLEGAN: salen de fuera de cuadro y se van colocando
+    // mientras la portada pasa por la pantalla. Allí la portada se ve entera
+    // de un vistazo y las figuras quietas en su sitio no cuentan nada, así
+    // que lo que aporta movimiento es el viaje.
+    //
+    // En escritorio YA ESTÁN PUESTAS al llegar a la portada —aparecen con la
+    // foto, cada una en su esquina— y lo que hace el scroll es JUNTARLAS
+    // hacia el centro, unas creciendo mucho y otras encogiendo mucho. Es el
+    // gesto contrario al del teléfono y es a propósito: aquí la portada se
+    // mira de frente y bien grande, así que lo que interesa es verla
+    // completa desde el primer momento y que el scroll la deshaga, no que la
+    // monte.
+    caja.dataset.figuras = ancha ? "juntan" : "llegan";
 
-    const nom = sec.querySelector<HTMLElement>(".sm-nombre");
+    // Y el montaje de la portada —la foto subiendo, el nombre colocándose—
+    // sigue siendo solo de escritorio.
+    if (ancha) caja.dataset.entrada = "si";
+
+    const nom = ancha ? sec.querySelector<HTMLElement>(".sm-nombre") : null;
 
     /** Dónde empieza la portada en la página entera. */
     let suPagina = 0;
@@ -145,34 +164,69 @@ export function useEntrada(portada: React.RefObject<HTMLElement | null>) {
       // tanto como baja la página, así que la resta con su sitio en la
       // página dice el scroll sin tener que preguntarlo justo después de
       // haber escrito estilos.
-      const bajado = suPagina - r.top;
-      const p = Math.min(1, Math.max(0, bajado / (alto * RECORRIDO)));
-      caja.style.setProperty("--ent", String(p));
+      if (ancha) {
+        const bajado = suPagina - r.top;
+        const p = Math.min(1, Math.max(0, bajado / (alto * RECORRIDO)));
+        caja.style.setProperty("--ent", String(p));
+      }
 
-      // LO QUE LE QUEDA A LAS FIGURAS PARA LLEGAR, y no cuánto llevan: así
-      // el cero es estar en su sitio y lo que no tenga este número puesto
-      // —el móvil, quien pide menos movimiento— se encuentra la portada
-      // montada sin tener que decir nada.
+      // EL PASO DE LA PORTADA POR LA PANTALLA, de 0 a 1. Cero justo antes de
+      // asomar por abajo y uno cuando acaba de irse por arriba, así que el
+      // medio es, más o menos, la portada llenando la pantalla.
       //
-      // Media pantalla es lo que tarda la portada en montarse, y las figuras
-      // que llegan de fuera de cuadro no caben en eso: terminaban de
-      // colocarse con la sección aún entera a la vista y se quedaban un buen
-      // rato ahí paradas, girando en el sitio, que es justo lo que delata que
-      // son un adorno. Este segundo reparto no se acaba hasta que la portada
-      // sale por arriba, así que no se las llega a ver quietas.
-      //
-      // A LA QUINTA, Y NO A PELO. Repartido por igual, al llegar la portada
-      // al centro de la pantalla las cuatro iban por la mitad del camino, o
-      // sea todavía fuera de cuadro: la sección se veía entera y sin
-      // figuras, que es peor que verlas paradas. Elevándolo, el grueso del
-      // viaje se hace mientras la portada sube —cuando llena la pantalla les
-      // falta un siete por ciento— y lo que queda es un arrimarse lento que
-      // no termina hasta que la sección se va. Medido en esta página: al
-      // cubo quedaban todavía a dos décimas, con las cuatro pegadas al filo.
-      const fuera = suPagina + r.height;
-      const largo = fuera > 0 ? Math.min(1, Math.max(0, bajado / fuera)) : 1;
-      const resto = (1 - largo) ** 5;
-      caja.style.setProperty("--ent-resto", resto.toFixed(4));
+      // SE MIDE CONTRA LA PROPIA PORTADA Y NO CONTRA LA PÁGINA, al revés que
+      // `--ent`. Antes el reparto de las figuras se calculaba sobre lo que
+      // se llevaba bajado DE TODA LA PÁGINA, así que dependía de cuánto
+      // hubiera por encima de la portada: encima hay fotos y tableros que
+      // llegan cuando llegan, y cada uno que aparecía cambiaba el reparto.
+      // Midiendo el viaje de la sección por la ventana, el número dice lo
+      // mismo esté la portada donde esté.
+      const viaje = alto + r.height;
+      const paso = viaje > 0
+        ? Math.min(1, Math.max(0, (alto - r.top) / viaje))
+        : 1;
+
+      if (ancha) {
+        // LO QUE LAS FIGURAS LLEVAN JUNTÁNDOSE. Quietas en su esquina
+        // mientras la portada sube a colocarse —hasta ese punto no pasa
+        // nada, que es lo que se pidió: estar ya ahí al llegar— y a partir
+        // de que llena la pantalla empiezan a arrimarse al centro. El tramo
+        // se acaba antes de que la sección se vaya del todo: el último
+        // trozo del viaje ya no se ve, y gastarlo ahí era quedarse a medias
+        // en lo que sí se ve.
+        const JUNTARSE_DESDE = 0.42;
+        const JUNTARSE_HASTA = 0.88;
+        const bruto = Math.min(1, Math.max(0,
+          (paso - JUNTARSE_DESDE) / (JUNTARSE_HASTA - JUNTARSE_DESDE)));
+        // Suavizado por los dos extremos: arrancan sin tirón desde quietas y
+        // frenan al final en vez de chocar contra el tope.
+        const ida = bruto * bruto * (3 - 2 * bruto);
+        caja.style.setProperty("--ent-ida", ida.toFixed(4));
+      } else {
+        // Y EN EL TELÉFONO, LO QUE LES QUEDA PARA LLEGAR —no cuánto llevan—,
+        // para que el cero sea estar en su sitio: lo que no tenga este
+        // número puesto se encuentra la portada montada sin decir nada.
+        //
+        // EL VIAJE DURA EL TRAMO EN EL QUE SE LAS VE, y ese tramo no es el
+        // paso entero de la sección: en el teléfono la sección es mucho más
+        // alta que la pantalla y las figuras viven en su parte de arriba,
+        // así que repartiendo sobre el paso completo seguirían llegando
+        // cuando ya hace rato que se fueron por el filo. El tramo bueno es
+        // el que va desde que el filo de arriba de la sección asoma por
+        // abajo hasta que llega al filo de arriba de la pantalla: una
+        // pantalla justa de scroll, que es exactamente mientras la portada
+        // está entrando.
+        const llegada = Math.min(1, Math.max(0, (alto - r.top) / alto));
+        // Suavizado por los dos extremos y no al cuadrado. Al cuadrado el
+        // grueso del viaje se hacía en la primera mitad del tramo —medido:
+        // con el filo de la sección aún a doscientos píxeles del de arriba
+        // ya llevaban el noventa y dos por ciento— y la otra mitad del
+        // scroll las movía veintiocho píxeles, o sea nada. Así el camino se
+        // reparte por igual, que es lo que se pidió, y aun así no hay ni
+        // tirón de salida ni frenazo de llegada.
+        const resto = 1 - llegada * llegada * (3 - 2 * llegada);
+        caja.style.setProperty("--ent-resto", resto.toFixed(4));
+      }
     });
 
     return () => {
@@ -180,8 +234,10 @@ export function useEntrada(portada: React.RefObject<HTMLElement | null>) {
       ro.disconnect();
       baja();
       delete caja.dataset.entrada;
+      delete caja.dataset.figuras;
       caja.style.removeProperty("--ent");
       caja.style.removeProperty("--ent-resto");
+      caja.style.removeProperty("--ent-ida");
     };
   }, [portada, ancha]);
 }
