@@ -1,0 +1,40 @@
+/* LA FIGURA A PUNTOS.
+   El envoltorio es quien manda en el tamaño —hereda el de .sm-foto— y dentro
+   van la foto y el lienzo, uno encima del otro y de la misma medida. La foto
+   es lo que se ve mientras la trama no está lista, y lo que queda si la
+   máquina no puede con el lienzo. */
+.figura-tramada {
+  position: relative;
+  display: block;
+}
+.figura-tramada > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* Cuando la trama ya pinta, la foto se apaga pero NO SE QUITA: es la que
+   sostiene el alto de la caja, y el lienzo va encima en posición absoluta.
+   Quitándola, el envoltorio se quedaría sin alto y el lienzo sin sitio. */
+.figura-tramada > img[data-oculta] {
+  visibility: hidden;
+}
+/* Y CON LA TRAMA PUESTA SE VAN LA SOMBRA Y LA MÁSCARA que lleva .sm-foto.
+   La sombra, porque una imagen de un solo color no proyecta un borrón suave
+   sin dejar de ser de un solo color —y porque recalcularla sobre un lienzo
+   que se repinta sale caro—. La máscara, porque el desvanecido de abajo lo
+   hace ya la propia trama aclarando el último quinto. */
+.figura-tramada:has(> img[data-oculta]) {
+  filter: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.figura-tramada > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* El lienzo se pinta con el color del texto, así que lo hereda de aquí y
+     cambia solo con el tema. */
+  color: var(--foreground);
+}

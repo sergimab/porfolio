@@ -9,6 +9,7 @@ import MeshGradient from "@/components/shared/MeshGradient";
 import { CATEGORIAS, PROYECTOS, rutaDe } from "@/components/shared/proyectos";
 import FiguraGirando from "./FiguraGirando";
 import NombreScript from "./NombreScript";
+import FiguraTramada from "./FiguraTramada";
 import { useEntrada } from "./entrada";
 import { useParalaje, useRevelado } from "./useRevelado";
 import "./Panel.css";
@@ -353,13 +354,14 @@ export default function PanelSobreMi({
           />
         ))}
 
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        {/* La figura no se enseña tal cual: se dibuja a puntos, como la
+            pantalla de un teléfono de los de antes. Ver FiguraTramada. */}
+        <FiguraTramada
           className="sm-foto"
           src="/sobre-mi/figura-grande.webp"
           alt="Sergio, con cascos y gafas de sol"
-          width={1835}
-          height={1530}
+          ancho={1835}
+          alto={1530}
         />
 
         {DELANTE.map(a => (
