@@ -588,7 +588,26 @@ const PixelBlast = ({
         const fy = (rect.height - (e.clientY - rect.top)) * scaleY;
         return { fx, fy, w: renderer.domElement.width, h: renderer.domElement.height };
       };
+      // EL DEDO NO ES UN RATÓN.
+      //
+      // Con ratón, pulsar el fondo es un gesto: se hace a propósito, sobre un
+      // sitio vacío, y la onda contesta. Con el dedo no hay nada de eso. En un
+      // teléfono se toca la pantalla para bajar, para parar la inercia, para
+      // agarrar la página —y hasta sin querer, al sujetar el aparato—, y cada
+      // uno de esos toques dejaba su onda. El fondo acababa latiendo solo.
+      //
+      // Así que del dedo solo se hace caso a lo que es una pulsación de
+      // verdad: la que cae sobre algo con lo que se puede interactuar. Ahí el
+      // gesto es inequívoco y la onda acompaña al botón. El ratón y el lápiz
+      // siguen como estaban, que ahí no había nada que arreglar.
+      const esMando = (destino: EventTarget | null) =>
+        destino instanceof Element &&
+        !!destino.closest(
+          'a, button, input, select, textarea, label, summary, [role="button"], [role="link"], [tabindex]'
+        );
+
       const onPointerDown = (e: PointerEvent) => {
+        if (e.pointerType === "touch" && !esMando(e.target)) return;
         const { fx, fy } = mapToPixels(e);
         const ix = threeRef.current?.clickIx ?? 0;
         uniforms.uClickPos.value[ix].set(fx, fy);
@@ -597,6 +616,10 @@ const PixelBlast = ({
       };
       const onPointerMove = (e: PointerEvent) => {
         if (!touch) return;
+        // Y el rastro líquido, tampoco: con el dedo solo llega mientras se
+        // arrastra, que en un teléfono es justo el gesto de hacer scroll. El
+        // fondo se deformaba cada vez que alguien bajaba por la página.
+        if (e.pointerType === "touch") return;
         const { fx, fy, w, h } = mapToPixels(e);
         touch.addTouch({ x: fx / w, y: fy / h });
       };
