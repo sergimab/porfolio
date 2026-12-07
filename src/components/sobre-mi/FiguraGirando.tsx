@@ -44,17 +44,22 @@ export default function FiguraGirando({
   /** Cuánto crece o encoge, en tanto por uno. 0,3 la deja un tercio más
    *  grande al final del recorrido; -0,3, un tercio más pequeña. */
   escala?: number;
-  /** Cuánto de `acercar` y `escala` se conserva en pantalla estrecha, en tanto
-   *  por uno. Cero, que es lo de siempre, deja la figura solo girando.
+  /** Cuánto de `acercar` se conserva en pantalla estrecha, en tanto por uno.
+   *  Cero, que es lo de siempre, deja la figura sin viaje.
    *
-   *  No es lo mismo una pantalla que otra y por eso no vale el número entero:
-   *  arrimarse ciento cincuenta píxeles es un gesto pequeño en una portada de
-   *  mil y es cruzarse media pantalla en un teléfono, y crecer la mitad es
-   *  salirse por el filo. Pero apagarlo del todo tampoco: entonces en el móvil
-   *  las figuras solo giran, que es la mitad del movimiento, y la portada se
-   *  queda plana justo donde más se mira. Con una fracción se conserva el
-   *  gesto —dos se arriman creciendo y dos encogiendo, que es lo que da
-   *  profundidad— a la escala del sitio que hay. */
+   *  `acercar` VA EN PÍXELES Y LOS PÍXELES NO SON LO MISMO EN TODAS PARTES:
+   *  arrimarse ciento cincuenta es un gesto pequeño en una portada de mil
+   *  cuatrocientos y es cruzarse media pantalla en un teléfono de
+   *  trescientos noventa. La fracción es la que hace que el viaje ocupe la
+   *  misma parte de la pantalla en los dos sitios, que es lo que hace falta
+   *  para que el gesto se lea igual.
+   *
+   *  A `escala` NO SE LE APLICA, y es a propósito: crecer un cuarenta por
+   *  ciento es crecer un cuarenta por ciento mida lo que mida la pantalla,
+   *  así que recortarlo allí no arreglaba nada y dejaba el teléfono con un
+   *  gesto más pobre que el escritorio sin motivo. Antes esta fracción valía
+   *  para las dos cosas y en un teléfono la figura acababa un ocho por
+   *  ciento más grande en vez del treinta. */
   enEstrecho?: number;
   /** Si puede usar la cinta de scroll del navegador. Hay que decirle que NO
    *  cuando la figura va dentro de una caja recortada —los discos de oficio
@@ -76,15 +81,18 @@ export default function FiguraGirando({
     // inclinación de reposo. El adorno sigue estando; lo que no hay es baile.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    // En estrecho, arrimarse al centro y crecer van a la baja, y por defecto
-    // ni van. Son movimientos medidos para una pantalla ancha, donde sobra
-    // sitio a los lados; a 375 px, enteros, se salen por el borde. Quien
-    // quiera conservarlos allí lo pide con `enEstrecho` y dice en cuánto. Es
-    // la misma frontera que usa el deslizamiento de las rejillas.
+    // En estrecho, el viaje va a la baja y por defecto ni va. Está medido en
+    // píxeles para una pantalla ancha, donde sobra sitio a los lados; a 390,
+    // entero, las cuatro figuras acaban apiladas encima de la cara —probado—.
+    // Quien lo quiera allí lo pide con `enEstrecho` y dice en cuánto. Es la
+    // misma frontera que usa el deslizamiento de las rejillas.
+    //
+    // EL TAMAÑO NO SE RECORTA. Ver `enEstrecho`: un porcentaje de crecer vale
+    // lo mismo en cualquier pantalla.
     const estrecho = window.matchMedia("(max-width: 700px)").matches;
     const recorte = estrecho ? enEstrecho : 1;
     const acercarReal = acercar * recorte;
-    const escalaReal = escala * recorte;
+    const escalaReal = escala;
 
     // ── LA CINTA DE SCROLL DEL NAVEGADOR, SI LA HAY ──────────────────────
     //

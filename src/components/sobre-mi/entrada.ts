@@ -63,27 +63,30 @@ export function useEntrada(portada: React.RefObject<HTMLElement | null>) {
     // esté ya en lo que hay debajo.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    // EL MODO DE LAS FIGURAS, que es lo único que hay en los dos sitios.
+    // LAS FIGURAS HACEN LO MISMO EN LOS DOS SITIOS: están puestas en su
+    // esquina y el scroll las arrima al centro, unas creciendo y otras
+    // encogiendo. Lo lleva entero `fg-vaiven`, la animación atada a la cinta
+    // de scroll del navegador, que la mueve la tarjeta gráfica.
     //
-    // En el teléfono LLEGAN: salen de fuera de cuadro y se van colocando
-    // mientras la portada pasa por la pantalla. Allí la portada se ve entera
-    // de un vistazo y las figuras quietas en su sitio no cuentan nada, así
-    // que lo que aporta movimiento es el viaje.
-    //
-    // En escritorio YA ESTÁN PUESTAS al llegar a la portada —aparecen con la
-    // foto, cada una en su esquina— y lo que hace el scroll es JUNTARLAS
-    // hacia el centro, unas creciendo mucho y otras encogiendo mucho. Es el
-    // gesto contrario al del teléfono y es a propósito: aquí la portada se
-    // mira de frente y bien grande, así que lo que interesa es verla
-    // completa desde el primer momento y que el scroll la deshaga, no que la
-    // monte.
-    caja.dataset.figuras = ancha ? "juntan" : "llegan";
+    // HUBO UNA VERSIÓN EN QUE EL TELÉFONO HACÍA LO CONTRARIO —las figuras
+    // llegaban de fuera de cuadro— y el viaje lo calculaba este archivo
+    // fotograma a fotograma. Iba a trompicones, y no por estar mal escrito:
+    // en un teléfono el scroll por inercia no espera al hilo principal, así
+    // que la cuenta llega tarde y el movimiento se ve a saltos. Es el mismo
+    // techo que ya tenía medido FiguraGirando y por el que existe la cinta.
+    // Quitado el cálculo, aquí no queda nada que hacer en el teléfono.
+    caja.dataset.figuras = "juntan";
 
-    // Y el montaje de la portada —la foto subiendo, el nombre colocándose—
-    // sigue siendo solo de escritorio.
-    if (ancha) caja.dataset.entrada = "si";
+    // El montaje de la portada —la foto subiendo, el nombre colocándose— sí
+    // es solo de escritorio, y es lo único que queda en este archivo.
+    if (!ancha) {
+      return () => {
+        delete caja.dataset.figuras;
+      };
+    }
+    caja.dataset.entrada = "si";
 
-    const nom = ancha ? sec.querySelector<HTMLElement>(".sm-nombre") : null;
+    const nom = sec.querySelector<HTMLElement>(".sm-nombre");
 
     /** Dónde empieza la portada en la página entera. */
     let suPagina = 0;
@@ -164,43 +167,16 @@ export function useEntrada(portada: React.RefObject<HTMLElement | null>) {
       // tanto como baja la página, así que la resta con su sitio en la
       // página dice el scroll sin tener que preguntarlo justo después de
       // haber escrito estilos.
-      if (ancha) {
-        const bajado = suPagina - r.top;
-        const p = Math.min(1, Math.max(0, bajado / (alto * RECORRIDO)));
-        caja.style.setProperty("--ent", String(p));
-      }
-
-      // EN ESCRITORIO NO HAY NADA MÁS QUE ESCRIBIR. Lo de arrimarse al centro
-      // y crecer o encoger lo lleva `fg-vaiven`, la animación atada al scroll
-      // que vive en Panel.css con los números que reparte Panel.tsx. Aquí
-      // hubo un rato un `--ent-ida` que montaba encima un segundo viaje: las
-      // dos cosas se sumaban y las figuras acababan el doble de lejos de lo
-      // medido, cruzándose entre ellas. Un solo sitio decide dónde acaba
-      // cada una.
-      if (ancha) return;
-
-      // EN EL TELÉFONO, LO QUE LES QUEDA PARA LLEGAR —no cuánto llevan—,
-      // para que el cero sea estar en su sitio: lo que no tenga este
-      // número puesto se encuentra la portada montada sin decir nada.
       //
-      // EL VIAJE DURA EL TRAMO EN EL QUE SE LAS VE, y ese tramo no es el
-      // paso entero de la sección: en el teléfono la sección es mucho más
-      // alta que la pantalla y las figuras viven en su parte de arriba, así
-      // que repartiendo sobre el paso completo seguirían llegando cuando ya
-      // hace rato que se fueron por el filo. El tramo bueno es el que va
-      // desde que el filo de arriba de la sección asoma por abajo hasta que
-      // llega al filo de arriba de la pantalla: una pantalla justa de
-      // scroll, que es exactamente mientras la portada está entrando.
-      const llegada = Math.min(1, Math.max(0, (alto - r.top) / alto));
-      // Suavizado por los dos extremos y no al cuadrado. Al cuadrado el
-      // grueso del viaje se hacía en la primera mitad del tramo —medido: con
-      // el filo de la sección aún a doscientos píxeles del de arriba ya
-      // llevaban el noventa y dos por ciento— y la otra mitad del scroll las
-      // movía veintiocho píxeles, o sea nada. Así el camino se reparte por
-      // igual, que es lo que se pidió, y aun así no hay ni tirón de salida ni
-      // frenazo de llegada.
-      const resto = 1 - llegada * llegada * (3 - 2 * llegada);
-      caja.style.setProperty("--ent-resto", resto.toFixed(4));
+      // Y ESTO ES TODO LO QUE SE CALCULA AQUÍ. Lo de las figuras —arrimarse
+      // al centro, crecer o encoger— lo lleva entero `fg-vaiven` con los
+      // números que reparte Panel.tsx. Hubo un rato en que este archivo
+      // montaba encima un segundo viaje con `--ent-ida`: las dos cosas se
+      // sumaban y las figuras acababan el doble de lejos de lo medido,
+      // cruzándose entre ellas. Un solo sitio decide dónde acaba cada una.
+      const bajado = suPagina - r.top;
+      const p = Math.min(1, Math.max(0, bajado / (alto * RECORRIDO)));
+      caja.style.setProperty("--ent", String(p));
     });
 
     return () => {
@@ -210,7 +186,6 @@ export function useEntrada(portada: React.RefObject<HTMLElement | null>) {
       delete caja.dataset.entrada;
       delete caja.dataset.figuras;
       caja.style.removeProperty("--ent");
-      caja.style.removeProperty("--ent-resto");
     };
   }, [portada, ancha]);
 }

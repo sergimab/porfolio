@@ -195,72 +195,28 @@
   opacity: clamp(0, (var(--ent, 1) - 0.25) / 0.6, 1);
 }
 
-/* ══ LAS FIGURAS, DOS GESTOS OPUESTOS SEGÚN LA PANTALLA ═════════════════
-   Quién manda cuál lo decide entrada.ts escribiendo `data-figuras`, y el
-   porqué de que sean distintos está explicado allí. En resumen: en el
-   teléfono la portada se ve entera de un vistazo, así que lo que aporta es
-   el VIAJE de las figuras; en escritorio se mira de frente y bien grande,
-   así que lo que aporta es verla completa desde el primer momento y que el
-   scroll la DESHAGA.
+/* ══ LAS FIGURAS ════════════════════════════════════════════════════════
+   SE ENCIENDEN CON LA FOTO, cada una en su esquina y en su sitio: al llegar
+   a la portada bajando, la escena está completa. Y a partir de ahí se
+   arriman al centro, unas creciendo y otras encogiendo.
 
-   NO SE ESCRIBE EN `transform`, QUE YA ESTÁ OCUPADO: encima de cada figura
-   está su propio vaivén de scroll, y dos transformaciones en la misma pieza
-   se borran la una a la otra. `translate`, `rotate` y `scale` son
-   propiedades aparte y se aplican ANTES, así que las dos cosas se suman en
-   vez de pelearse. */
+   AQUÍ SOLO ESTÁ EL ENCENDERSE. El viaje entero lo lleva `fg-vaiven`, la
+   animación atada a la cinta de scroll del navegador, con `--fg-acercar` y
+   `--fg-escala-fin` figura a figura desde Panel.tsx. Hubo un rato en que
+   esto montaba encima un segundo viaje con `translate` y `scale`: las dos
+   cosas se sumaban, el recorrido salía del doble de lo medido y las figuras
+   acababan cruzadas unas sobre otras.
 
-/* ── Escritorio: ya están puestas, y el scroll las junta ───────────────── */
-
-/* SE ENCIENDEN CON LA FOTO, cada una en su esquina y en su sitio: al llegar
-   a la portada bajando, la escena está completa. Antes llegaban de fuera de
-   cuadro dando vueltas y la sección se veía un buen rato a medio montar.
-
-   Y AQUÍ NO SE MUEVE NADA MÁS, A PROPÓSITO. El arrimarse al centro y el
-   crecer o encoger ya los hace `fg-vaiven` con `--fg-acercar` y
-   `--fg-escala-fin`, que los reparte Panel.tsx figura a figura. Hubo un rato
-   en que esto montaba encima un segundo viaje con `translate` y `scale`: las
-   dos cosas se sumaban, el recorrido salía del doble de lo medido y las
-   figuras acababan cruzadas unas sobre otras. El sitio final de cada una lo
-   decide un sitio solo, y es Panel.tsx. */
+   Y EL TELÉFONO HACE LO MISMO QUE EL ESCRITORIO. Hubo también una versión
+   en que allí llegaban de fuera de cuadro, con el viaje calculado fotograma
+   a fotograma desde entrada.ts: iba a trompicones, porque en un teléfono el
+   scroll por inercia no espera al hilo principal. Lo único que cambia entre
+   los dos sitios es cuánto viajan, y de eso se encarga `enEstrecho` en
+   Panel.tsx. `--ent` no lo escribe nadie en el teléfono, y por eso el
+   `clamp` tiene un uno de reserva: allí las figuras están encendidas desde
+   el principio, como el resto de la portada. */
 .sobremi-portada[data-figuras="juntan"] .figura-girando {
   opacity: clamp(0, (var(--ent, 1) - 0.1) / 0.3, 1);
-}
-
-/* ── Teléfono: llegan de fuera de cuadro ───────────────────────────────── */
-
-/* CADA UNA ENTRA POR SU ESQUINA —la de arriba a la izquierda desde la
-   izquierda, y así las cuatro—, de manera que no cruzan por encima de la
-   cara para llegar a su sitio, y van frenando el giro hasta quedarse en la
-   inclinación con la que están dibujadas.
-
-   `--ent-resto` es lo que les FALTA para llegar, así que el cero es estar
-   en su sitio; dura todo lo que la sección tarda en pasar por la pantalla.
-   Ver entrada.ts. */
-.sobremi-portada[data-figuras="llegan"] .figura-girando {
-  translate:
-    calc(var(--ent-resto, 0) * var(--ent-fuera-x, 0px))
-    calc(var(--ent-resto, 0) * var(--ent-fuera-y, 0px));
-  rotate: calc(var(--ent-resto, 0) * var(--ent-vuelta, 0deg));
-  scale: calc(1 + var(--ent-resto, 0) * (var(--ent-bulto, 1) - 1));
-}
-/* Lo que viaja cada una. Las vueltas son distintas y de signo contrario
-   entre vecinas, por lo mismo que lo son las del scroll: con el mismo giro
-   parecerían una sola pieza repetida. Y `--ent-bulto` es el tamaño con el
-   que sale de fuera de cuadro: por encima de uno llega encogiendo y por
-   debajo, creciendo, que es lo que le da profundidad al viaje. */
-.sobremi-portada[data-figuras="llegan"] .sm-adorno-1 { --ent-fuera-x: -82vw; --ent-fuera-y: -14vh; --ent-vuelta: -540deg; --ent-bulto: 1.75; }
-.sobremi-portada[data-figuras="llegan"] .sm-adorno-2 { --ent-fuera-x:  84vw; --ent-fuera-y: -10vh; --ent-vuelta:  480deg; --ent-bulto: 0.42; }
-.sobremi-portada[data-figuras="llegan"] .sm-adorno-3 { --ent-fuera-x: -80vw; --ent-fuera-y:  16vh; --ent-vuelta:  600deg; --ent-bulto: 0.45; }
-.sobremi-portada[data-figuras="llegan"] .sm-adorno-4 { --ent-fuera-x:  86vw; --ent-fuera-y:  12vh; --ent-vuelta: -660deg; --ent-bulto: 1.68; }
-
-/* Quien pide menos movimiento se encuentra las figuras ya puestas y quietas.
-   entrada.ts ni siquiera enciende el modo, así que esto es por si acaso. */
-@media (prefers-reduced-motion: reduce) {
-  .sobremi-portada[data-figuras] .figura-girando {
-    translate: none;
-    rotate: none;
-    scale: none;
-  }
 }
 /* Y EL NOMBRE SUBE A SU SITIO. Es el único que ya estaba a la vista al
    cargar, así que no se enciende: solo se coloca. Cuánto baja antes de
