@@ -54,13 +54,19 @@ import "./Panel.css";
 // que es donde tienen que estar.
 const EN_ESTRECHO = 0.28;
 
-// LA DE ARRIBA A LA IZQUIERDA NO SE ARRIMA. Es la única de las cuatro que al
-// hacerlo se metía ENTERA debajo del retrato —acaba entre sus filos y además
-// va detrás, así que la trama se la come— y lo que quedaba al final del
-// recorrido eran tres figuras y un hueco. Encogiendo sin moverse se queda en
-// el aire de su esquina, que es donde se la ve.
+// LA DE ARRIBA A LA IZQUIERDA SE ARRIMA MUCHO MENOS QUE LAS OTRAS. Es la
+// única de las cuatro que con el viaje entero se metía ENTERA debajo del
+// retrato —acaba entre sus filos y además va detrás, así que la trama se la
+// come— y al final del recorrido había tres figuras y un hueco. Pero a cero
+// tampoco: quieta solo gira, y eso no se lee como movimiento.
+//
+// CUARENTA, Y EL TOPE LO PONE LA PANTALLA ESTRECHA, no la ancha. El aire que
+// le queda a su izquierda es el que sobra entre el retrato y el filo, y ese
+// sobrante se encoge con la ventana: a 1400 caben sesenta de sobra, a 820 el
+// retrato ya ocupa casi todo y con sesenta acababa encima del pelo. Cuarenta
+// se nota en las dos.
 const DETRAS = [
-  { n: 3, vueltas: 0.6, clase: "sm-adorno-1", acercar: 0, escala: -0.34 },
+  { n: 3, vueltas: 0.6, clase: "sm-adorno-1", acercar: 40, escala: -0.34 },
   { n: 5, vueltas: -0.5, clase: "sm-adorno-2", acercar: 145, escala: 0.46 },
 ];
 const DELANTE = [
