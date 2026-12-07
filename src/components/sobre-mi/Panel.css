@@ -236,11 +236,17 @@
    delante no se pierde nada: se hinchan por encima y barren la cara justo
    cuando la sección ya se está yendo. Las de detrás encogen, que es lo que
    pueden hacer sin que importe que las tape. Cuál va delante y cuál detrás
-   lo reparte Panel.tsx. */
-.sobremi-portada[data-figuras="juntan"] .sm-adorno-1 { --jun-x:  30vw; --jun-y:  19vh; --jun-talla: 0.16; }
-.sobremi-portada[data-figuras="juntan"] .sm-adorno-2 { --jun-x: -27vw; --jun-y:  22vh; --jun-talla: 0.2;  }
-.sobremi-portada[data-figuras="juntan"] .sm-adorno-3 { --jun-x:  26vw; --jun-y: -17vh; --jun-talla: 2.6;  }
-.sobremi-portada[data-figuras="juntan"] .sm-adorno-4 { --jun-x: -29vw; --jun-y: -15vh; --jun-talla: 2.9;  }
+   lo reparte Panel.tsx.
+
+   EL VIAJE ES CORTO A PROPÓSITO. La primera versión las llevaba casi al
+   centro de la pantalla y las de delante llegaban al triple de tamaño: era
+   un gesto tan grande que tapaba la cara y dejaba de leerse la portada. El
+   sitio donde acaban ahora es el de la referencia, un palmo adentro y con
+   las de delante sensiblemente más grandes que las de detrás, nada más. */
+.sobremi-portada[data-figuras="juntan"] .sm-adorno-1 { --jun-x:   9vw; --jun-y:   6vh; --jun-talla: 0.72; }
+.sobremi-portada[data-figuras="juntan"] .sm-adorno-2 { --jun-x:  -8vw; --jun-y:   7vh; --jun-talla: 0.74; }
+.sobremi-portada[data-figuras="juntan"] .sm-adorno-3 { --jun-x:   8vw; --jun-y:  -5vh; --jun-talla: 1.5;  }
+.sobremi-portada[data-figuras="juntan"] .sm-adorno-4 { --jun-x:  -9vw; --jun-y: -4.5vh; --jun-talla: 1.55; }
 
 /* ── Teléfono: llegan de fuera de cuadro ───────────────────────────────── */
 
