@@ -13,15 +13,23 @@ import "./EraSimbolos.css";
 // El orden es el de la discografía, el mismo que fija `simbolo.ts` en la web
 // simulada: es el que hace que el rayo abra y Mayhem cierre, y cambiarlo
 // cambiaría el relato, no solo la fila.
+//
+// EL ENCAJE DE CADA RETRATO, A MANO. La banda es la misma para las siete y
+// las fotos no: unas vienen de medio cuerpo y otras de un plano corto, y un
+// recorte centrado deja a unas pequeñas y a otras con la cara fuera. Son dos
+// números por era, y solo donde hacen falta:
+//   · `x`: qué parte de la foto se ve, de 0 (el borde izquierdo) a 100. Bajarlo
+//     corre la imagen hacia la derecha dentro de la banda.
+//   · `zoom`: cuánto se acerca, apoyando siempre en el borde de abajo.
 const ERAS = [
-  { slug: "the-fame", nombre: "The Fame" },
+  { slug: "the-fame", nombre: "The Fame", zoom: 1.3 },
   { slug: "the-fame-monster", nombre: "The Fame Monster" },
-  { slug: "born-this-way", nombre: "Born This Way" },
+  { slug: "born-this-way", nombre: "Born This Way", x: 22 },
   { slug: "artpop", nombre: "ARTPOP" },
-  { slug: "joanne", nombre: "Joanne" },
+  { slug: "joanne", nombre: "Joanne", x: 12 },
   { slug: "chromatica", nombre: "Chromatica" },
   { slug: "mayhem", nombre: "Mayhem" },
-] as const;
+] as const satisfies readonly { slug: string; nombre: string; x?: number; zoom?: number }[];
 
 // EL VAIVÉN DE CADA SÍMBOLO, SACADO DE SU SITIO EN LA FILA Y NO AL AZAR DE
 // VERDAD. Un `Math.random()` daría números distintos en el servidor y en el
@@ -94,6 +102,10 @@ export default function EraSimbolos() {
                 src={`/proyectos/elysium/era-foto-${era.slug}.webp`}
                 alt={`Lady Gaga en la era de ${era.nombre}`}
                 loading="lazy"
+                style={{
+                  ["--eras-x" as string]: `${"x" in era ? era.x : 50}%`,
+                  ["--eras-zoom" as string]: "zoom" in era ? era.zoom : 1,
+                }}
               />
             </span>
           </li>

@@ -94,11 +94,17 @@
 .eras.es-abierto .eras-banda {
   clip-path: inset(0 0 0 0);
 }
+/* El encuadre lo pone cada era (ver ERAS en el componente): `--eras-x` dice
+   qué parte de la foto se ve y `--eras-zoom` cuánto se acerca. El acercamiento
+   crece desde el borde de abajo, que es donde se apoyan todas las figuras: si
+   creciera desde el centro, la de la banda se despegaría del filo. */
 .eras-banda img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center bottom;
+  object-position: var(--eras-x, 50%) bottom;
+  transform: scale(var(--eras-zoom, 1));
+  transform-origin: center bottom;
   display: block;
 }
 
