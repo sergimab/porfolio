@@ -26,7 +26,7 @@ const ERAS = [
   { slug: "the-fame-monster", nombre: "The Fame Monster" },
   { slug: "born-this-way", nombre: "Born This Way", x: 22 },
   { slug: "artpop", nombre: "ARTPOP" },
-  { slug: "joanne", nombre: "Joanne", x: 12 },
+  { slug: "joanne", nombre: "Joanne", x: 26 },
   { slug: "chromatica", nombre: "Chromatica" },
   { slug: "mayhem", nombre: "Mayhem" },
 ] as const satisfies readonly { slug: string; nombre: string; x?: number; zoom?: number }[];
