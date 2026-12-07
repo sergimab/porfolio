@@ -14,8 +14,10 @@ const TINTE = "#286DDC";
 
 const CARPETA = "/proyectos/spotify-wrapped";
 
-// LAS CUATRO PIEZAS. El archivo se llama por su número, así que cambiar la
-// serie es dejar cuatro mp4 con estos nombres y nada más. El cartel —un
+// LAS SEIS PIEZAS, EN EL ORDEN EN QUE SE VEN. El archivo se llama por su
+// número de SITIO en la serie y no por el de su render, así que reordenar es
+// renombrar los mp4 y nada más: aquí no hay ninguna lista de orden que
+// pudiera quedarse desfasada respecto a los archivos. El cartel —el primer
 // fotograma del propio vídeo— va al lado con el mismo nombre en .webp: es lo
 // que se ve mientras el vídeo llega y lo que queda para quien pide menos
 // movimiento.
@@ -24,8 +26,10 @@ const CARPETA = "/proyectos/spotify-wrapped";
 const PIEZAS = [
   { archivo: "pieza-1", es: "Portada animada del resumen del año", en: "Animated cover of the yearly wrap-up" },
   { archivo: "pieza-2", es: "Los minutos escuchados, contados en pantalla", en: "Minutes listened, counted on screen" },
-  { archivo: "pieza-3", es: "Los artistas más escuchados", en: "Most played artists" },
-  { archivo: "pieza-4", es: "El cierre del resumen", en: "The closing card" },
+  { archivo: "pieza-3", es: "Ondas concéntricas abriéndose sobre un degradado coral", en: "Concentric ripples opening over a coral gradient" },
+  { archivo: "pieza-4", es: "Un halo morado con el pulso verde en el centro", en: "A purple halo with a green pulse at its core" },
+  { archivo: "pieza-5", es: "Los artistas más escuchados", en: "Most played artists" },
+  { archivo: "pieza-6", es: "El cierre del resumen, en manchas de color", en: "The closing card, in drifting colour" },
 ];
 
 // Mientras un archivo no esté en su sitio no se pinta un vídeo que no existe:
@@ -59,7 +63,7 @@ export default function SpotifyWrappedLanding() {
             </div>
             <div className="project-meta-row">
               <span className="project-meta-key"><LangText es="Piezas" en="Pieces" /></span>
-              <span>4</span>
+              <span>{PIEZAS.length}</span>
             </div>
           </div>
         </div>
@@ -76,8 +80,8 @@ export default function SpotifyWrappedLanding() {
           <ToolIcons tools={["After Effects", "Illustrator"]} />
         </div>
 
-        {/* Las cuatro en fila, como se verían en el teléfono: son historias
-            verticales, y apiladas una debajo de otra se leerían como cuatro
+        {/* En rejilla y no apiladas, como se verían en el teléfono: son
+            historias verticales, y una debajo de otra se leerían como seis
             trabajos en vez de como una serie. */}
         <div className="wrap-serie">
           {PIEZAS.map((p) => {

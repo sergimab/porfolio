@@ -2,9 +2,12 @@
    Son historias verticales de teléfono, así que puestas una al lado de otra se
    leen como lo que son: una serie de cuatro pantallas del mismo trabajo. En
    columna serían cuatro trabajos. */
+/* DE TRES EN TRES Y NO DE CUATRO. Con seis piezas, cuatro columnas dejaban
+   una fila completa y otra con dos y un socavón al lado; de tres, las dos
+   filas van llenas y la rejilla se lee como un bloque. */
 .wrap-serie {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
   margin-top: 40px;
 }
