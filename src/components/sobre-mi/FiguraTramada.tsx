@@ -84,42 +84,6 @@ const BAYER = [
   63, 31, 55, 23, 61, 29, 53, 21,
 ].map((v) => (v + 0.5) / 64);
 
-// LA TRAMA SE APAGA A MANCHAS Y NO A PUNTOS SUELTOS. Cuántos puntos de lado
-// comparten suerte: dentro de un grumo, el hueco que falta y el compás del
-// parpadeo son los mismos para todos. Punto a punto, apagar y encender se
-// leía como ruido —grano de televisión—; en manchas de cinco por cinco se lee
-// como lo que es, una pantalla que se refresca por zonas y una imagen a la
-// que le faltan trozos.
-const GRUMO = 5;
-// CUÁNTA TRAMA FALTA, de cero a uno, y no la misma en todas partes: cada
-// grumo se queda con su parte de este tope, así que hay manchas casi enteras
-// y manchas medio vacías. Lo que falta no se elige al azar dentro del grumo
-// —de eso se encarga la matriz de Bayer—, así que el agujero queda repartido
-// y la cara se sigue leyendo entera por debajo.
-const FALTA = 0.34;
-// Y LAS MANCHAS QUE VAN Y VIENEN, que es lo que hace que la figura respire en
-// vez de quedarse clavada.
-//
-// LA MANCHA ENTERA SE VA, NO UN PUNTO DE CADA. Esto costó un intento: la
-// primera versión le sumaba a la mancha un poquito de apagado, lo mismo para
-// sus veinticinco puntos, y como el umbral de cada punto lo pone la matriz de
-// Bayer y son todos distintos, ese poquito solo tumbaba el punto o dos que
-// cayeran justo en ese tramo. Medido: cincuenta y ocho puntos cambiados en
-// siete décimas y NINGUNO con dos vecinos cambiados, o sea grano otra vez.
-// Lo que apaga a manchas es sumar de golpe más de lo que vale el umbral más
-// alto: entonces se van los veinticinco.
-//
-// UMBRAL es a partir de qué parte del compás se va la mancha. Cuanto más
-// alto, menos manchas apagadas a la vez: a 0,96 está fuera algo menos de una
-// de cada diez, que es lo que deja la cara entera y aun así se ve respirar.
-const TEMBLOR_UMBRAL = 0.96;
-// Lo que se le suma a la mancha en lo alto del compás. Por encima del umbral
-// más alto de Bayer, que es casi uno: si no, no se iría entera.
-const TEMBLOR_FUERZA = 1.2;
-// Lo despacio que va el compás, en radianes por segundo. Cada mancha arranca
-// en un punto distinto del suyo, así que no respiran a la vez.
-const TEMBLOR_PASO = 1.2;
-
 // Un número suelto y siempre el mismo para cada punto, que es lo que hace que
 // la trama se abra de forma desigual en vez de en un círculo perfecto.
 function azarFijo(c: number, r: number) {
@@ -382,37 +346,22 @@ export default function FiguraTramada({ src, srcColor, alt, ancho, alto, classNa
           const y = r / filas;
           const difumina = y > 0.8 ? (y - 0.8) / 0.2 : 0;
 
-          // EL GRUMO AL QUE PERTENECE ESTE PUNTO, y el número que le toca,
-          // siempre el mismo. De aquí salen las dos cosas que apagan trama a
-          // manchas: lo que le falta de fijo y el compás con el que respira.
-          // Que las dos salgan del MISMO número no es casualidad: así las
-          // manchas que van y vienen son las que ya estaban más vacías, y la
-          // figura se deshace por donde ya estaba deshecha en vez de abrir
-          // agujeros nuevos en sitios llenos.
-          const grumo = azarFijo(Math.floor(c / GRUMO) + 3, Math.floor(r / GRUMO) + 11);
-
-          // LO QUE LE FALTA A ESTA MANCHA. Ver FALTA.
-          const falta = FALTA * grumo;
-
-          // Y LO QUE VA Y VIENE, con la mancha entera a la vez. Sube y baja
-          // en rampa en vez de encenderse de golpe, así que la mancha se
-          // deshace y se rehace en vez de parpadear: los puntos se van por
-          // orden de Bayer, del que menos aguanta al que más.
-          const temblor = quieto
-            ? 0
-            : (Math.max(0, Math.sin(t * TEMBLOR_PASO + grumo * 6.283) - TEMBLOR_UMBRAL) /
-                (1 - TEMBLOR_UMBRAL)) *
-              TEMBLOR_FUERZA;
+          // Y UN PUÑADO DE PUNTOS QUE VA Y VIENE, para que la imagen respire
+          // como una pantalla que se refresca en vez de quedarse clavada.
+          // CADA UNO CON SU PROPIO COMPÁS: con la fase atada a la posición se
+          // veían franjas diagonales barriendo la cara, y a color un punto
+          // apagado no es una sombra, es papel, así que se notaba mucho. Son
+          // pocos a la vez, repartidos y sin dibujar nada.
+          const temblor = quieto ? 0 : Math.max(0, Math.sin(t * 1.6 + azarFijo(c, r) * 6.28)) * 0.012;
 
           // Cuánto se apaga este punto: lo que le toque del desvanecido, lo
-          // que le falte de opacidad en el borde del recorte, lo que le falte
-          // a su mancha y el temblor.
-          const apagar = difumina + (1 - a) * 0.8 + falta + temblor;
+          // que le falte de opacidad en el borde del recorte y el temblor.
+          const apagar = difumina + (1 - a) * 0.8 + temblor;
           if (apagar > BAYER[(r & 7) * 8 + (c & 7)]) continue;
 
           let x = c * celda;
           let yy = r * celda;
-          const lado = punto;
+          let lado = punto;
           let mezcla = 0;
 
           if (conCursor) {
@@ -422,15 +371,10 @@ export default function FiguraTramada({ src, srcColor, alt, ancho, alto, classNa
             yy += ey;
             // CUÁNTO LE HA LLEGADO EL CURSOR A ESTE PUNTO, medido por lo
             // lejos que está de su casilla y no por la distancia al ratón.
-            // Así el color entra con el mismo retraso con el que el punto se
-            // mueve, y no hay dos tiempos distintos para lo mismo.
-            //
-            // Y EL PUNTO NO CAMBIA DE TAMAÑO, SOLO DE SITIO. Al pasar el
-            // cursor los de alrededor crecían además de apartarse, y dos
-            // cosas a la vez se leen como un bulto que sigue al ratón. Con el
-            // punto del mismo tamaño siempre, lo que se ve es la trama
-            // apartándose, que es lo que tiene que verse.
+            // Así el color y el tamaño van con el mismo retraso con el que
+            // se mueve, y no hay tres tiempos distintos para lo mismo.
             mezcla = Math.min(1, (Math.abs(ex) + Math.abs(ey)) / EMPUJE);
+            lado += mezcla * celda * 0.6;
           }
 
           ctx.fillStyle = tono[i];
