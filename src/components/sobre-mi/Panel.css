@@ -213,40 +213,18 @@
 
 /* SE ENCIENDEN CON LA FOTO, cada una en su esquina y en su sitio: al llegar
    a la portada bajando, la escena está completa. Antes llegaban de fuera de
-   cuadro dando vueltas y la sección se veía un buen rato a medio montar. */
+   cuadro dando vueltas y la sección se veía un buen rato a medio montar.
+
+   Y AQUÍ NO SE MUEVE NADA MÁS, A PROPÓSITO. El arrimarse al centro y el
+   crecer o encoger ya los hace `fg-vaiven` con `--fg-acercar` y
+   `--fg-escala-fin`, que los reparte Panel.tsx figura a figura. Hubo un rato
+   en que esto montaba encima un segundo viaje con `translate` y `scale`: las
+   dos cosas se sumaban, el recorrido salía del doble de lo medido y las
+   figuras acababan cruzadas unas sobre otras. El sitio final de cada una lo
+   decide un sitio solo, y es Panel.tsx. */
 .sobremi-portada[data-figuras="juntan"] .figura-girando {
   opacity: clamp(0, (var(--ent, 1) - 0.1) / 0.3, 1);
-  /* Y A PARTIR DE AHÍ SE ARRIMAN AL CENTRO, unas creciendo mucho y otras
-     encogiendo mucho. `--ent-ida` va de 0 —puestas— a 1 —juntas—, y no
-     empieza a moverse hasta que la portada llena la pantalla. */
-  translate:
-    calc(var(--ent-ida, 0) * var(--jun-x, 0px))
-    calc(var(--ent-ida, 0) * var(--jun-y, 0px));
-  scale: calc(1 + var(--ent-ida, 0) * (var(--jun-talla, 1) - 1));
 }
-/* HACIA DÓNDE VA CADA UNA Y EN QUÉ SE CONVIERTE.
-   El camino es el que la lleva de su esquina al centro, así que el signo
-   sale de dónde está puesta: la de arriba a la izquierda baja y va a la
-   derecha, y así las cuatro.
-
-   Y CRECEN LAS DE DELANTE, ENCOGEN LAS DE DETRÁS, y esto hay que medirlo
-   antes de elegirlo: probado al revés, las que se hinchaban lo hacían por
-   DETRÁS del retrato y no se veía ninguna —el retrato es una trama tupida y
-   se las comía enteras—, así que la mitad del gesto se perdía. De las de
-   delante no se pierde nada: se hinchan por encima y barren la cara justo
-   cuando la sección ya se está yendo. Las de detrás encogen, que es lo que
-   pueden hacer sin que importe que las tape. Cuál va delante y cuál detrás
-   lo reparte Panel.tsx.
-
-   EL VIAJE ES CORTO A PROPÓSITO. La primera versión las llevaba casi al
-   centro de la pantalla y las de delante llegaban al triple de tamaño: era
-   un gesto tan grande que tapaba la cara y dejaba de leerse la portada. El
-   sitio donde acaban ahora es el de la referencia, un palmo adentro y con
-   las de delante sensiblemente más grandes que las de detrás, nada más. */
-.sobremi-portada[data-figuras="juntan"] .sm-adorno-1 { --jun-x:   9vw; --jun-y:   6vh; --jun-talla: 0.72; }
-.sobremi-portada[data-figuras="juntan"] .sm-adorno-2 { --jun-x:  -8vw; --jun-y:   7vh; --jun-talla: 0.74; }
-.sobremi-portada[data-figuras="juntan"] .sm-adorno-3 { --jun-x:   8vw; --jun-y:  -5vh; --jun-talla: 1.5;  }
-.sobremi-portada[data-figuras="juntan"] .sm-adorno-4 { --jun-x:  -9vw; --jun-y: -4.5vh; --jun-talla: 1.55; }
 
 /* ── Teléfono: llegan de fuera de cuadro ───────────────────────────────── */
 
