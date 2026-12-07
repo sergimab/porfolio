@@ -98,12 +98,28 @@
    medida de pantalla para que las dos cosas no puedan descompasarse nunca
    —el corte en el que la presentación se sale del pase está en SobreMi.tsx,
    y aquí no hace falta saberlo—. */
+/* UN SOLO AIRE PARA TODOS LOS RENGLONES DE ADENTRO, y que CREZCA CON LA
+   PANTALLA. Estaba todo a once o doce píxeles fijos —apretado hasta en un
+   teléfono pequeño, y en uno grande seguía igual de apretado mientras
+   sobraban cien píxeles repartidos por fuera del bloque—. Medido en `svh`,
+   el teléfono alto se gasta ese sobrante en separar lo que hay que separar
+   en vez de dejarlo flotando alrededor. */
+.cp-escena:has(.cp-cabecera) {
+  --cp-aire: clamp(10px, 2.1svh, 24px);
+  /* Y EL SOBRANTE, TODO ENTRE LA CARTA Y EL BOLSO. Repartido en tres por
+     igual, la mejor franja de blanco quedaba por encima de la cabecera y
+     por debajo del bolso, donde no separa nada, mientras las cosas que sí
+     tenían que distinguirse —el último renglón de la carta y el montón de
+     trastos— se tocaban. La escena ya viene con su aire por arriba (la
+     barra) y por abajo (el menú), así que aquí no hace falta más. */
+  justify-content: space-between;
+}
 .cp-escena:has(.cp-cabecera) .cp-cabecera {
-  padding-bottom: 11px;
-  margin-bottom: 11px;
+  padding-bottom: var(--cp-aire);
+  margin-bottom: var(--cp-aire);
 }
 .cp-escena:has(.cp-cabecera) .cp-cuenta {
-  margin-top: 12px;
+  margin-top: var(--cp-aire);
 }
 /* EL BLOQUE CEDE ANTES QUE EL PIE. Sin cabecera el bloque mide lo suyo y lo
    que sobra se reparte; con ella no sobra nada, y con el alto clavado era
@@ -118,7 +134,11 @@
    —el saco y las cosas encima—, que es lo que hace falta para que se vea
    que ahí abajo hay algo con lo que jugar cuando se acabe la carta. */
 .cp-escena:has(.cp-cabecera) .cp-pie {
-  height: clamp(96px, 16vh, 160px);
+  /* Y NO MÁS ALTO, aunque la pantalla dé para ello: lo que sobra vale más
+     como franja de blanco entre el último renglón de la carta y el montón
+     de trastos que como trastos más grandes. Sin esa franja, las rayas del
+     pase y el bolso se tocaban y todo se leía como una sola mancha. */
+  height: clamp(100px, 13.5svh, 150px);
 }
 
 /* LA CAJA DE LAS TARJETAS. Rejilla de una sola casilla: las seis van
@@ -329,17 +349,23 @@
 @media (max-width: 760px) {
   .cp-escena {
     top: var(--cp-aire-arriba, 76px);
-    /* Y POR ABAJO, EL SITIO DEL MENÚ. En el teléfono la barra de navegación
-       va clavada abajo —sesenta y dos píxeles y su aire—, y el bolso se
-       metía debajo: se veían las cosas de arriba y el resto tapado. La
-       escena acaba por encima de ella. */
-    height: calc(100svh - var(--cp-aire-arriba, 76px) - 16px - 96px);
+    /* Y POR ABAJO, EL SITIO DEL MENÚ FLOTANTE. En el teléfono hay una bola
+       clavada abajo a la izquierda y el bolso se le metía debajo. La
+       escena acaba por encima de ella.
+       SETENTA Y NO NOVENTA Y SEIS: medido, la bola son treinta y cuatro
+       con su aire y se va a doce del filo, así que con setenta sobra.
+       Los noventa y seis eran de una barra de navegación pegada abajo que
+       esta página ya no tiene, y con la presentación puesta arriba todo el
+       rato esos veintiséis píxeles de más salían de lo que hay que leer. */
+    height: calc(100svh - var(--cp-aire-arriba, 76px) - 16px - 70px);
   }
   /* La mancha de fondo, más justa: en un teléfono hay menos sitio a los
      lados y un margen gordo se comía el ancho de lectura. */
+  /* El margen de la mancha, también a la medida de la pantalla: a doce
+     fijos, el texto iba pegado al filo del fondo en cualquier teléfono. */
   .cp-bloque,
   .cp-pie {
-    --cp-colchon: 12px;
+    --cp-colchon: clamp(11px, 1.9svh, 22px);
   }
   /* El pie, más bajo que en grande. En un teléfono la tarjeta es una
      columna —la foto encima del texto y no a su lado—, así que necesita
