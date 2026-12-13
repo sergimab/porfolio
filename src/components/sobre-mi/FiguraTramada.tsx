@@ -43,7 +43,7 @@ const RECORTE = 0.28;
 // píxeles. El alcance es generoso a propósito: un radio corto se lee como un
 // agujero y lo que se busca es que la imagen respire al pasar por encima.
 const RADIO = 150;
-const EMPUJE = 62;
+const EMPUJE = 45;
 
 // EL BORDE DEL ALCANCE, DESIGUAL Y EN MOVIMIENTO. Un radio igual para todos
 // los puntos dibuja un círculo perfecto alrededor del cursor, y un círculo
