@@ -72,6 +72,14 @@ export default function Entrada() {
     const raiz = capa?.closest<HTMLElement>("[data-apertura]");
     if (!capa || !raiz) return;
 
+    // Si el guion de PaginaHome ya ha dicho que esta sesión no lleva entrada,
+    // aquí no hay nada que hacer: la capa se quita y la página se queda como
+    // está, que es como tiene que estar.
+    if (raiz.dataset.apertura !== "si") {
+      setFuera(true);
+      return;
+    }
+
     const relojes: number[] = [];
     const acabar = () => {
       raiz.dataset.apertura = "no";

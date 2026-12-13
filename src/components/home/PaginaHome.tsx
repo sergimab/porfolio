@@ -28,6 +28,29 @@ export default function PaginaHome({
       data-apertura={entrada ? "si" : undefined}
       style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}
     >
+      {/* UNA VEZ POR SESIÓN, Y SE DECIDE ANTES DE PINTAR.
+          La entrada está bien la primera vez; a la tercera es una puerta que
+          hay que esperar para entrar en tu propia casa. Así que a quien ya la
+          ha visto se le quita el estado aquí mismo.
+
+          Y tiene que ser un guion suelto en el HTML, no un efecto de React: lo
+          escondido viene escrito del servidor, y para cuando React se monta la
+          página ya se ha pintado una vez. Esto se ejecuta mientras el navegador
+          todavía está leyendo el documento —la caja de arriba ya existe, lo de
+          abajo aún no—, así que nadie ve el parpadeo.
+
+          `sessionStorage` y no `localStorage`: la sesión es la visita, y al
+          volver otro día la portada se vuelve a presentar. */}
+      {entrada && (
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var c=document.currentScript.parentElement;" +
+              "if(sessionStorage.getItem('entrada-vista'))c.dataset.apertura='no';" +
+              "else sessionStorage.setItem('entrada-vista','1')}catch(e){}",
+          }}
+        />
+      )}
       {/* SIN JAVASCRIPT NO HAY QUIEN LA QUITE, así que la portada se quedaría
           escondida para siempre. Esto la devuelve entera. */}
       {entrada && (

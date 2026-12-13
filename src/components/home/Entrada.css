@@ -48,6 +48,12 @@
      Entrada.tsx. */
   --entrada-cuerpo: min(16vw, 200px);
 }
+/* Y si esta sesión ya ha visto la entrada, la capa no llega ni a verse: el
+   guion de PaginaHome deja el estado en «no» mientras el navegador todavía está
+   leyendo el documento, o sea antes de que esta capa exista. */
+[data-apertura="no"] .entrada-capa {
+  display: none;
+}
 /* El fondo se va antes que la palabra: la página se destapa mientras el nombre
    todavía está viajando, que es lo que hace que parezca que se coloca EN ella
    y no que se apaga delante de una cortina. */

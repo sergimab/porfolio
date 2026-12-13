@@ -42,17 +42,109 @@ const SIZES: { key: "565" | "980" | "1256"; label: string; mods: Mod[] }[] = [
   },
 ];
 
+/* ── LO QUE SE MUEVE DENTRO DEL MARCO ──────────────────────────────────────
+   EN LOS CARRUSELES, SOLO SE MUEVE LA DIAPOSITIVA QUE SE VE.
+
+   Dos de estos módulos —energías limpias y palas de aerogenerador— traen cinco
+   o seis vídeos marcados con `autoplay`, así que arrancaban todos a la vez al
+   abrir la infografía. Para cuando pasabas a la cuarta diapositiva, su
+   animación llevaba medio minuto dando vueltas: te la encontrabas empezada y te
+   perdías justo el principio, que es lo que explica la ilustración.
+
+   Ahora la diapositiva activa empieza por el primer fotograma cada vez que se
+   llega a ella, y las demás esperan paradas. De paso, el navegador deja de
+   descodificar seis vídeos a la vez para enseñar uno.
+
+   Y SE ARREGLA DESDE AQUÍ, no módulo a módulo. Cada infografía es un entregable
+   cerrado que se le dio al cliente tal cual, con su propio HTML y su propio
+   guion; tocarlos uno a uno sería tocar el archivo. Como el marco es del mismo
+   sitio, desde fuera se puede alcanzar lo de dentro, y lo que vale para uno
+   vale para todos los que vengan.
+
+   SOLO SE TOCA LO QUE ESTÁ DENTRO DE UN CARRUSEL de verdad. Hay módulos con
+   varios vídeos a la vista al mismo tiempo —el del bombeo hidráulico son cinco
+   pasos, uno al lado de otro— y ahí moverlos todos es lo correcto. Y hay otros
+   que ya se gobiernan solos, como el de los cobots. A esos no se les toca. */
+function gobernarCarrusel(doc: Document) {
+  const slides = Array.from(doc.querySelectorAll<HTMLElement>(".swiper-slide"));
+  const videos = slides.flatMap((s) => Array.from(s.querySelectorAll<HTMLVideoElement>("video")));
+  // Sin diapositiva activa no hay carrusel en marcha, y entonces esto no sabe
+  // cuál es la que se ve: mejor no tocar nada que dejar la infografía quieta.
+  if (!videos.length || !doc.querySelector(".swiper-slide-active")) return () => {};
+
+  videos.forEach((v) => {
+    v.autoplay = false;
+    v.pause();
+    v.currentTime = 0;
+  });
+
+  const repartir = () => {
+    videos.forEach((v) => {
+      const activa = v.closest(".swiper-slide")?.classList.contains("swiper-slide-active");
+      if (activa) {
+        if (v.paused) {
+          v.currentTime = 0;
+          void v.play().catch(() => {});
+        }
+      } else if (!v.paused) {
+        v.pause();
+        v.currentTime = 0;
+      }
+    });
+  };
+
+  repartir();
+  // Swiper marca la diapositiva que toca cambiándole la clase, así que lo que
+  // se vigila es eso y no el gesto: da igual si se ha llegado con las flechas,
+  // arrastrando o con el teclado.
+  const mo = new MutationObserver(repartir);
+  slides.forEach((s) => mo.observe(s, { attributes: true, attributeFilter: ["class"] }));
+  return () => mo.disconnect();
+}
+
 // Iframe del módulo activo: alto SIEMPRE ajustado al contenido mediante un
 // ResizeObserver dentro del documento, así nunca se corta por abajo.
 function ModuleFrame({ slug, lang, size }: { slug: string; lang: "es" | "en"; size: string }) {
   const ref = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(600);
+  const [cargando, setCargando] = useState(true);
+
+  // FUERA DE PANTALLA NO SE MUEVE NADA. La infografía está al final de una
+  // página larga, y mientras se lee lo de arriba el navegador seguía
+  // descodificando sus vídeos en bucle. Al salir del hueco se para lo que
+  // estuviera sonando y al volver se reanuda exactamente eso, ni más: así no se
+  // arranca por error un vídeo que el propio módulo tenía escondido.
+  useEffect(() => {
+    const iframe = ref.current;
+    if (!iframe) return;
+    let parados: HTMLVideoElement[] = [];
+
+    const io = new IntersectionObserver(
+      ([e]) => {
+        const doc = iframe.contentDocument;
+        if (!doc) return;
+        if (e.isIntersecting) {
+          parados.forEach((v) => void v.play().catch(() => {}));
+          parados = [];
+        } else {
+          parados = Array.from(doc.querySelectorAll<HTMLVideoElement>("video")).filter(
+            (v) => !v.paused,
+          );
+          parados.forEach((v) => v.pause());
+        }
+      },
+      { rootMargin: "200px" },
+    );
+    io.observe(iframe);
+    return () => io.disconnect();
+  }, [slug, lang]);
 
   useEffect(() => {
     const iframe = ref.current;
     if (!iframe) return;
     let ro: ResizeObserver | null = null;
     let roMarco: ResizeObserver | null = null;
+    let soltarCarrusel: (() => void) | null = null;
 
     // EL ANCHO DEL MÓDULO SE LE DICE A MANO. En las pantallas grandes la
     // página entera se dibuja agrandada, y Safari le da al documento de un
@@ -79,6 +171,15 @@ function ModuleFrame({ slug, lang, size }: { slug: string; lang: "es" | "en"; si
       roMarco?.disconnect();
       roMarco = new ResizeObserver(fit);
       roMarco.observe(iframe);
+      setCargando(false);
+      // El carrusel se monta en cuanto el guion del módulo ha corrido. Un
+      // respiro de nada: Swiper reparte sus clases al final de su propio
+      // arranque, y preguntarle antes sería preguntarle a un carrusel que
+      // todavía no existe.
+      soltarCarrusel?.();
+      window.setTimeout(() => {
+        soltarCarrusel = gobernarCarrusel(doc);
+      }, 80);
     };
 
     iframe.addEventListener("load", attach);
@@ -87,19 +188,35 @@ function ModuleFrame({ slug, lang, size }: { slug: string; lang: "es" | "en"; si
       iframe.removeEventListener("load", attach);
       ro?.disconnect();
       roMarco?.disconnect();
+      soltarCarrusel?.();
     };
   }, [slug, lang]);
 
+  // Cada módulo que se elige es una página entera que se vuelve a cargar, así
+  // que el hueco se queda un momento en blanco. Decirlo es mejor que dejar un
+  // agujero: el blanco se lee como que algo ha fallado.
+  useEffect(() => setCargando(true), [slug, lang]);
+
   return (
-    <iframe
-      ref={ref}
-      className={`igv-frame igv-frame-${size}`}
-      src={`/proyectos/iberdrola/infografias/${slug}/index_${lang === "en" ? "EN" : "ES"}.html`}
-      title={slug}
-      scrolling="no"
-      allow="autoplay" /* los módulos con vídeo no arrancan en móvil sin esto */
+    /* El ancho de cada grupo lo lleva AHORA LA CAJA y no el marco: la que se
+       coloca en la rejilla es ella, así que las medidas de `igv-frame-565` y
+       compañía tienen que ir donde se colocan. El marco se estira dentro. */
+    <div
+      className={`igv-hueco igv-frame-${size}`}
+      data-cargando={cargando}
       style={{ height: `${height}px` }}
-    />
+    >
+      <iframe
+        ref={ref}
+        className="igv-frame"
+        src={`/proyectos/iberdrola/infografias/${slug}/index_${lang === "en" ? "EN" : "ES"}.html`}
+        title={slug}
+        scrolling="no"
+        allow="autoplay" /* los módulos con vídeo no arrancan en móvil sin esto */
+        style={{ height: `${height}px` }}
+      />
+      <span className="igv-cargando" aria-hidden="true" />
+    </div>
   );
 }
 

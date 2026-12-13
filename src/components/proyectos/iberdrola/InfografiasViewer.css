@@ -205,6 +205,48 @@
   overflow: hidden;
 }
 
+/* LA CAJA DEL MÓDULO. Existe por el rato de espera: cada infografía es una
+   página entera que se carga aparte, y hasta que llega el hueco se quedaba en
+   blanco. Un hueco en blanco en mitad de una página no se lee como «espera»,
+   se lee como «esto está roto». */
+.igv-hueco {
+  position: relative;
+}
+.igv-hueco .igv-frame {
+  transition: opacity 0.25s ease;
+}
+.igv-hueco[data-cargando="true"] .igv-frame {
+  opacity: 0;
+}
+/* Una barra que recorre el hueco, del color del texto y muy floja: lo justo
+   para que se vea que algo está pasando sin convertirlo en un espectáculo. */
+.igv-cargando {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-pieza);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    color-mix(in srgb, var(--foreground) 7%, transparent) 50%,
+    transparent 80%
+  );
+  background-size: 220% 100%;
+}
+.igv-hueco[data-cargando="true"] .igv-cargando {
+  opacity: 1;
+  animation: igv-barrido 1.3s ease-in-out infinite;
+}
+@keyframes igv-barrido {
+  from { background-position: 150% 0; }
+  to   { background-position: -50% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .igv-hueco[data-cargando="true"] .igv-cargando { animation: none; }
+}
+
 /* ── Anchos por grupo ──
    565: dentro de la caja. 980/1256: en escritorio van a su ancho de diseño,
    sobresaliendo por la derecha de los límites del contenido (con tope para
