@@ -182,7 +182,11 @@ export default function Header() {
 
   return (
     <>
-    <div className="header-wrap" style={{ position: "sticky", top: 0, zIndex: 50 }}>
+    {/* Dos clases: `header-wrap` es la caja de ancho que comparte con el pie, y
+        `header-barra` la identifica como ESTA barra. La entrada de la portada
+        la hace bajar desde arriba, y sin la segunda clase el pie —que lleva la
+        primera— se habría ido a bajar con ella. Ver Entrada.css. */}
+    <div className="header-wrap header-barra" style={{ position: "sticky", top: 0, zIndex: 50 }}>
     <header style={{
       width: "100%",
       padding: "16px 24px",

@@ -1,6 +1,7 @@
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SkillDropClient from "@/components/home/SkillDropClient";
+import Entrada from "@/components/home/Entrada";
 import "@/app/page.css";
 
 /* LA PORTADA, UNA SOLA VEZ.
@@ -9,9 +10,39 @@ import "@/app/page.css";
    se puedan enlazar, guardar y compartir. No son páginas distintas: son esta
    misma, abierta por otro sitio. Por eso lo que se dibuja vive aquí y las
    cuatro rutas la llaman con el panel que les toca, en vez de copiarla. */
-export default function PaginaHome({ panelInicial }: { panelInicial?: string }) {
+export default function PaginaHome({
+  panelInicial,
+  entrada,
+}: {
+  panelInicial?: string;
+  /* LA ENTRADA SOLO EN LA PORTADA DE VERDAD. Esta misma página se abre también
+     por /sobre-mi, /cv y /contacto, y ahí quien llega viene a ver algo
+     concreto: hacerle esperar dos segundos a que se escriba un nombre sería
+     ponerle una puerta delante de lo que ha venido a buscar. */
+  entrada?: boolean;
+}) {
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+    <div
+      /* El estado de la entrada viaja en el HTML del servidor para que lo
+         escondido ya esté escondido en el primer pintado. Ver Entrada.css. */
+      data-apertura={entrada ? "si" : undefined}
+      style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}
+    >
+      {/* SIN JAVASCRIPT NO HAY QUIEN LA QUITE, así que la portada se quedaría
+          escondida para siempre. Esto la devuelve entera. */}
+      {entrada && (
+        <noscript>
+          <style>{`
+            .entrada-capa { display: none }
+            [data-apertura] .header-barra,
+            [data-apertura] .box-skills,
+            [data-apertura] .box-soon,
+            [data-apertura] .skill-panels,
+            [data-apertura] .tagline-wrap { transform: none; opacity: 1 }
+            [data-apertura] .sm-nombre { opacity: .16 }
+          `}</style>
+        </noscript>
+      )}
       <Header />
       {/* El aire de arriba va en la hoja de estilos y no aquí: escrito en el
           atributo gana a cualquier regla, y la entrada de la home necesita
@@ -39,6 +70,11 @@ export default function PaginaHome({ panelInicial }: { panelInicial?: string }) 
       <div className="header-wrap">
         <Footer />
       </div>
+      {/* LA ÚLTIMA DE LA CASA, y no por capricho: la capa va fija y se pinta
+          por encima de todo igual, pero los efectos de React se ejecutan en
+          orden de árbol. Puesta antes que la cabecera, el aviso de «ya está»
+          saldría antes de que la cabecera estuviera escuchándolo. */}
+      {entrada && <Entrada />}
     </div>
   );
 }

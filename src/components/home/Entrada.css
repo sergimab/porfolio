@@ -1,0 +1,231 @@
+/* ══ LA ENTRADA DE LA PORTADA ═══════════════════════════════════════════════
+
+   AL ABRIR LA WEB NO APARECE LA PORTADA DE GOLPE. Primero se escribe el nombre
+   de la marca en mitad de la pantalla, letra a letra, y cuando está entero se
+   va a su sitio: el rótulo grande de la portada de «Sobre mí», que es donde ese
+   nombre vive. Mientras hace ese viaje entra todo lo demás —la cabecera baja
+   desde arriba y las dos cajas se asoman cada una por su lado, las cápsulas por
+   la izquierda y los botones por la derecha, que es donde están— así que cuando
+   la palabra aterriza la página ya está puesta debajo de ella.
+
+   LO ESCONDIDO SE ESCRIBE EN EL HTML DEL SERVIDOR, no al montar. El atributo
+   `data-apertura` viene puesto desde PaginaHome, así que estas reglas ya están
+   aplicadas en el primer pintado: nunca se llega a ver la portada entera antes
+   de que empiece la entrada. Puesto desde JavaScript se vería la página un
+   instante y luego desaparecería, que es peor que no tener entrada.
+
+   Y SE LLAMA `apertura` Y NO `entrada` porque la portada de «Sobre mí» ya usa
+   un `data-entrada` para su propio montaje. Con el mismo nombre, estas reglas
+   le habrían caído encima a ella.
+
+   LOS CUATRO ESTADOS:
+     si        · todo apartado y quieto, esperando. Sin transición: lo que monte
+                 tarde —las cápsulas llegan por su lado, ver SkillDropClient—
+                 entra directamente escondido en vez de desvanecerse solo.
+     midiendo  · un parpadeo de nada, dentro de la misma tarea de JavaScript, en
+                 el que lo apartado vuelve a su sitio para poder preguntar dónde
+                 cae el rótulo. Sigue sin verse.
+     abriendo  · todo vuelve a su sitio, ahora sí con transición. Es la entrada.
+     no        · ya está. El atributo se queda puesto pero no hace nada, y así
+                 las reglas de arriba no pueden volver a aplicarse por error.   */
+
+/* ── La capa que tapa la página mientras se escribe ───────────────────────── */
+.entrada-capa {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  background: var(--background);
+  /* Nunca recibe el ratón: mientras dura no hay nada que tocar, y al final no
+     queremos que se quede un cristal invisible por encima de los botones. */
+  pointer-events: none;
+  transition: background 0.44s ease;
+  /* El tope de cuerpo. Lo de abajo es solo un punto de partida generoso: si la
+     palabra entera no cabe, el componente baja este número hasta que quepa. Ver
+     Entrada.tsx. */
+  --entrada-cuerpo: min(16vw, 200px);
+}
+/* El fondo se va antes que la palabra: la página se destapa mientras el nombre
+   todavía está viajando, que es lo que hace que parezca que se coloca EN ella
+   y no que se apaga delante de una cortina. */
+.entrada-capa[data-viaja="si"] {
+  background: transparent;
+}
+
+/* ── El nombre ────────────────────────────────────────────────────────────── */
+/* Mismo grosor, mismo apretado y misma cursiva que el rótulo al que va: si la
+   letra no fuera la misma, el viaje se leería como dos textos distintos, uno
+   que se va y otro que llega. El cuerpo sí es mayor, y de eso se encarga el
+   encogido del viaje, que se calcula midiendo los dos. */
+.entrada-palabra {
+  position: relative;
+  display: inline-block;
+  min-height: 1em;
+  font-size: var(--entrada-cuerpo);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+  color: var(--foreground);
+  white-space: nowrap;
+  /* Se encoge por su centro, así va a su hueco en línea recta en vez de
+     desviarse al arrancar. */
+  transform-origin: 50% 50%;
+  transition:
+    transform 0.86s cubic-bezier(0.72, 0, 0.16, 1),
+    opacity 0.74s ease 0.08s;
+  will-change: transform;
+}
+/* El gemelo de medir: fuera del flujo para que no mueva nada y sin pintar. No
+   lleva `display: none` porque entonces no tendría medidas que dar. */
+.entrada-regla {
+  position: absolute;
+  left: -200vw;
+  top: 0;
+  visibility: hidden;
+  transition: none;
+}
+
+/* LA CURSIVA DE LA MARCA, repetida aquí a propósito. Las mismas reglas están en
+   la hoja de la portada de «Sobre mí», pero esa hoja llega con el panel, que se
+   monta aparte y más tarde: si dependiéramos de ella, las dos letras firmadas
+   se escribirían de palo seco hasta que el panel apareciera. */
+.entrada-capa .nombre-script { display: inline; }
+.entrada-capa .ns-script {
+  font-family: 'Kapakana', 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 2.1em;
+  letter-spacing: 0;
+}
+
+/* NO SE APAGA, SE APOYA. En su sitio el rótulo es casi una mancha de fondo
+   —apenas un dieciséis por ciento de tinta, para no comerse la foto—, así que
+   la palabra que llega va perdiendo cuerpo durante todo el viaje hasta quedarse
+   en esa misma tinta. Al final las dos valen lo mismo y están en el mismo
+   sitio, y el cambio de una por otra no se ve. */
+.entrada-capa[data-viaja="si"] .entrada-palabra {
+  opacity: 0.16;
+}
+
+/* El cursor va FUERA del flujo, colgado del filo derecho de la palabra. Metido
+   dentro contaría para el ancho, y ese ancho es justo lo que se mide para saber
+   cuánto hay que encoger: la palabra habría aterrizado un cursor más corta. */
+.entrada-cursor {
+  position: absolute;
+  left: 100%;
+  top: 0.08em;
+  bottom: 0.1em;
+  width: 0.05em;
+  margin-left: 0.07em;
+  background: var(--foreground);
+  animation: entrada-parpadeo 1s step-end infinite;
+}
+@keyframes entrada-parpadeo {
+  0%, 50% { opacity: 1; }
+  50.01%, 100% { opacity: 0; }
+}
+
+/* ── La página de debajo ──────────────────────────────────────────────────── */
+
+/* Las cajas se apartan HACIA LOS LADOS, así que durante la entrada sobresalen
+   del ancho de la página. Sin esto, el navegador saca una barra de scroll
+   horizontal un segundo y la página da un tirón al quitarse.
+   `clip` y no `hidden`: `hidden` en un eje obliga al otro a hacerse scroll, y
+   eso rompería la cabecera pegajosa. */
+[data-apertura="si"],
+[data-apertura="midiendo"],
+[data-apertura="abriendo"] {
+  overflow-x: clip;
+}
+
+/* La cabecera lleva DOS clases y aquí se usa la suya: `.header-wrap` lo comparte
+   con el pie, que también va en esa caja, y el pie no tiene que moverse. */
+[data-apertura="si"] .header-barra {
+  transform: translateY(-110%);
+  opacity: 0;
+}
+[data-apertura="si"] .box-skills {
+  transform: translateX(-56px);
+  opacity: 0;
+}
+[data-apertura="si"] .box-soon {
+  transform: translateX(56px);
+  opacity: 0;
+}
+[data-apertura="si"] .skill-panels,
+[data-apertura="si"] .tagline-wrap {
+  transform: translateY(20px);
+  opacity: 0;
+}
+/* Y el rótulo de verdad, apagado del todo hasta que el que viaja se pone encima
+   de él. Si se viera desde el principio habría dos nombres en pantalla. */
+[data-apertura="si"] .sm-nombre,
+[data-apertura="midiendo"] .sm-nombre,
+[data-apertura="abriendo"] .sm-nombre {
+  opacity: 0;
+}
+
+/* El instante de medir: vuelve todo a su sitio pero sigue invisible. */
+[data-apertura="midiendo"] .header-barra,
+[data-apertura="midiendo"] .box-skills,
+[data-apertura="midiendo"] .box-soon,
+[data-apertura="midiendo"] .skill-panels,
+[data-apertura="midiendo"] .tagline-wrap {
+  transform: none;
+  opacity: 0;
+}
+
+/* Y la entrada. Cada cosa sale con su retraso, de arriba abajo: primero la
+   cabecera, luego las dos cajas —la de las cápsulas antes que la de los
+   botones, para que no parezcan una pinza— y al final el panel y el lema. Todo
+   ha terminado antes de que la palabra aterrice, que para eso viene.
+   La curva es la misma para todo: sale rápida y se posa despacio. */
+[data-apertura="abriendo"] .header-barra,
+[data-apertura="abriendo"] .box-skills,
+[data-apertura="abriendo"] .box-soon,
+[data-apertura="abriendo"] .skill-panels,
+[data-apertura="abriendo"] .tagline-wrap {
+  transform: none;
+  opacity: 1;
+}
+[data-apertura="abriendo"] .header-barra {
+  transition:
+    transform 0.62s cubic-bezier(0.22, 1, 0.3, 1) 0.04s,
+    opacity 0.38s ease 0.04s;
+}
+[data-apertura="abriendo"] .box-skills {
+  transition:
+    transform 0.66s cubic-bezier(0.22, 1, 0.3, 1) 0.14s,
+    opacity 0.44s ease 0.14s;
+}
+[data-apertura="abriendo"] .box-soon {
+  transition:
+    transform 0.66s cubic-bezier(0.22, 1, 0.3, 1) 0.22s,
+    opacity 0.44s ease 0.22s;
+}
+[data-apertura="abriendo"] .skill-panels,
+[data-apertura="abriendo"] .tagline-wrap {
+  transition:
+    transform 0.56s cubic-bezier(0.22, 1, 0.3, 1) 0.28s,
+    opacity 0.42s ease 0.28s;
+}
+
+/* ── Quien ha pedido que nada se mueva ────────────────────────────────────── */
+/* No se le enseña una entrada más corta: se le enseña la portada, y ya. El
+   componente también se entera y termina de una sin esperar a los tiempos. */
+@media (prefers-reduced-motion: reduce) {
+  .entrada-capa { display: none; }
+  [data-apertura] .header-barra,
+  [data-apertura] .box-skills,
+  [data-apertura] .box-soon,
+  [data-apertura] .skill-panels,
+  [data-apertura] .tagline-wrap {
+    transform: none;
+    opacity: 1;
+    transition: none;
+  }
+  [data-apertura] .sm-nombre { opacity: 0.16; }
+}
