@@ -43,7 +43,7 @@ const RECORTE = 0.28;
 // píxeles. El alcance es generoso a propósito: un radio corto se lee como un
 // agujero y lo que se busca es que la imagen respire al pasar por encima.
 const RADIO = 150;
-const EMPUJE = 34;
+const EMPUJE = 62;
 
 // EL BORDE DEL ALCANCE, DESIGUAL Y EN MOVIMIENTO. Un radio igual para todos
 // los puntos dibuja un círculo perfecto alrededor del cursor, y un círculo
@@ -53,13 +53,20 @@ const EMPUJE = 34;
 const BORDE_AZAR = 0.62;
 const BORDE_ONDA = 0.16;
 
-// Cuánto se acerca cada fotograma la fuerza del cursor a donde tiene que
-// estar, y cuánto se acerca cada punto a su sitio. Los dos son lentos a
-// propósito: es lo que hace que la trama no salte ni vuelva de golpe, sino
-// que se abra y se recoja frenando sola. Y como el paso de cada punto es
-// distinto, unos llegan antes que otros y el conjunto se desplaza como una
-// tela y no como un bloque.
-const ACERCAMIENTO = 0.08;
+// ABRIR ES INSTANTÁNEO Y RECOGERSE NO. Las dos cosas iban al mismo paso
+// lento, y eso hacía que la trama tardara en enterarse: pasabas el cursor por
+// encima y el hueco llegaba cuando ya habías seguido de largo. Que se abra de
+// golpe es lo que hace que la imagen conteste, y que se recoja frenando sola
+// es lo que la deja respirar en vez de dar un portazo.
+//
+// Por eso hay dos pasos para cada cosa, uno de ida y otro de vuelta: la fuerza
+// del cursor sube entera en un fotograma y baja despacio, y cada punto sale
+// disparado de su casilla y vuelve a ella frenando. Y como el paso de vuelta
+// de cada punto es distinto, unos llegan antes que otros y el conjunto se
+// recoge como una tela y no como un bloque.
+const ACERCAMIENTO_ENTRA = 1;
+const ACERCAMIENTO_SALE = 0.08;
+const PASO_IDA = 0.85;
 const PASO_MIN = 0.07;
 const PASO_AZAR = 0.09;
 
@@ -280,9 +287,14 @@ export default function FiguraTramada({ src, srcColor, alt, ancho, alto, classNa
       if (ahora - ultimo < 1000 / FPS) return;
       ultimo = ahora;
 
-      raton.fuerza += (raton.destino - raton.fuerza) * ACERCAMIENTO;
-      raton.sx += (raton.x - raton.sx) * 0.16;
-      raton.sy += (raton.y - raton.sy) * 0.16;
+      raton.fuerza +=
+        (raton.destino - raton.fuerza) *
+        (raton.destino > raton.fuerza ? ACERCAMIENTO_ENTRA : ACERCAMIENTO_SALE);
+      // El punto de apoyo persigue al cursor de cerca. Suavizarlo mucho era
+      // otra forma de llegar tarde: con el ratón en marcha, el hueco se
+      // quedaba un palmo por detrás de la punta de la flecha.
+      raton.sx += (raton.x - raton.sx) * 0.45;
+      raton.sy += (raton.y - raton.sy) * 0.45;
       const t = quieto ? 0 : ahora / 1000;
 
       ctx.clearRect(0, 0, anchoCss, altoCss);
@@ -332,7 +344,12 @@ export default function FiguraTramada({ src, srcColor, alt, ancho, alto, classNa
               objY = Math.sin(ang) * empuje;
             }
 
-            const paso = PASO_MIN + azarFijo(r + 7, c) * PASO_AZAR;
+            // Ida y vuelta a pasos distintos. Se mira si este punto tiene que
+            // apartarse MÁS de lo que ya está apartado: si es que sí, va casi
+            // entero en un fotograma, y si es que no, es que el cursor se
+            // aleja y toca volver a casa, que eso sí se hace con calma.
+            const vuelve = objX * objX + objY * objY < despX[i] * despX[i] + despY[i] * despY[i];
+            const paso = vuelve ? PASO_MIN + azarFijo(r + 7, c) * PASO_AZAR : PASO_IDA;
             despX[i] += (objX - despX[i]) * paso;
             despY[i] += (objY - despY[i]) * paso;
           }
@@ -361,7 +378,7 @@ export default function FiguraTramada({ src, srcColor, alt, ancho, alto, classNa
 
           let x = c * celda;
           let yy = r * celda;
-          let lado = punto;
+          const lado = punto;
           let mezcla = 0;
 
           if (conCursor) {
@@ -371,10 +388,15 @@ export default function FiguraTramada({ src, srcColor, alt, ancho, alto, classNa
             yy += ey;
             // CUÁNTO LE HA LLEGADO EL CURSOR A ESTE PUNTO, medido por lo
             // lejos que está de su casilla y no por la distancia al ratón.
-            // Así el color y el tamaño van con el mismo retraso con el que
-            // se mueve, y no hay tres tiempos distintos para lo mismo.
+            // Así el color entra con el mismo retraso con el que se mueve, y
+            // no hay dos tiempos distintos para lo mismo.
+            //
+            // El punto NO cambia de tamaño al apartarse. Creciendo, lo que se
+            // movía dejaba de ser la misma trama: los puntos de alrededor del
+            // cursor se volvían otra cosa, más gorda, y el ojo lo leía como un
+            // bulto en vez de como una imagen que se abre. Moviéndose y nada
+            // más, la trama sigue siendo la misma en todas partes.
             mezcla = Math.min(1, (Math.abs(ex) + Math.abs(ey)) / EMPUJE);
-            lado += mezcla * celda * 0.6;
           }
 
           ctx.fillStyle = tono[i];
