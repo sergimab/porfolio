@@ -142,9 +142,9 @@ export const PROYECTOS: Record<string, Proyecto[]> = {
       titleEn: "The Art of Fear motion",
       cover: "/covers/el-arte-del-miedo-motion.webp",
       resumen:
-        "La pieza animada de la exposición El Arte del Miedo: apuntas al cuadro, la obra se enciende y la ficha sube a contar qué miedo esconde.",
+        "Cinco piezas sin una palabra que cuentan qué se puede hacer dentro de la app de El Arte del Miedo, cada una legible en dos segundos.",
       resumenEn:
-        "The animated piece for The Art of Fear exhibition: point at the painting, the work lights up and the caption rises to tell which fear it hides.",
+        "Five wordless pieces telling you what can be done inside The Art of Fear app, each one readable in two seconds.",
     },
     {
       id: "m3",
@@ -166,9 +166,9 @@ export const PROYECTOS: Record<string, Proyecto[]> = {
       titleEn: "Empty space",
       cover: "/covers/espacio-vacio.webp",
       resumen:
-        "Una campaña de concienciación sobre la adicción a las redes sociales, de la marca a las piezas.",
+        "Una campaña de concienciación sobre la adicción a las redes sociales, hecha en equipo de tres.",
       resumenEn:
-        "An awareness campaign about social media addiction, from the brand to the pieces.",
+        "An awareness campaign about social media addiction, made by a team of three.",
     },
     {
       id: "b2",
@@ -188,9 +188,9 @@ export const PROYECTOS: Record<string, Proyecto[]> = {
       titleEn: "The Art of Fear",
       cover: "/covers/el-arte-del-miedo-branding.webp",
       resumen:
-        "La identidad de una exposición sobre el miedo en el arte, del logotipo a los carteles y la sala.",
+        "La identidad de una exposición para el Museo del Prado donde ochenta cuadros cuelgan sin cartela, con carteles que simulan el propio efecto de escaneo.",
       resumenEn:
-        "The identity of an exhibition about fear in art, from the logo to the posters and the gallery.",
+        "The identity for an exhibition at the Museo del Prado where eighty paintings hang with no caption, with posters that mimic the scanning effect itself.",
     },
     {
       id: "b4",
@@ -199,9 +199,9 @@ export const PROYECTOS: Record<string, Proyecto[]> = {
       titleEn: "Sala Equis rebranding",
       cover: "/covers/rebranding-sala-equis.webp",
       resumen:
-        "El rebranding de Sala Equis, con un logotipo que se deforma con la luz proyectada sobre la superficie.",
+        "Un cine con bar en el centro de Madrid cuya marca no lo contaba. El nombre se acorta a Equix y la identidad se construye con un haz de luz contra una superficie.",
       resumenEn:
-        "The Sala Equis rebrand, with a logo that warps under light projected onto a surface.",
+        "A cinema with a bar in central Madrid whose brand did not say so. The name shortens to Equix and the identity is built from a beam of light against a surface.",
     },
   ],
   fotografia: [
@@ -212,9 +212,9 @@ export const PROYECTOS: Record<string, Proyecto[]> = {
       titleEn: "Orquesta Tokio poster",
       cover: "/covers/orquesta-tokio.webp",
       resumen:
-        "El afiche de la Orquesta Tokio, de la sesión de fotos al cartel.",
+        "El cartel de la gira de la Orquesta Tokio, montado con fotos que llegan dadas, donde el trabajo está en el encuadre, la luz y el color.",
       resumenEn:
-        "The Orquesta Tokio poster, from the photo session to the finished piece.",
+        "The tour poster for Orquesta Tokio, built from photographs that arrive as given, where the work lies in the framing, the light and the colour.",
     },
     {
       id: "f2",
@@ -222,8 +222,10 @@ export const PROYECTOS: Record<string, Proyecto[]> = {
       title: "Galería Orquesta Tokio",
       titleEn: "Orquesta Tokio gallery",
       cover: "/covers/orquesta-tokio-fotos.webp",
-      resumen: "La sesión de fotos de la Orquesta Tokio al completo.",
-      resumenEn: "The full Orquesta Tokio photo session.",
+      resumen:
+        "Las cuarenta fotos de la sesión de la Orquesta Tokio, más allá de las tomas que acabaron en el cartel.",
+      resumenEn:
+        "The forty photographs from the Orquesta Tokio session, beyond the frames that made it onto the poster.",
     },
   ],
   iberdrola: [
@@ -299,9 +301,9 @@ export const PROYECTOS: Record<string, Proyecto[]> = {
       titleEn: "Empty space app",
       cover: "/covers/espacio-vacio-app.webp",
       resumen:
-        "La app de la campaña Espacio vacío, sobre la adicción a las redes sociales.",
+        "La app de la campaña Espacio vacío, que registra solo el tiempo que pasas en redes y, a mano, lo que de verdad te importa.",
       resumenEn:
-        "The app for the Empty Space campaign, about social media addiction.",
+        "The app for the Empty Space campaign, logging your time on social media on its own and, by hand, what actually matters to you.",
     },
     {
       id: "u3",
@@ -310,9 +312,9 @@ export const PROYECTOS: Record<string, Proyecto[]> = {
       titleEn: "The Art of Fear app",
       cover: "/covers/el-arte-del-miedo-app.webp",
       resumen:
-        "La app de la exposición El Arte del Miedo: apuntas al cuadro y la obra se enciende dentro del encuadre.",
+        "La app de una exposición sin cartelas. Escaneas el cuadro y te cuenta, con ayuda de psicólogos, qué miedo esconde.",
       resumenEn:
-        "The app for The Art of Fear exhibition: point at a painting and the work lights up inside the frame.",
+        "The app for an exhibition with no captions. You scan the painting and it tells you, with help from psychologists, which fear it hides.",
     },
     // ESCONDIDO, NO BORRADO. La ficha se queda escrita y comentada: quitarla
     // del catálogo la saca de la rejilla de la categoría, del archivo de la
@@ -328,9 +330,9 @@ export const PROYECTOS: Record<string, Proyecto[]> = {
       titleEn: "Elysium",
       cover: "/covers/elysium-3D.webp",
       resumen:
-        "El universo visual de Elysium en 3D, con los iconos de cada era rehechos en su propio lenguaje.",
+        "El TFG, con Lady Gaga convertida en deidad y su discografía en un santuario, donde cada fan genera su propio álbum con una portada única.",
       resumenEn:
-        "The Elysium visual universe in 3D, with each era's icons remade in its own language.",
+        "The degree project, with Lady Gaga turned into a deity and her discography into a sanctuary, where each fan generates their own album with a unique cover.",
     },
     {
       id: "d2",
