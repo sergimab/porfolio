@@ -21,11 +21,30 @@ export const metadata: Metadata = {
   title: "Más sobre mí",
   description:
     "Quién soy, de dónde vengo y cómo trabajo. Sergio Martín Barahona, diseñador gráfico.",
+  alternates: { canonical: "/mas-sobre-mi" },
+  openGraph: {
+    type: "website",
+    locale: "es_ES",
+    siteName: "Sergio Martín Barahona",
+    images: ["/opengraph-image"],
+    title: "Sobre mí, largo · Sergio Martín Barahona",
+    description:
+      "Quién soy, de dónde vengo y cómo trabajo. Sergio Martín Barahona, diseñador gráfico.",
+    url: "/mas-sobre-mi",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Sobre mí, largo · Sergio Martín Barahona",
+    description:
+      "Quién soy, de dónde vengo y cómo trabajo. Sergio Martín Barahona, diseñador gráfico.",
+  },
 };
 
 export default function PaginaMasSobreMi() {
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+    <div
+      style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}
+    >
       <Header />
 
       <main className="mas-sobre-mi">

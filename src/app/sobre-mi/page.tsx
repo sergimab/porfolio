@@ -9,6 +9,22 @@ export const metadata: Metadata = {
   description:
     "Quién soy y cómo trabajo. Sergio Martín Barahona, diseñador gráfico.",
   alternates: { canonical: "/sobre-mi" },
+  openGraph: {
+    type: "website",
+    locale: "es_ES",
+    siteName: "Sergio Martín Barahona",
+    images: ["/opengraph-image"],
+    title: "Sobre mí · Sergio Martín Barahona",
+    description:
+      "Quién soy y cómo trabajo. Sergio Martín Barahona, diseñador gráfico.",
+    url: "/sobre-mi",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Sobre mí · Sergio Martín Barahona",
+    description:
+      "Quién soy y cómo trabajo. Sergio Martín Barahona, diseñador gráfico.",
+  },
 };
 
 export default function PaginaSobreMi() {

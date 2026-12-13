@@ -24,22 +24,72 @@ export const CATEGORIAS: Categoria[] = [
   // Motion y Fotografía se intercambiaron el color: el azul es de Motion y el
   // ámbar de Fotografía. Al cambiar el tono hay que cambiar también el de la
   // página del proyecto de Motion, que lo saca de aquí.
-  { id: "motion",     label: "Motion Graphics", labelEn: "Motion Graphics", color: "rgba(37,99,235,0.12)",  border: "rgba(37,99,235,0.6)",   hue: 217 },
-  { id: "branding",   label: "Branding",        labelEn: "Branding",        color: "rgba(219,39,119,0.12)", border: "rgba(219,39,119,0.6)",  hue: 330 },
+  {
+    id: "motion",
+    label: "Motion Graphics",
+    labelEn: "Motion Graphics",
+    color: "rgba(37,99,235,0.12)",
+    border: "rgba(37,99,235,0.6)",
+    hue: 217,
+  },
+  {
+    id: "branding",
+    label: "Branding",
+    labelEn: "Branding",
+    color: "rgba(219,39,119,0.12)",
+    border: "rgba(219,39,119,0.6)",
+    hue: 330,
+  },
   // LA ÚNICA CÁPSULA CLARA. Ver LUMINANCIA_CLARA en organico: el naranja es el
   // único tono de las siete que al oscurecerse no se apaga, se convierte en
   // marrón. Así que esta lleva la banda al revés —fondo encendido y nombre en
   // tinta— y es la forma de que se vea naranja de verdad.
-  { id: "fotografia", label: "Fotografía",      labelEn: "Photography",     color: "rgba(217,119,6,0.15)",  border: "rgba(217,119,6,0.7)",   hue: 32, claro: true },
-  { id: "iberdrola",  label: "Iberdrola",       labelEn: "Iberdrola",       color: "rgba(22,163,74,0.12)",  border: "rgba(22,163,74,0.6)",   hue: 142 },
-  { id: "uiux",       label: "UI / UX",         labelEn: "UI / UX",         color: "rgba(13,148,136,0.12)", border: "rgba(13,148,136,0.6)",  hue: 175 },
-  { id: "3d",         label: "3D",              labelEn: "3D",              color: "rgba(124,58,237,0.12)", border: "rgba(124,58,237,0.6)",  hue: 262 },
+  {
+    id: "fotografia",
+    label: "Fotografía",
+    labelEn: "Photography",
+    color: "rgba(217,119,6,0.15)",
+    border: "rgba(217,119,6,0.7)",
+    hue: 32,
+    claro: true,
+  },
+  {
+    id: "iberdrola",
+    label: "Iberdrola",
+    labelEn: "Iberdrola",
+    color: "rgba(22,163,74,0.12)",
+    border: "rgba(22,163,74,0.6)",
+    hue: 142,
+  },
+  {
+    id: "uiux",
+    label: "UI / UX",
+    labelEn: "UI / UX",
+    color: "rgba(13,148,136,0.12)",
+    border: "rgba(13,148,136,0.6)",
+    hue: 175,
+  },
+  {
+    id: "3d",
+    label: "3D",
+    labelEn: "3D",
+    color: "rgba(124,58,237,0.12)",
+    border: "rgba(124,58,237,0.6)",
+    hue: 262,
+  },
   // Rojo, y no el verde lima de antes: aquel tono quedaba a 58° del verde de
   // Iberdrola y a esa distancia los dos verdes se confundían de un vistazo. El
   // 1 es el punto más alejado del hueco que queda libre —a 31° del rosa de
   // Branding por un lado y a 31° del ámbar de Motion por el otro—, así que
   // reparte a partes iguales lo poco que hay.
-  { id: "editorial",  label: "Editorial",       labelEn: "Editorial",       color: "rgba(220,38,38,0.13)",  border: "rgba(220,38,38,0.6)",   hue: 1   },
+  {
+    id: "editorial",
+    label: "Editorial",
+    labelEn: "Editorial",
+    color: "rgba(220,38,38,0.13)",
+    border: "rgba(220,38,38,0.6)",
+    hue: 1,
+  },
 ];
 
 // EL NOMBRE DEL PROYECTO EN LA DIRECCIÓN.
@@ -55,57 +105,267 @@ export const CATEGORIAS: Categoria[] = [
 // Solo tiene que ser único DENTRO de su categoría, así que «el-arte-del-miedo»
 // puede estar en motion, en branding y en uiux sin chocar: cada uno vive en una
 // carpeta distinta.
-export type Proyecto = { id: string; slug: string; title: string; titleEn: string; cover?: string };
+//
+// Y `resumen` es la línea que se lee FUERA del sitio: la que sale debajo del
+// título cuando alguien pega el enlace del proyecto en WhatsApp o en LinkedIn,
+// y la que enseña Google bajo el resultado. Es la entradilla de la página
+// apretada en una frase, y vive aquí y no en cada página porque es el único
+// sitio desde el que se puede escribir la tarjeta de un proyecto sin montar la
+// página entera. Se corrigen todas de una pasada en este archivo.
+export type Proyecto = {
+  id: string;
+  slug: string;
+  title: string;
+  titleEn: string;
+  cover?: string;
+  resumen: string;
+  resumenEn: string;
+};
 
 export const PROYECTOS: Record<string, Proyecto[]> = {
   motion: [
-    { id: "m1", slug: "yelmo-cines", title: "Motion Yelmo Cines", titleEn: "Yelmo Cines motion", cover: "/covers/motion-yelmo.webp" },
-    { id: "m2", slug: "el-arte-del-miedo", title: "Motion El Arte del Miedo", titleEn: "The Art of Fear motion", cover: "/covers/el-arte-del-miedo-motion.webp" },
-    { id: "m3", slug: "spotify-wrapped", title: "Spotify Wrapped 2026", titleEn: "Spotify Wrapped 2026", cover: "/covers/spotify-wrapped.webp" },
+    {
+      id: "m1",
+      slug: "yelmo-cines",
+      title: "Motion Yelmo Cines",
+      titleEn: "Yelmo Cines motion",
+      cover: "/covers/motion-yelmo.webp",
+      resumen:
+        "La tercera pata del rebranding de Yelmo: poner la marca en movimiento, del vídeo promocional a las piezas animadas del sistema.",
+      resumenEn:
+        "The third strand of the Yelmo rebrand: setting the brand in motion, from the promo video to the animated pieces of the system.",
+    },
+    {
+      id: "m2",
+      slug: "el-arte-del-miedo",
+      title: "Motion El Arte del Miedo",
+      titleEn: "The Art of Fear motion",
+      cover: "/covers/el-arte-del-miedo-motion.webp",
+      resumen:
+        "La pieza animada de la exposición El Arte del Miedo: apuntas al cuadro, la obra se enciende y la ficha sube a contar qué miedo esconde.",
+      resumenEn:
+        "The animated piece for The Art of Fear exhibition: point at the painting, the work lights up and the caption rises to tell which fear it hides.",
+    },
+    {
+      id: "m3",
+      slug: "spotify-wrapped",
+      title: "Spotify Wrapped 2026",
+      titleEn: "Spotify Wrapped 2026",
+      cover: "/covers/spotify-wrapped.webp",
+      resumen:
+        "Mi versión de las animaciones del Wrapped de 2026, rehechas desde cero en After Effects.",
+      resumenEn:
+        "My take on the 2026 Wrapped animations, rebuilt from scratch in After Effects.",
+    },
   ],
   branding: [
-    { id: "b1", slug: "espacio-vacio", title: "Espacio vacío", titleEn: "Empty space", cover: "/covers/espacio-vacio.webp" },
-    { id: "b2", slug: "yelmo-cines", title: "Rebranding Yelmo Cines", titleEn: "Yelmo Cines rebranding", cover: "/covers/rebranding-yelmo.webp" },
-    { id: "b3", slug: "el-arte-del-miedo", title: "El Arte del Miedo", titleEn: "The Art of Fear", cover: "/covers/el-arte-del-miedo-branding.webp" },
-    { id: "b4", slug: "sala-equis", title: "Rebranding Sala Equis", titleEn: "Sala Equis rebranding", cover: "/covers/rebranding-sala-equis.webp" },
+    {
+      id: "b1",
+      slug: "espacio-vacio",
+      title: "Espacio vacío",
+      titleEn: "Empty space",
+      cover: "/covers/espacio-vacio.webp",
+      resumen:
+        "Una campaña de concienciación sobre la adicción a las redes sociales, de la marca a las piezas.",
+      resumenEn:
+        "An awareness campaign about social media addiction, from the brand to the pieces.",
+    },
+    {
+      id: "b2",
+      slug: "yelmo-cines",
+      title: "Rebranding Yelmo Cines",
+      titleEn: "Yelmo Cines rebranding",
+      cover: "/covers/rebranding-yelmo.webp",
+      resumen:
+        "El rebranding de una marca de cine resuelto en tres disciplinas: branding, prototipado web y animación.",
+      resumenEn:
+        "The rebrand of a cinema chain resolved across three disciplines: branding, web prototyping and animation.",
+    },
+    {
+      id: "b3",
+      slug: "el-arte-del-miedo",
+      title: "El Arte del Miedo",
+      titleEn: "The Art of Fear",
+      cover: "/covers/el-arte-del-miedo-branding.webp",
+      resumen:
+        "La identidad de una exposición sobre el miedo en el arte, del logotipo a los carteles y la sala.",
+      resumenEn:
+        "The identity of an exhibition about fear in art, from the logo to the posters and the gallery.",
+    },
+    {
+      id: "b4",
+      slug: "sala-equis",
+      title: "Rebranding Sala Equis",
+      titleEn: "Sala Equis rebranding",
+      cover: "/covers/rebranding-sala-equis.webp",
+      resumen:
+        "El rebranding de Sala Equis, con un logotipo que se deforma con la luz proyectada sobre la superficie.",
+      resumenEn:
+        "The Sala Equis rebrand, with a logo that warps under light projected onto a surface.",
+    },
   ],
   fotografia: [
-    { id: "f1", slug: "afiche-orquesta-tokio", title: "Afiche Orquesta Tokio", titleEn: "Orquesta Tokio poster", cover: "/covers/orquesta-tokio.webp" },
-    { id: "f2", slug: "galeria-orquesta-tokio", title: "Galería Orquesta Tokio", titleEn: "Orquesta Tokio gallery", cover: "/covers/orquesta-tokio-fotos.webp" },
+    {
+      id: "f1",
+      slug: "afiche-orquesta-tokio",
+      title: "Afiche Orquesta Tokio",
+      titleEn: "Orquesta Tokio poster",
+      cover: "/covers/orquesta-tokio.webp",
+      resumen:
+        "El afiche de la Orquesta Tokio, de la sesión de fotos al cartel.",
+      resumenEn:
+        "The Orquesta Tokio poster, from the photo session to the finished piece.",
+    },
+    {
+      id: "f2",
+      slug: "galeria-orquesta-tokio",
+      title: "Galería Orquesta Tokio",
+      titleEn: "Orquesta Tokio gallery",
+      cover: "/covers/orquesta-tokio-fotos.webp",
+      resumen: "La sesión de fotos de la Orquesta Tokio al completo.",
+      resumenEn: "The full Orquesta Tokio photo session.",
+    },
   ],
   iberdrola: [
-    { id: "i2", slug: "sistema-de-diseno", title: "Sistema de diseño", titleEn: "Design system" },
-    { id: "i5", slug: "sistema-de-ilustraciones", title: "Sistema de ilustraciones", titleEn: "Illustration system", cover: "/covers/sistema-ilustraciones.svg" },
-    { id: "i1", slug: "infografias", title: "Infografías", titleEn: "Infographics", cover: "/covers/infografias.webp" },
-    { id: "i3", slug: "newsletters", title: "Newsletters", titleEn: "Newsletters", cover: "/covers/newsletters.webp" },
-    { id: "i4", slug: "iconografia", title: "Iconografía", titleEn: "Iconography", cover: "/covers/iberdrola-iconografia.svg" },
+    {
+      id: "i2",
+      slug: "sistema-de-diseno",
+      title: "Sistema de diseño",
+      titleEn: "Design system",
+      resumen: "El sistema de diseño de la web corporativa de Iberdrola.",
+      resumenEn: "The design system behind Iberdrola's corporate website.",
+    },
+    {
+      id: "i5",
+      slug: "sistema-de-ilustraciones",
+      title: "Sistema de ilustraciones",
+      titleEn: "Illustration system",
+      cover: "/covers/sistema-ilustraciones.svg",
+      resumen:
+        "Un sistema visual para Iberdrola: qué estilo, qué piezas y para qué contexto, con el holding y Iberdrola España bien distinguidos.",
+      resumenEn:
+        "A visual system for Iberdrola: which style, which pieces and for which context, keeping the holding and Iberdrola España clearly apart.",
+    },
+    {
+      id: "i1",
+      slug: "infografias",
+      title: "Infografías",
+      titleEn: "Infographics",
+      cover: "/covers/infografias.webp",
+      resumen:
+        "Una muestra de las más de 160 infografías diseñadas para la web corporativa de Iberdrola.",
+      resumenEn:
+        "A sample of the 160-plus infographics designed for Iberdrola's corporate website.",
+    },
+    {
+      id: "i3",
+      slug: "newsletters",
+      title: "Newsletters",
+      titleEn: "Newsletters",
+      cover: "/covers/newsletters.webp",
+      resumen:
+        "Piezas de email para Iberdrola, con la identidad de marca y una jerarquía que se lee en cualquier cliente de correo.",
+      resumenEn:
+        "Email pieces for Iberdrola, pairing the brand identity with a hierarchy that reads in any mail client.",
+    },
+    {
+      id: "i4",
+      slug: "iconografia",
+      title: "Iconografía",
+      titleEn: "Iconography",
+      cover: "/covers/iberdrola-iconografia.svg",
+      resumen:
+        "Un sistema de más de 500 iconos para la web de Iberdrola, coherente en trazo, peso y rejilla.",
+      resumenEn:
+        "A system of more than 500 icons for Iberdrola's website, consistent in stroke, weight and grid.",
+    },
   ],
   uiux: [
-    { id: "u1", slug: "web-de-elysium", title: "Web de Elysium", titleEn: "Elysium website", cover: "/covers/elysium-web.webp" },
-    { id: "u2", slug: "espacio-vacio", title: "App Espacio vacío", titleEn: "Empty space app", cover: "/covers/espacio-vacio-app.webp" },
-    { id: "u3", slug: "el-arte-del-miedo", title: "App El Arte del Miedo", titleEn: "The Art of Fear app", cover: "/covers/el-arte-del-miedo-app.webp" },
+    {
+      id: "u1",
+      slug: "web-de-elysium",
+      title: "Web de Elysium",
+      titleEn: "Elysium website",
+      cover: "/covers/elysium-web.webp",
+      resumen:
+        "La web de Elysium funcionando: los símbolos de cada era en 3D, el test y tu símbolo generado en vivo.",
+      resumenEn:
+        "The Elysium website in action: each era's symbols in 3D, the test and your own symbol generated live.",
+    },
+    {
+      id: "u2",
+      slug: "espacio-vacio",
+      title: "App Espacio vacío",
+      titleEn: "Empty space app",
+      cover: "/covers/espacio-vacio-app.webp",
+      resumen:
+        "La app de la campaña Espacio vacío, sobre la adicción a las redes sociales.",
+      resumenEn:
+        "The app for the Empty Space campaign, about social media addiction.",
+    },
+    {
+      id: "u3",
+      slug: "el-arte-del-miedo",
+      title: "App El Arte del Miedo",
+      titleEn: "The Art of Fear app",
+      cover: "/covers/el-arte-del-miedo-app.webp",
+      resumen:
+        "La app de la exposición El Arte del Miedo: apuntas al cuadro y la obra se enciende dentro del encuadre.",
+      resumenEn:
+        "The app for The Art of Fear exhibition: point at a painting and the work lights up inside the frame.",
+    },
     // ESCONDIDO, NO BORRADO. La ficha se queda escrita y comentada: quitarla
     // del catálogo la saca de la rejilla de la categoría, del archivo de la
     // portada y de las rutas que se generan, que es todo lo que hacía falta,
     // y devolverla es descomentar esta línea.
-    // { id: "u4", slug: "web-porfolio", title: "Web Porfolio", titleEn: "Portfolio website", cover: "/covers/sistema-porfolio.webp" },
+    // { id: "u4", slug: "web-porfolio", title: "Web Porfolio", titleEn: "Portfolio website", cover: "/covers/sistema-porfolio.webp", resumen: "La web de este porfolio por dentro: el sistema que la sostiene.", resumenEn: "This portfolio's website from the inside: the system that holds it up." },
   ],
   "3d": [
-    { id: "d1", slug: "elysium", title: "Elysium", titleEn: "Elysium", cover: "/covers/elysium-3D.webp" },
-    { id: "d2", slug: "mareas", title: "Mareas", titleEn: "Tides", cover: "/covers/mareas-3D.webp" },
+    {
+      id: "d1",
+      slug: "elysium",
+      title: "Elysium",
+      titleEn: "Elysium",
+      cover: "/covers/elysium-3D.webp",
+      resumen:
+        "El universo visual de Elysium en 3D, con los iconos de cada era rehechos en su propio lenguaje.",
+      resumenEn:
+        "The Elysium visual universe in 3D, with each era's icons remade in its own language.",
+    },
+    {
+      id: "d2",
+      slug: "mareas",
+      title: "Mareas",
+      titleEn: "Tides",
+      cover: "/covers/mareas-3D.webp",
+      resumen:
+        "Tres esferas sobre el mar, cada una con su manera de moverse, entre el hiperrealismo del material y lo mínimo del gesto.",
+      resumenEn:
+        "Three spheres over the sea, each with its own way of moving, between hyperreal material and minimal gesture.",
+    },
   ],
   editorial: [
-    { id: "e1", slug: "disco-elysium", title: "Disco Elysium", titleEn: "Disco Elysium", cover: "/covers/elysium-editorial.webp" },
+    {
+      id: "e1",
+      slug: "disco-elysium",
+      title: "Disco Elysium",
+      titleEn: "Disco Elysium",
+      cover: "/covers/elysium-editorial.webp",
+      resumen:
+        "El álbum de Elysium en físico: del primer pliego al propio disco, todo hablando el mismo idioma visual.",
+      resumenEn:
+        "The Elysium album in physical form: from the first spread to the record itself, all speaking one visual language.",
+    },
   ],
 };
 
 /** Un proyecto con el tono de su categoría, buscado por su id. Devuelve null si
  *  el id no existe, que es mejor que reventar la página por una errata. */
 export function buscarProyecto(
-  id: string
+  id: string,
 ): (Proyecto & { categoria: string; hue: number; claro?: boolean }) | null {
   for (const cat of CATEGORIAS) {
-    const p = PROYECTOS[cat.id]?.find(x => x.id === id);
+    const p = PROYECTOS[cat.id]?.find((x) => x.id === id);
     // La categoría viaja con el proyecto porque es la mitad de su dirección.
     if (p) return { ...p, categoria: cat.id, hue: cat.hue, claro: cat.claro };
   }
@@ -125,7 +385,7 @@ export function rutaDe(categoria: string, slug: string): string {
  *  lo que convierte una dirección inventada en un 404 limpio. */
 export function buscarPorRuta(
   categoria: string,
-  slug: string
+  slug: string,
 ): (Proyecto & { categoria: string; hue: number; claro?: boolean }) | null {
   const cat = CATEGORIAS.find((c) => c.id === categoria);
   if (!cat) return null;
@@ -139,7 +399,8 @@ export function buscarPorRuta(
 export function todasLasRutas(): { categoria: string; slug: string }[] {
   const fuera: { categoria: string; slug: string }[] = [];
   for (const cat of CATEGORIAS) {
-    for (const p of PROYECTOS[cat.id] ?? []) fuera.push({ categoria: cat.id, slug: p.slug });
+    for (const p of PROYECTOS[cat.id] ?? [])
+      fuera.push({ categoria: cat.id, slug: p.slug });
   }
   return fuera;
 }

@@ -8,6 +8,22 @@ export const metadata: Metadata = {
   description:
     "Currículum de Sergio Martín Barahona, diseñador gráfico. Formación, experiencia y herramientas.",
   alternates: { canonical: "/cv" },
+  openGraph: {
+    type: "website",
+    locale: "es_ES",
+    siteName: "Sergio Martín Barahona",
+    images: ["/opengraph-image"],
+    title: "Currículum · Sergio Martín Barahona",
+    description:
+      "Currículum de Sergio Martín Barahona, diseñador gráfico. Formación, experiencia y herramientas.",
+    url: "/cv",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Currículum · Sergio Martín Barahona",
+    description:
+      "Currículum de Sergio Martín Barahona, diseñador gráfico. Formación, experiencia y herramientas.",
+  },
 };
 
 export default function PaginaCv() {

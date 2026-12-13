@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -78,6 +79,50 @@ export function generateStaticParams() {
   return todasLasRutas();
 }
 
+/* LA TARJETA DE CADA PROYECTO.
+   Lo que se ve al pegar el enlace en WhatsApp, LinkedIn o Slack, y lo que lee
+   un buscador. Sin esto, las veintiuna páginas de proyecto enseñaban la tarjeta
+   de la portada: quien recibía «mira este» veía «Sergio Martín Barahona ·
+   Diseñador gráfico» y la misma imagen de siempre, sin saber qué le estaban
+   enseñando. Y es el enlace que se pega en una candidatura.
+
+   La dirección propia —`canonical`— importa tanto como el título: sin ella las
+   veintiuna páginas le decían a Google que la buena era la portada, así que
+   ninguna podía salir por su cuenta en una búsqueda.
+
+   El título no repite el nombre: la plantilla del layout le añade «· Sergio
+   Martín Barahona» detrás. Y el texto sale del catálogo, que es donde se
+   escriben y se corrigen los veintiuno de una pasada. Ver proyectos.ts. */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ categoria: string; slug: string }>;
+}): Promise<Metadata> {
+  const { categoria, slug } = await params;
+  const proyecto = buscarPorRuta(categoria, slug);
+  if (!proyecto) return {};
+
+  const ruta = `/${categoria}/${slug}`;
+  return {
+    title: proyecto.title,
+    description: proyecto.resumen,
+    alternates: { canonical: ruta },
+    openGraph: {
+      type: "article",
+      locale: "es_ES",
+      siteName: "Sergio Martín Barahona",
+      title: `${proyecto.title} · Sergio Martín Barahona`,
+      description: proyecto.resumen,
+      url: ruta,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${proyecto.title} · Sergio Martín Barahona`,
+      description: proyecto.resumen,
+    },
+  };
+}
+
 export default async function PaginaProyecto({
   params,
 }: {
@@ -94,7 +139,9 @@ export default async function PaginaProyecto({
   const Landing = LANDINGS[proyecto.id];
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+    <div
+      style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}
+    >
       <Header />
 
       {Landing ? (
@@ -105,7 +152,8 @@ export default async function PaginaProyecto({
           <span className="project-soon-note">Próximamente</span>
           <h1 className="project-soon-title">{proyecto.title}</h1>
           <p className="project-soon-note">
-            Esta página está en construcción. Aquí se mostrará el proyecto completo.
+            Esta página está en construcción. Aquí se mostrará el proyecto
+            completo.
           </p>
         </main>
       )}
