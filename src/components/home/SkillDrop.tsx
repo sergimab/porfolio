@@ -229,7 +229,12 @@ export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
   // se imprime y se abre suelto—, se amplía desde fuera.
   const [cvZoom, setCvZoom] = useState(1);
   const [contactForm, setContactForm] = useState({ name: "", email: "", message: "" });
-  const [contactStatus, setContactStatus] = useState<"idle"|"sending"|"success"|"error">("idle");
+  // «Frenado» es un fallo aparte del genérico a propósito: ahí el consejo de
+  // volver a intentarlo es justo el que no sirve, porque el servidor corta los
+  // envíos seguidos durante una hora. Decir «algo ha fallado» cuando lo que
+  // pasa es que has mandado cinco en un rato manda a la gente a repetir lo
+  // único que tiene garantizado no funcionar.
+  const [contactStatus, setContactStatus] = useState<"idle"|"sending"|"success"|"error"|"frenado">("idle");
   // Cuál de los dos atajos de contacto tiene el menú abierto, si alguno. Vive
   // aquí y no en cada atajo para que abrir uno cierre el otro: dos menús
   // abiertos a la vez se solaparían, que están a diez píxeles.
@@ -248,6 +253,7 @@ export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(contactForm),
       });
+      if (res.status === 429) return setContactStatus("frenado");
       if (!res.ok) throw new Error();
       setContactStatus("success");
       setContactForm({ name: "", email: "", message: "" });
@@ -1374,6 +1380,13 @@ export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
             {contactStatus === "success" && (
               <span className="contact-status">
                 {lang==="en" ? "Message sent — thanks!" : "Mensaje enviado — ¡gracias!"}
+              </span>
+            )}
+            {contactStatus === "frenado" && (
+              <span className="contact-status-error">
+                {lang==="en"
+                  ? "Too many messages from here. Try again in an hour, or write to me directly."
+                  : "Demasiados mensajes desde aquí. Prueba dentro de un rato, o escríbeme directamente."}
               </span>
             )}
             {contactStatus === "error" && (
