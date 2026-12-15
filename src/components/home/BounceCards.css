@@ -219,8 +219,14 @@
        sobraba se iba en puntos suspensivos. Ahora ese 7:1 es el mínimo y la
        banda crece sola al segundo renglón cuando hace falta. */
     aspect-ratio: auto;
-    min-height: calc(var(--bc-card) / 7);
-    padding: 5px 10px;
+    /* En píxeles y no calculado sobre `--bc-card`: esa variable la declara el
+       contenedor del abanico, que en móvil no se pinta, así que el cálculo no
+       resolvía y este mínimo llevaba tiempo sin hacer nada. */
+    min-height: 34px;
+    /* CON AIRE ARRIBA Y ABAJO. Con cinco píxeles el nombre quedaba pegado a
+       los dos filos de la banda, y se notaba más desde que la banda dejó de
+       estar sobre la foto y pasó a ser una pieza con su propio fondo. */
+    padding: 9px 12px;
     font-size: 12px;
     font-weight: 500;
     /* EN CAJA BAJA, con su mayúscula inicial y ya está. En la portada grande
@@ -233,6 +239,14 @@
     line-height: 1.2;
     border-radius: 0 0 calc(var(--r-caja) - 1px) calc(var(--r-caja) - 1px);
     opacity: 1;
+  }
+  /* LA PORTADA, CUADRADA POR ABAJO. Lleva las cuatro esquinas curvas porque
+     cuando el nombre salía encima ella era la tarjeta entera. Con la banda
+     debajo, esas dos curvas de abajo dejaban ver el fondo de la tarjeta en
+     los huecos, como dos muescas entre foto y banda. El redondeo de abajo lo
+     pone ya la banda, que es quien cierra la pieza. */
+  .bc-medio {
+    border-radius: calc(var(--r-caja) - 1px) calc(var(--r-caja) - 1px) 0 0;
   }
   /* Aquí el degradado SÍ tapa: es una banda, no un velo sobre la portada, y
      translúcida se leería como una mancha sucia sobre la foto. */
