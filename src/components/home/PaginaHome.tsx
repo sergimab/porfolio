@@ -24,40 +24,24 @@ export default function PaginaHome({
   return (
     <div
       /* El estado de la entrada viaja en el HTML del servidor para que lo
-         escondido ya esté escondido en el primer pintado. Ver Entrada.css. */
+         escondido ya esté escondido en el primer pintado. Ver Entrada.css.
+
+         Aquí se escribe `si` siempre, sin preguntar nada: el servidor no sabe
+         si ya has estado aquí en esta sesión. Esa mitad la pone el navegador
+         marcando el <html>, y las reglas piden las dos cosas. Así el servidor
+         y el navegador dibujan lo mismo y no hay desajuste que silenciar. */
       data-apertura={entrada ? "si" : undefined}
-      /* AQUÍ LA DIFERENCIA ES A PROPÓSITO. El guion de abajo cambia este mismo
-         atributo antes de que React llegue, porque si no la entrada
-         parpadearía. React se monta, ve que el atributo no es el que él
-         escribió y avisa de que el servidor y el navegador no coinciden. Pues
-         claro que no coinciden: el servidor no sabe si ya has estado aquí.
-         Esto le dice que de este atributo no se encargue él. */
-      suppressHydrationWarning
       style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}
     >
-      {/* UNA VEZ POR SESIÓN, Y SE DECIDE ANTES DE PINTAR.
-          La entrada está bien la primera vez; a la tercera es una puerta que
-          hay que esperar para entrar en tu propia casa. Así que a quien ya la
-          ha visto se le quita el estado aquí mismo.
+      {/* UNA VEZ POR SESIÓN. La entrada está bien la primera vez; a la tercera
+          es una puerta que hay que esperar para entrar en tu propia casa.
 
-          Y tiene que ser un guion suelto en el HTML, no un efecto de React: lo
-          escondido viene escrito del servidor, y para cuando React se monta la
-          página ya se ha pintado una vez. Esto se ejecuta mientras el navegador
-          todavía está leyendo el documento —la caja de arriba ya existe, lo de
-          abajo aún no—, así que nadie ve el parpadeo.
-
-          `sessionStorage` y no `localStorage`: la sesión es la visita, y al
-          volver otro día la portada se vuelve a presentar. */}
-      {entrada && (
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "try{var c=document.currentScript.parentElement;" +
-              "if(sessionStorage.getItem('entrada-vista'))c.dataset.apertura='no';" +
-              "else sessionStorage.setItem('entrada-vista','1')}catch(e){}",
-          }}
-        />
-      )}
+          Quien decide eso ya no vive aquí. Antes era un <script> suelto en
+          este mismo sitio, y funcionaba al abrir la web de cero, pero un
+          guion escrito dentro de un componente no se ejecuta cuando quien
+          dibuja la página es el navegador: llegando a la portada desde otra
+          página del sitio no corría, y la entrada se volvía a presentar.
+          Ahora lo lee el layout antes de pintar y lo apunta Entrada.tsx. */}
       {/* SIN JAVASCRIPT NO HAY QUIEN LA QUITE, así que la portada se quedaría
           escondida para siempre. Esto la devuelve entera. */}
       {entrada && (

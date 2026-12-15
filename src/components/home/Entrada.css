@@ -14,6 +14,11 @@
    de que empiece la entrada. Puesto desde JavaScript se vería la página un
    instante y luego desaparecería, que es peor que no tener entrada.
 
+   LA OTRA MITAD DE LA DECISIÓN LA PONE EL NAVEGADOR, porque el servidor no
+   sabe si ya has estado aquí en esta sesión. Un guion del layout mira esa
+   visita y, si la hubo, marca el <html> con `data-entrada-vista` antes de que
+   se pinte nada. Todas las reglas de esconder piden que esa marca NO esté.
+
    Y SE LLAMA `apertura` Y NO `entrada` porque la portada de «Sobre mí» ya usa
    un `data-entrada` para su propio montaje. Con el mismo nombre, estas reglas
    le habrían caído encima a ella.
@@ -48,10 +53,15 @@
      Entrada.tsx. */
   --entrada-cuerpo: min(16vw, 200px);
 }
-/* Y si esta sesión ya ha visto la entrada, la capa no llega ni a verse: el
-   guion de PaginaHome deja el estado en «no» mientras el navegador todavía está
-   leyendo el documento, o sea antes de que esta capa exista. */
-[data-apertura="no"] .entrada-capa {
+/* Y si esta sesión ya ha visto la entrada, la capa no llega ni a verse.
+
+   Son dos caminos para lo mismo. `no` es el estado que deja el componente
+   cuando la entrada termina. `data-entrada-vista` lo pone en el <html> un
+   guion del layout mientras el navegador todavía está leyendo el documento,
+   o sea antes de que esta capa exista: así quien vuelve en la misma sesión
+   no ve ni un fotograma de cortina. */
+[data-apertura="no"] .entrada-capa,
+html[data-entrada-vista] .entrada-capa {
   display: none;
 }
 /* El fondo se va antes que la palabra: la página se destapa mientras el nombre
@@ -147,28 +157,37 @@
   overflow-x: clip;
 }
 
+/* TODO LO QUE ESCONDE EL ESTADO `si` PIDE ADEMÁS QUE LA SESIÓN NO HAYA VISTO
+   YA LA ENTRADA. El servidor escribe `si` siempre, porque no puede saber si
+   has estado aquí antes; quien lo sabe es el navegador, y lo dice poniendo
+   `data-entrada-vista` en el <html> antes de pintar nada.
+
+   Va como `:not()` en el selector y no como un bloque que deshaga esto más
+   abajo: deshacerlo obligaría a repetir aquí el valor de reposo de cada cosa
+   —el rótulo, por ejemplo, no descansa en opacidad 1 sino en 0,16— y bastaría
+   con que uno cambiara en su hoja para que este se quedara mintiendo. */
 /* La cabecera lleva DOS clases y aquí se usa la suya: `.header-wrap` lo comparte
    con el pie, que también va en esa caja, y el pie no tiene que moverse. */
-[data-apertura="si"] .header-barra {
+html:not([data-entrada-vista]) [data-apertura="si"] .header-barra {
   transform: translateY(-110%);
   opacity: 0;
 }
-[data-apertura="si"] .box-skills {
+html:not([data-entrada-vista]) [data-apertura="si"] .box-skills {
   transform: translateX(-56px);
   opacity: 0;
 }
-[data-apertura="si"] .box-soon {
+html:not([data-entrada-vista]) [data-apertura="si"] .box-soon {
   transform: translateX(56px);
   opacity: 0;
 }
-[data-apertura="si"] .skill-panels,
-[data-apertura="si"] .tagline-wrap {
+html:not([data-entrada-vista]) [data-apertura="si"] .skill-panels,
+html:not([data-entrada-vista]) [data-apertura="si"] .tagline-wrap {
   transform: translateY(20px);
   opacity: 0;
 }
 /* Y el rótulo de verdad, apagado del todo hasta que el que viaja se pone encima
    de él. Si se viera desde el principio habría dos nombres en pantalla. */
-[data-apertura="si"] .sm-nombre,
+html:not([data-entrada-vista]) [data-apertura="si"] .sm-nombre,
 [data-apertura="midiendo"] .sm-nombre,
 [data-apertura="abriendo"] .sm-nombre {
   opacity: 0;

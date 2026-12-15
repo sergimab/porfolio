@@ -72,17 +72,45 @@ export default function Entrada() {
     const raiz = capa?.closest<HTMLElement>("[data-apertura]");
     if (!capa || !raiz) return;
 
-    // Si el guion de PaginaHome ya ha dicho que esta sesión no lleva entrada,
-    // aquí no hay nada que hacer: la capa se quita y la página se queda como
-    // está, que es como tiene que estar.
-    if (raiz.dataset.apertura !== "si") {
+    // ¿LA LLEVA ESTA VISITA? Dos motivos para que no: que la página no sea la
+    // portada —entonces no viene el estado `si`— o que la entrada ya se haya
+    // visto en esta sesión. Lo segundo lo sabe `sessionStorage`, y se pregunta
+    // aquí y no solo por la marca del <html>: esa la pone el guion del layout
+    // al cargar el documento, y llegando desde otra página del sitio no hay
+    // carga ninguna. `sessionStorage` y no `localStorage` porque la sesión es
+    // la visita: otro día la portada se vuelve a presentar.
+    const yaVista = () => {
+      try {
+        return !!sessionStorage.getItem("entrada-vista");
+      } catch {
+        return false;
+      }
+    };
+    if (raiz.dataset.apertura !== "si" || yaVista()) {
+      // El estado se cierra a mano porque aquí viene abierto: el servidor
+      // escribe `si` siempre, y es este el momento en que se sabe que no toca.
+      raiz.dataset.apertura = "no";
+      document.documentElement.dataset.entradaVista = "si";
       setFuera(true);
       return;
+    }
+
+    // APUNTADA AL EMPEZAR Y NO AL TERMINAR: recargando a mitad de la entrada,
+    // lo que quiere quien recarga es ver la página, no la cortina otra vez.
+    try {
+      sessionStorage.setItem("entrada-vista", "1");
+    } catch {
+      /* navegación privada con el almacén cerrado: la entrada se repetirá, que
+         es lo de menos */
     }
 
     const relojes: number[] = [];
     const acabar = () => {
       raiz.dataset.apertura = "no";
+      // La marca del <html>, solo ahora. Puesta antes apagaría las reglas que
+      // mantienen la página escondida, que es justo lo que la entrada necesita
+      // mientras dura. Desde aquí sirve para lo que venga después sin recargar.
+      document.documentElement.dataset.entradaVista = "si";
       window.dispatchEvent(new Event("entrada-fin"));
     };
 

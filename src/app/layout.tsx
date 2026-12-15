@@ -79,6 +79,37 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Kapakana&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet" />
+        {/* ¿YA HAS VISTO LA ENTRADA EN ESTA SESIÓN? Esto es lo único que el
+            servidor no puede saber, y de ello depende si la portada se
+            presenta o aparece sin más. Se decide aquí, antes de que se pinte
+            nada, y queda escrito en el <html>; las reglas de Entrada.css
+            miran esa marca. Decidido más tarde se vería la cortina un
+            instante, que es justo lo que no queremos.
+
+            VIVE EN EL LAYOUT Y NO EN LA PORTADA, aunque solo le sirva a ella.
+            Un <script> escrito dentro de un componente no se ejecuta cuando
+            quien dibuja es el navegador, y llegar a la portada desde otra
+            página del sitio es exactamente ese caso: React avisaba de ello y
+            tenía razón. El layout se dibuja una vez, en el servidor, así que
+            aquí el guion sí viaja en el documento.
+
+            Y SUELTO, NO CON `next/script`. Con `beforeInteractive` el guion no
+            se escribe aquí: se deja apuntado en una lista que ejecuta el
+            arranque de Next más tarde, y más tarde puede ser después del
+            primer pintado, que es justo lo que no vale. Escrito a pelo en el
+            <head> corre mientras el navegador lee el documento, antes de que
+            exista nada del cuerpo.
+
+            Solo lee. Apuntar la visita es cosa de Entrada.tsx, cuando la
+            entrada echa a andar de verdad: si lo apuntara esto, abrir
+            cualquier otra página gastaría la única entrada de la sesión. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(sessionStorage.getItem('entrada-vista'))" +
+              "document.documentElement.dataset.entradaVista='si'}catch(e){}",
+          }}
+        />
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <ScrollSuave />
