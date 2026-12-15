@@ -132,7 +132,12 @@
     opacity: 0.42;
   }
   .rec-card:hover .rec-nombre .mesh-encima,
-  .rec-card:focus-visible /* El velo: el lienzo del degradado y, debajo, el de CSS como red. Va en su
+  .rec-card:focus-visible .rec-nombre .mesh-encima {
+    transform: none;
+  }
+}
+
+/* El velo: el lienzo del degradado y, debajo, el de CSS como red. Va en su
    propia capa para poder atenuarse sin arrastrar al nombre. */
 .rec-velo {
   position: absolute;
@@ -142,11 +147,6 @@
   opacity: 1;
   pointer-events: none;
   transition: opacity 0.28s ease;
-}
-
-.rec-nombre .mesh-encima {
-    transform: none;
-  }
 }
 .rec-card:focus-visible {
   outline: var(--foco);
@@ -218,7 +218,10 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.01em;
-  line-height: 1.15;
+  /* Casi tocándose. Son dos o tres palabras en versales, sin trazos que bajen
+     salvo alguna jota, así que el aire entre renglones que pide un párrafo
+     aquí solo desarma el bloque. */
+  line-height: 1.02;
   text-wrap: balance;
   text-align: center;
   padding: 0 18px;
@@ -256,11 +259,18 @@
      capitular, parece una letra de otra palabra metida en medio. */
   font-size: 2.4em;
   letter-spacing: 0;
-  /* La cursiva barre hacia la derecha y se montaba sobre la letra siguiente.
-     En el titular grande se le abre hueco con un contorno del color del fondo;
-     aquí no vale, porque detrás hay una foto y no un papel liso, así que lo
-     que se hace es apartarla. */
-  margin-right: 0.06em;
+  /* EL HUECO A SU DERECHA, EN NEGATIVO. La cursiva de la marca lleva el rasgo
+     final dentro de su propio ancho, así que el avance de la letra termina
+     bastante después del trazo y dejaba un vacío del tamaño de una letra entre
+     la capitular y la palabra. Se le resta ese sobrante para que la palabra
+     empiece donde acaba el trazo y no donde acaba la caja.
+     Y no más: restando el sobrante entero, el rasgo pasaba por encima del
+     asta de la letra siguiente y las dos se ensuciaban. Aquí la roza. */
+  margin-right: -0.07em;
+  /* Y que no estire el primer renglón. La capitular mide casi el triple, así
+     que con la interlínea del texto su línea sola abría un hueco enorme hasta
+     el renglón de abajo. */
+  line-height: 0.78;
 }
 
 /* SIN CURSOR, LA BANDA DE SIEMPRE. En un móvil no hay manera de acercarse a una
