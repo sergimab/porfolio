@@ -96,19 +96,36 @@
    portada terminaba en nada. */
 .rec-card {
   display: block;
+  /* El marco de referencia del rótulo, que ahora va suelto encima de la
+     portada y no apilado debajo. */
+  position: relative;
   border: 1px solid hsl(var(--rec-hue, 142) 55% 45%);
   border-radius: var(--r-caja);
   overflow: hidden;
   background: var(--velo);
   text-decoration: none;
 }
-/* AL ACERCARSE SOLO SE MUEVE LA FOTO. La tarjeta no se levanta ni proyecta
-   sombra, y la banda del nombre se queda donde está: así la pieza no cambia de
-   sitio ni de tamaño, y lo único que pasa es que la portada se acerca dentro de
-   su marco. */
+/* AL ACERCARSE, LA PORTADA SE DESENFOCA Y SALE EL NOMBRE. La tarjeta no se
+   levanta ni proyecta sombra: no cambia de sitio ni de tamaño, lo único que
+   pasa es por dentro.
+   La escala de más acompaña al desenfoque y además lo arregla: un desenfoque
+   corre los píxeles del filo hacia dentro y deja un halo transparente en el
+   borde, así que la imagen se agranda lo justo para que ese halo caiga fuera.
+   El oscurecido sostiene el contraste del nombre, que va en blanco sobre un
+   velo que deja pasar la portada. */
 @media (hover: hover) {
-  .rec-card:hover .rec-img img {
-    transform: scale(1.05);
+  .rec-card:hover .rec-img img,
+  .rec-card:focus-visible .rec-img img {
+    transform: scale(1.08);
+    filter: blur(10px) brightness(0.45);
+  }
+  .rec-card:hover .rec-nombre,
+  .rec-card:focus-visible .rec-nombre {
+    opacity: 0.42;
+  }
+  .rec-card:hover .rec-nombre .mesh-encima,
+  .rec-card:focus-visible .rec-nombre .mesh-encima {
+    transform: none;
   }
 }
 .rec-card:focus-visible {
@@ -118,10 +135,13 @@
 
 .rec-img {
   display: block;
+  position: relative;
   /* EL ALTO FIJO, que es lo que hace que una tarjeta sola y tres seguidas se
      lean como la misma pieza. 240 es lo que deja la de tres columnas en 4:3,
      que es la proporción de las portadas; con una sola, la misma altura la
-     convierte en una franja ancha. */
+     convierte en una franja ancha.
+     Ahora es además la tarjeta entera, porque el nombre ya no ocupa su banda
+     debajo sino que sale encima al acercarse. */
   height: 240px;
   overflow: hidden;
   background: var(--velo);
@@ -135,7 +155,7 @@
      según toque. Centrada, que es donde está lo que cuenta en todas. */
   object-fit: cover;
   object-position: center;
-  transition: transform 0.45s cubic-bezier(0.22, 0.7, 0.2, 1);
+  transition: transform 0.45s cubic-bezier(0.22, 0.7, 0.2, 1), filter 0.32s ease;
 }
 /* El hueco de un proyecto sin portada: el mismo icono que en la parrilla de la
    home, para que se lea como «falta la foto» y no como un error. */
@@ -152,21 +172,28 @@
   height: auto;
 }
 
-/* La banda del nombre, con el degradado de malla del shader por encima del de
-   CSS, que se queda debajo como red por si no hay WebGL. */
+/* El nombre, con el degradado de malla del shader por encima del de CSS, que se
+   queda debajo como red por si no hay WebGL.
+
+   Va ENCIMA de la portada y escondido, y solo sale al acercarse. El velo deja
+   pasar la portada desenfocada a propósito: tapándola del todo, el desenfoque
+   no se vería y la tarjeta sería un rectángulo de color con un nombre. */
 .rec-nombre {
-  position: relative;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 38px;
   overflow: hidden;
   color: #fff;
   font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   text-align: center;
-  padding: 0 12px;
+  padding: 0 16px;
+  opacity: 0;
+  transition: opacity 0.28s ease;
 }
 /* El nombre, por delante del lienzo y con una sombra muy tenue: el degradado se
    mueve por debajo y una zona clara se comería el blanco. */
@@ -179,6 +206,44 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   max-width: 100%;
+  /* Entra un poco desde abajo, por detrás del velo que ya está apareciendo: es
+     lo que hace que se lea como «sale el texto» y no como «se enciende una luz
+     de color». */
+  transform: translateY(8px);
+  transition: transform 0.28s ease;
+}
+
+/* SIN CURSOR, LA BANDA DE SIEMPRE. En un móvil no hay manera de acercarse a una
+   tarjeta, así que esperar al hover dejaría la tira entera sin un solo título. Y
+   tapar la portada con el velo a cambio sería peor el remedio. Ahí el rótulo
+   vuelve a ser lo que era, una franja al pie que deja ver la portada entera. */
+@media (hover: none) {
+  .rec-nombre {
+    inset: auto 0 0 0;
+    height: 38px;
+    padding: 0 12px;
+    opacity: 1;
+  }
+  .rec-nombre .mesh-encima {
+    transform: none;
+  }
+}
+
+/* Quieto para quien pide menos movimiento: el nombre sigue saliendo, que es lo
+   que informa, pero sin desplazarse ni cambiar de tamaño la portada. */
+@media (prefers-reduced-motion: reduce) {
+  .rec-img img,
+  .rec-nombre,
+  .rec-nombre .mesh-encima {
+    transition: none;
+  }
+  .rec-nombre .mesh-encima {
+    transform: none;
+  }
+  .rec-card:hover .rec-img img,
+  .rec-card:focus-visible .rec-img img {
+    transform: none;
+  }
 }
 
 @media (max-width: 700px) {

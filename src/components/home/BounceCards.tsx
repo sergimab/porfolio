@@ -8,9 +8,11 @@ import { organicGradient, paletaLegible, degradadoLegible, CAPSULE_DRIFT_SIZE, d
 import MeshGradient from "@/components/shared/MeshGradient";
 import "./BounceCards.css";
 
-// Adaptación del componente BounceCards (React Bits) al portfolio: cada card
-// es un proyecto (portada + nombre siempre visible) enlazado a su página.
-// Mantiene el borde por categoría y el tamaño cuadrado de las cards actuales.
+// Adaptación del componente BounceCards (React Bits) al portfolio: cada card es
+// un proyecto enlazado a su página, y lo que se ve es su portada. El nombre sale
+// encima, con la portada desenfocada detrás, solo al pasar por encima; en
+// pantallas sin cursor vuelve a ser una banda al pie. Mantiene el filo por
+// categoría.
 
 type Item = {
   id: string;
@@ -191,14 +193,18 @@ export default function BounceCards({
             no admite degradado. Es un rectángulo con el degradado al que se le
             recorta el centro con una máscara, así que solo queda el filo. */}
         <span className="bc-ring" style={{ ...pintura, ...ritmo }} aria-hidden="true" />
-        {/* La portada va en su propia caja y la banda del nombre DEBAJO, no
-            encima. Antes la banda flotaba sobre la imagen y se comía su franja
-            de abajo, así que había que diseñar cada portada dejando ese hueco
-            libre —y aun así tapaba cosas—. Separadas, la portada se ve entera y
-            se puede componer centrada.
-            El cuadrado sigue siendo la TARJETA: la portada es lo que queda al
-            restarle la banda. */}
+        {/* La portada ES la tarjeta: ocupa el rectángulo entero con su 5:4, que
+            es la proporción con la que están hechas todas. No hay nada apilado
+            debajo que le reste alto, así que no hay que componerlas dejando un
+            hueco libre al pie. */}
         <span className="bc-medio">
+          {/* LA PORTADA, Y NADA MÁS, HASTA QUE TE ACERCAS. El nombre ya no
+              ocupa una banda fija debajo: aparece encima al pasar por encima,
+              con la portada desenfocada detrás. En una parrilla de cinco, cinco
+              rótulos compitiendo a la vez pesan más de lo que ayudan, y la
+              portada es lo que de verdad distingue un proyecto de otro.
+              En pantallas sin cursor el rótulo sale siempre, porque allí no hay
+              manera de pedirlo. Ver el CSS. */}
           {item.cover ? (
             // eslint-disable-next-line @next/next/no-img-element
             /* Sin alt: el nombre del proyecto va escrito justo debajo, en la
@@ -217,14 +223,13 @@ export default function BounceCards({
             </div>
           )}
         </span>
-        {/* La banda del nombre, con el degradado de malla del shader. El aro de
-            arriba se queda con el de CSS a propósito: es un filo de dos píxeles
-            y un shader ahí costaría lo mismo que una superficie entera para algo
-            que no se llega a ver. El de CSS que hay debajo de la banda sigue
-            puesto como red, por si no hay WebGL.
-            `selectorEscucha`: manda la TARJETA, no la banda, para que el color
-            se active al pasar por encima de la portada y no solo de la franja
-            de abajo. */}
+        {/* El rótulo, con el degradado de malla del shader, ahora ENCIMA de la
+            portada y no en una banda aparte. El aro se queda con el degradado de
+            CSS a propósito: es un filo de dos píxeles y un shader ahí costaría
+            lo mismo que una superficie entera para algo que no se llega a ver. El
+            de CSS que hay debajo del rótulo sigue puesto como red, por si no hay
+            WebGL.
+            `selectorEscucha`: manda la TARJETA, que es la que se escucha. */}
         <span className="bc-name" style={{ color: textColor, ...pinturaBanda, ...ritmo }}>
           <MeshGradient
             colores={paletaLegible(tono)}

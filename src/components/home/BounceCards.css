@@ -26,25 +26,22 @@
      adelgazar la banda la portada se quedó con el alto de más: las portadas
      se recortaban distinto y las tarjetas se veían estiradas. */
   --bc-portada: 5 / 4;
-  /* La banda del nombre: siete de ancho por uno de alto. En proporción y no
-     en píxeles, para que la tarjeta se vea igual mida lo que mida. */
-  --bc-banda: 7 / 1;
   position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
   width: calc(var(--bc-card) + var(--bc-spread) * (var(--bc-count) - 1) + 48px);
-  height: calc(var(--bc-card) + 90px);
+  /* El alto, el de la portada más el aire que necesitan el giro y el empuje
+     del hover para no recortarse contra el borde de la caja. */
+  height: calc(var(--bc-card) / 1.25 + 90px);
 }
 
 .bc-card {
   position: absolute;
   width: var(--bc-card);
-  /* Sin alto propio: lo ponen la portada y la banda, cada una con su
-     proporción. Así ninguna de las dos se estira ni queda hueco debajo del
-     nombre, da igual el tamaño de la tarjeta. */
-  display: grid;
-  grid-template-rows: auto auto;
+  /* Sin alto propio: lo pone la portada con su proporción, que ahora es la
+     tarjeta entera. */
+  display: block;
   /* Transparente, no ausente: el aro de degradado se dibuja encima justo aquí,
      y quitando el borde la tarjeta cambiaría de tamaño. */
   border: 1px solid transparent;
@@ -56,15 +53,16 @@
   will-change: transform;
 }
 
-/* La caja de la portada, siempre 5:4. La imagen la llena con object-fit, así
-   que se recorta por donde sobre y lo que se ve es siempre el centro. */
+/* La caja de la portada, siempre 5:4 y ahora la tarjeta entera. La imagen la
+   llena con object-fit, así que se recorta por donde sobre y lo que se ve es
+   siempre el centro. */
 .bc-medio {
   display: block;
   position: relative;
   width: 100%;
   aspect-ratio: var(--bc-portada, 5 / 4);
   overflow: hidden;
-  border-radius: calc(var(--r-caja) - 1px) calc(var(--r-caja) - 1px) 0 0;
+  border-radius: calc(var(--r-caja) - 1px);
 }
 .bc-img {
   position: absolute;
@@ -73,6 +71,20 @@
   height: 100%;
   object-fit: cover;
   display: block;
+  /* El desenfoque al acercarse. La escala de más no es un efecto: un desenfoque
+     corre los píxeles del filo hacia dentro y deja un halo transparente en el
+     borde, así que la imagen se agranda lo justo para que ese halo caiga fuera
+     del recorte. */
+  transition: filter 0.32s ease, transform 0.32s ease;
+}
+/* El oscurecido no es estética, es lo que sostiene el contraste. El rótulo va
+   en blanco y el velo deja pasar la portada; sin bajarle la luz, una portada
+   clara debajo dejaría el nombre casi ilegible. Apagada, el conjunto nunca es
+   más claro que el propio velo, que ya está medido para el blanco. */
+.bc-card:hover .bc-img,
+.bc-card:focus-visible .bc-img {
+  filter: blur(8px) brightness(0.45);
+  transform: scale(1.08);
 }
 .bc-placeholder {
   display: flex;
@@ -113,32 +125,85 @@
   mask-composite: exclude;
 }
 
-/* La banda del nombre, DEBAJO de la portada y no encima. Ver el comentario del
-   componente. */
+/* El nombre, ENCIMA de la portada y solo al acercarse. Ver el comentario del
+   componente.
+
+   El velo no es opaco: tapa a medias, de modo que la portada desenfocada se
+   sigue intuyendo detrás. Si lo cubriera del todo, el desenfoque no se vería y
+   la tarjeta sería un rectángulo de color con un nombre. */
 .bc-name {
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 2;
-  flex: none;
-  /* El alto sale de la PROPORCIÓN y no de un porcentaje: un `height: 20%` se
-     resuelve contra el alto del contenedor y ahí se cuela el borde y el
-     redondeo de la tarjeta, así que la banda salía un par de píxeles más alta
-     de la cuenta y la portada dejaba de ser 5:4 exacto. Con la proporción, el
-     alto se deriva del ANCHO, que es el que manda. */
-  aspect-ratio: var(--bc-banda, 5 / 1);
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 0 0 calc(var(--r-caja) - 1px) calc(var(--r-caja) - 1px);
-  padding: 4px 10px;
+  border-radius: calc(var(--r-caja) - 1px);
+  padding: 10px 14px;
   box-sizing: border-box;
-  /* Un título largo en una tarjeta estrecha parte en dos líneas; el recorte
-     evita que empuje la banda y descuadre el cuadrado. */
   overflow: hidden;
   text-align: center;
-  line-height: 1.2;
-  font-size: 12px;
-  font-weight: 500;
+  line-height: 1.25;
+  font-size: 13px;
+  font-weight: 600;
   letter-spacing: 0.02em;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+.bc-card:hover .bc-name,
+.bc-card:focus-visible .bc-name {
+  opacity: 0.42;
+}
+/* El nombre entra un poco desde abajo, por detrás del velo que ya está
+   apareciendo. Es lo que hace que se lea como «sale el texto» y no como «se
+   enciende una luz de color». */
+.bc-name .mesh-encima {
+  transform: translateY(8px);
+  transition: transform 0.28s ease;
+}
+.bc-card:hover .bc-name .mesh-encima,
+.bc-card:focus-visible .bc-name .mesh-encima {
+  transform: none;
+}
+
+/* SIN CURSOR, LA BANDA DE SIEMPRE. En un móvil no hay manera de «acercarse» a
+   una tarjeta, así que esperar al hover dejaría la parrilla entera sin un solo
+   título. Y tapar la portada con el velo a cambio sería peor el remedio: una
+   fila de rectángulos de color con un nombre encima.
+
+   Así que ahí el rótulo vuelve a ser lo que era, una banda al pie que deja ver
+   la portada entera. Lo de aparecer al acercarse es un gesto de ratón, y donde
+   no hay ratón no se finge. */
+@media (hover: none) {
+  .bc-name {
+    inset: auto 0 0 0;
+    aspect-ratio: 7 / 1;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: 0 0 calc(var(--r-caja) - 1px) calc(var(--r-caja) - 1px);
+    opacity: 1;
+  }
+  .bc-name .mesh-encima {
+    transform: none;
+  }
+}
+
+/* Quieto para quien pide menos movimiento: el nombre sigue apareciendo, que es
+   lo que informa, pero sin el desplazamiento ni el cambio de escala. */
+@media (prefers-reduced-motion: reduce) {
+  .bc-img,
+  .bc-name,
+  .bc-name .mesh-encima {
+    transition: none;
+  }
+  .bc-card:hover .bc-img,
+  .bc-card:focus-visible .bc-img {
+    transform: none;
+  }
+  .bc-name .mesh-encima {
+    transform: none;
+  }
 }
 
 /* En móvil: grid de 2 columnas, pero cada card flota a una altura distinta
