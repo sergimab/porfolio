@@ -59,7 +59,11 @@
 .giro-par {
   display: block;
   line-height: 1.25;
-  transition: transform 0.26s cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* LA CURVA, QUE ES LO QUE HACE QUE SE NOTE SUAVE. La de antes arrancaba de
+     golpe y frenaba al final, que para un desplazamiento de una línea se leía
+     como un tirón. Esta entra y sale despacio por los dos lados, así que la
+     letra parece que se desliza en vez de saltar. */
+  transition: transform 0.42s cubic-bezier(0.4, 0, 0.2, 1);
   /* La cascada: cada letra arranca un pelo después que la anterior. El paso lo
      pone el componente, porque depende de cuántas letras haya. */
   transition-delay: calc(var(--giro-i, 0) * var(--giro-paso, 26ms));

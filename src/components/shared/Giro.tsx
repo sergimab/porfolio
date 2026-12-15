@@ -23,16 +23,16 @@ import "./Giro.css";
 // de la portada, y una página que no la cargara enseñaría el rótulo dos veces,
 // el escondido y el de las letras.
 
-// EL RETRASO ENTRE LETRA Y LETRA, CON TOPE. A 26 ms por letra, un rótulo corto
-// como «Branding» tarda medio segundo y se lee como un gesto; pero «Entregables
-// imprenta», que tiene veinte, se iría a tres cuartos de segundo solo de
-// cascada, y lo que era un guiño se convierte en una espera.
+// EL RETRASO ENTRE LETRA Y LETRA, CON TOPE. Un rótulo corto como «Branding» se
+// lee como un gesto; pero «Entregables imprenta», que tiene veinte letras, a
+// paso fijo se iría muy largo solo de cascada, y lo que era un guiño se
+// convierte en una espera.
 //
 // Así que lo que se fija es la COLA ENTERA, no el paso: da igual lo largo que
-// sea el rótulo, la última letra nunca arranca más tarde de 220 ms. En los
-// cortos el paso sale de 26 y no se toca; en los largos se aprieta solo.
-const COLA_MS = 220;
-const PASO_MAX_MS = 26;
+// sea el rótulo, la última letra nunca arranca más tarde de 260 ms. En los
+// cortos el paso sale de 32 y no se toca; en los largos se aprieta solo.
+const COLA_MS = 260;
+const PASO_MAX_MS = 32;
 
 export default function Giro({ children }: { children: string }) {
   const letras = Array.from(children);
