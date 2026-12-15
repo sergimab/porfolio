@@ -337,11 +337,27 @@
   from { width: calc(var(--dz-cuerpo) + var(--dz-asoma)); }
   to   { width: var(--dz-cuerpo); }
 }
+/* ASOMA UN POCO MÁS AL PASAR POR ENCIMA, y se mueve la pestaña entera en vez
+   de ensancharla: el ancho lo tiene cogido la animación de entrada con
+   `forwards`, que gana a cualquier regla y no deja transición que valga. Y
+   correrla a la derecha se ve igual, porque su lado izquierdo lo tapa la
+   cápsula: lo único que cambia a la vista es cuánto sobra por la derecha.
+
+   El aviso cuelga de la pestaña y no del botón para que lo que se mueva sea
+   la etiqueta entera con su filo, no un dibujo suelto por dentro. */
+.dz-pestana {
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dz-pestana:has(.dz-quitar:hover),
+.dz-pestana:has(.dz-quitar:focus-visible) {
+  transform: translateX(5px);
+}
 /* Quien pide menos movimiento la ve ya puesta. */
 @media (prefers-reduced-motion: reduce) {
   .dz-pestana {
     width: calc(var(--dz-cuerpo) + var(--dz-asoma));
     animation: none;
+    transition: none;
   }
 }
 
@@ -366,7 +382,9 @@
    tiene el filo curvo de la cápsula y a la derecha el de la pestaña, que cierra
    más cerca: el ojo lee más aire por el lado de la cápsula del que hay. */
 .dz-quitar svg { width: 15px; height: 15px; transform: translateX(-3px); }
-.dz-quitar:hover { transform: scale(1.12); }
+/* El aumento del aspa se fue: al pasar por encima ahora asoma la pestaña, y
+   las dos cosas a la vez eran demasiado para un gesto tan pequeño. El apretón
+   se queda, que es la respuesta al clic y no se pisa con lo otro. */
 .dz-quitar:active { transform: scale(0.9); }
 .dz-quitar:focus-visible { outline: var(--foco); outline-offset: 2px; }
 
