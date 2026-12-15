@@ -207,15 +207,12 @@
   justify-content: center;
   overflow: hidden;
   color: #fff;
-  /* EL COLOR DEL HUECO. El borde de la capitular tapa, así que tiene que ir del
-     color de lo que hay detrás para leerse como vacío y no como un contorno
-     dibujado. En los titulares del sitio eso es fácil, porque detrás hay papel
-     liso y basta con el color del fondo; aquí detrás hay una portada
-     desenfocada y oscurecida, que cambia de una tarjeta a otra.
-     Un negro a media fuerza es lo que mejor se porta sobre todas: apaga el
-     blanco de la letra de al lado y casi no toca el velo, que ya es oscuro.
-     Opaco del todo se convertía en un trazo negro alrededor de la cursiva. */
-  --cap-hueco: rgba(0, 0, 0, 0.55);
+  /* EL COLOR DEL HUECO, QUE NO SE LLEGA A VER. El borde de la capitular pinta,
+     no borra, así que para que el recorte deje ver la portada hace falta
+     quitarle la opacidad después. Se pinta de un verde puro, que no aparece en
+     ninguna otra parte del rótulo, y el filtro de abajo lo convierte en
+     agujero. Ver FiltroRecorte.tsx. */
+  --cap-hueco: #00ff00;
   /* EL REGISTRO DE LOS TITULARES DEL SITIO: cuerpo grande, apretado y con las
      líneas casi tocándose. Era de doce píxeles en versales espaciadas, que es
      el registro de un pie de foto; sobre una tarjeta entera se quedaba en nada.
@@ -239,6 +236,13 @@
 }
 /* El nombre, por delante del lienzo y con una sombra muy tenue: el degradado se
    mueve por debajo y una zona clara se comería el blanco. */
+/* AQUÍ SE ABRE EL AGUJERO. El filtro va en el rótulo entero y no en la
+   capitular: tiene que alcanzar también a la letra de al lado, que es a la que
+   el borde le ha pintado el verde encima. Ver FiltroRecorte.tsx. */
+.rec-nombre .mesh-encima {
+  filter: url(#recorte-capitular);
+}
+
 .rec-nombre .mesh-encima {
   position: relative;
   z-index: 2;

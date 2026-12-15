@@ -145,15 +145,12 @@
   overflow: hidden;
   text-align: center;
   color: #fff;
-  /* EL COLOR DEL HUECO. El borde de la capitular tapa, así que tiene que ir del
-     color de lo que hay detrás para leerse como vacío y no como un contorno
-     dibujado. En los titulares del sitio eso es fácil, porque detrás hay papel
-     liso y basta con el color del fondo; aquí detrás hay una portada
-     desenfocada y oscurecida, que cambia de una tarjeta a otra.
-     Un negro a media fuerza es lo que mejor se porta sobre todas: apaga el
-     blanco de la letra de al lado y casi no toca el velo, que ya es oscuro.
-     Opaco del todo se convertía en un trazo negro alrededor de la cursiva. */
-  --cap-hueco: rgba(0, 0, 0, 0.55);
+  /* EL COLOR DEL HUECO, QUE NO SE LLEGA A VER. El borde de la capitular pinta,
+     no borra, así que para que el recorte deje ver la portada hace falta
+     quitarle la opacidad después. Se pinta de un verde puro, que no aparece en
+     ninguna otra parte del rótulo, y el filtro de abajo lo convierte en
+     agujero. Ver FiltroRecorte.tsx. */
+  --cap-hueco: #00ff00;
   /* EL CUERPO SALE DE LA TARJETA, no de un número suelto: la parrilla cambia
      el ancho de las cards según la pantalla, y un tamaño fijo se quedaba de
      pie de foto en las grandes y se salía en las pequeñas. */
@@ -190,6 +187,13 @@
   opacity: 0.42;
   pointer-events: none;
 }
+/* AQUÍ SE ABRE EL AGUJERO. El filtro va en el rótulo entero y no en la
+   capitular: tiene que alcanzar también a la letra de al lado, que es a la que
+   el borde le ha pintado el verde encima. Ver FiltroRecorte.tsx. */
+.bc-name .mesh-encima {
+  filter: url(#recorte-capitular);
+}
+
 /* El nombre entra un poco desde abajo, por detrás del velo que ya está
    apareciendo. Es lo que hace que se lea como «sale el texto» y no como «se
    enciende una luz de color». */
