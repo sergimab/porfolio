@@ -163,6 +163,38 @@
   stroke: #0e8f84;
 }
 
+/* ── EL DIBUJO, SOBRE PAPEL OSCURO ──
+   Las dos láminas trazan la pieza con el degradado del manual, que va de la
+   tinta casi negra al morado corporativo. Sobre el papel claro se lee de punta
+   a punta, pero sobre el oscuro el extremo oscuro desaparece y la mitad del
+   dibujo se esfuma.
+
+   Así que en oscuro la rampa se da la vuelta: arranca en la tinta del papel y
+   acaba en el morado claro de la propia paleta, el #AB5EEC, que es el que
+   aguanta contra el fondo. Mismo recorrido, de neutro a morado, leído desde el
+   otro lado.
+
+   Las paradas se nombran POR SU COLOR y no por su posición: los dos archivos
+   comparten la misma rampa, pero el de construcción la reparte en varios
+   degradados con distinto número de paradas cada uno, así que contar por orden
+   acertaría en uno y fallaría en el otro. Los valores nuevos salen de situar
+   cada parada original en la rampa y llevarla al mismo sitio de la nueva, con
+   lo que el reparto del degradado no cambia.
+
+   Y solo en oscuro: en claro manda el archivo, que ya está dibujado para ese
+   papel. Por eso las reglas se acotan al tema en vez de deshacerse después. */
+:root[data-theme="dark"] .ym-lamina-guias svg stop[stop-color="#1d1d1b"] { stop-color: #f2eee2; }
+:root[data-theme="dark"] .ym-lamina-guias svg stop[stop-color="#1e1d1f"] { stop-color: #f1ebe2; }
+:root[data-theme="dark"] .ym-lamina-guias svg stop[stop-color="#231e2b"] { stop-color: #eadde3; }
+:root[data-theme="dark"] .ym-lamina-guias svg stop[stop-color="#2a1f3d"] { stop-color: #e0c9e5; }
+:root[data-theme="dark"] .ym-lamina-guias svg stop[stop-color="#2b1f40"] { stop-color: #dfc6e5; }
+:root[data-theme="dark"] .ym-lamina-guias svg stop[stop-color="#36215e"] { stop-color: #cfa7e7; }
+:root[data-theme="dark"] .ym-lamina-guias svg stop[stop-color="#3a2167"] { stop-color: #ca9ce8; }
+:root[data-theme="dark"] .ym-lamina-guias svg stop[stop-color="#452383"] { stop-color: #ba7dea; }
+:root[data-theme="dark"] .ym-lamina-guias svg stop[stop-color="#462386"] { stop-color: #b97aea; }
+:root[data-theme="dark"] .ym-lamina-guias svg stop[stop-color="#4d2499"] { stop-color: #af66eb; }
+:root[data-theme="dark"] .ym-lamina-guias svg stop[stop-color="#5025a0"] { stop-color: #ab5eec; }
+
 @media (max-width: 700px) {
   /* Las cuatro líneas, de dos en dos: a cuatro columnas de móvil cada Y se
      queda en un palmo y su nombre no cabe en una línea. Y se acercan a la
