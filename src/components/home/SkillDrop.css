@@ -344,13 +344,21 @@
    cápsula: lo único que cambia a la vista es cuánto sobra por la derecha.
 
    El aviso cuelga de la pestaña y no del botón para que lo que se mueva sea
-   la etiqueta entera con su filo, no un dibujo suelto por dentro. */
+   la etiqueta entera con su filo, no un dibujo suelto por dentro.
+
+   LAS DOS CURVAS NO SON LA MISMA, y la diferencia es de oficio: salir y
+   volver no se parecen. Al pasar por encima sale con una curva de frenada
+   —arranca enseguida, porque tiene que contestar al cursor, y llega despacio—
+   y al irse vuelve con uno suave por los dos lados, un poco más lento: que se
+   retire no hay que anunciarlo, y una vuelta frenando en seco se nota más que
+   la ida. */
 .dz-pestana {
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.26s cubic-bezier(0.4, 0, 0.5, 1);
 }
 .dz-pestana:has(.dz-quitar:hover),
 .dz-pestana:has(.dz-quitar:focus-visible) {
   transform: translateX(5px);
+  transition: transform 0.3s cubic-bezier(0.17, 0.72, 0.28, 1);
 }
 /* Quien pide menos movimiento la ve ya puesta. */
 @media (prefers-reduced-motion: reduce) {
