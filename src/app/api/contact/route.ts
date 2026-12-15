@@ -72,6 +72,24 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Server not configured" }, { status: 500 });
   }
 
+  // EL REMITENTE SE CAMBIA SIN TOCAR EL CÓDIGO, y eso aquí no es comodidad:
+  // es lo que evita quedarse sin formulario un rato.
+  //
+  // De salida va onboarding@resend.dev, el remitente de pruebas que Resend da
+  // a todo el mundo. Funciona, pero con dos pegas: solo entrega a la dirección
+  // de la propia cuenta de Resend, así que no vale para mandar a ningún otro
+  // sitio; y un correo que llega desde un dominio que no es el tuyo tiene
+  // muchas papeletas de acabar en spam, que es justo donde no quieres que
+  // caiga una oferta de trabajo.
+  //
+  // Lo bueno es mandar desde el dominio propio, pero para eso hay que
+  // verificarlo en Resend antes, y si se escribe la dirección nueva aquí y se
+  // despliega antes de tener la verificación, Resend rechaza todos los envíos
+  // y el formulario se cae hasta que el DNS propague. Puesto en una variable,
+  // el cambio es una línea en Vercel el día que la verificación esté hecha, y
+  // se deshace igual de rápido si algo sale torcido.
+  const from = process.env.CONTACT_EMAIL_FROM || "Portfolio <onboarding@resend.dev>";
+
   const escape = (s: string) =>
     s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -81,7 +99,7 @@ export async function POST(req: Request) {
 
   try {
     const { error } = await resend.emails.send({
-      from: "Portfolio <onboarding@resend.dev>",
+      from,
       to,
       replyTo: email,
       subject: asunto,
