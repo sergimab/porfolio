@@ -204,7 +204,16 @@
    no hay ratón no se finge. */
 @media (hover: none) {
   .bc-name {
-    inset: auto 0 0 0;
+    /* DEBAJO DE LA PORTADA, NO ENCIMA. Puesta sobre la foto tapaba su franja
+       de abajo, y lo que quedaba a la vista ya no estaba centrado: el motivo
+       de la portada se iba hacia abajo y parecía mal encuadrado. Es que lo
+       estaba, pero del recorte, no de la foto.
+
+       `relative` y no `static`: el velo de color va dentro con `inset: 0` y
+       necesita que la banda sea su caja de referencia. Suelta, se agarraría a
+       la tarjeta entera y pintaría de color también la portada. */
+    position: relative;
+    inset: auto;
     /* SIN PROPORCIÓN FIJA, QUE ES LO QUE OBLIGABA A CORTAR. Con la banda atada
        a 7:1, un nombre de dos palabras largas no cabía en un renglón y lo que
        sobraba se iba en puntos suspensivos. Ahora ese 7:1 es el mínimo y la
