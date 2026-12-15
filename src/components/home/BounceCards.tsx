@@ -230,7 +230,15 @@ export default function BounceCards({
             de CSS que hay debajo del rótulo sigue puesto como red, por si no hay
             WebGL.
             `selectorEscucha`: manda la TARJETA, que es la que se escucha. */}
-        <span className="bc-name" style={{ color: textColor, ...pinturaBanda, ...ritmo }}>
+        <span className="bc-name" style={{ color: textColor, ...ritmo }}>
+          {/* EL VELO, EN SU PROPIA CAPA, y esto no es un envoltorio de más.
+              El color del nombre se hacía bajando la opacidad de toda la caja,
+              y la opacidad no distingue: se llevaba por delante también el
+              texto, que acababa de un blanco sucio. Separándolo, lo que se
+              atenúa es solo el color —el lienzo y el degradado de CSS que
+              queda debajo como red por si no hay WebGL— y el nombre va entero.
+              */}
+          <span className="bc-velo" style={pinturaBanda} aria-hidden="true">
           <MeshGradient
             colores={paletaLegible(tono)}
             selectorEscucha=".bc-card"
@@ -246,6 +254,7 @@ export default function BounceCards({
             suavizado={0.5}
             escala={0.8}
           />
+          </span>
           <span className="mesh-encima">{title}</span>
         </span>
       </>

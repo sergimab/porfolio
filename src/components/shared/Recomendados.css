@@ -119,12 +119,32 @@
     transform: scale(1.08);
     filter: blur(10px) brightness(0.45);
   }
+  /* A PLENA FUERZA, Y ESTO IMPORTA. Antes el velo se hacía bajando la opacidad
+     de toda la caja, y la opacidad no distingue: se llevaba por delante también
+     el texto, que acababa de un blanco sucio en vez de blanco. Ahora lo que
+     está al 42 % es solo el lienzo del degradado, y el nombre va entero. */
   .rec-card:hover .rec-nombre,
   .rec-card:focus-visible .rec-nombre {
+    opacity: 1;
+  }
+  .rec-card:hover .rec-velo,
+  .rec-card:focus-visible .rec-velo {
     opacity: 0.42;
   }
   .rec-card:hover .rec-nombre .mesh-encima,
-  .rec-card:focus-visible .rec-nombre .mesh-encima {
+  .rec-card:focus-visible /* El velo: el lienzo del degradado y, debajo, el de CSS como red. Va en su
+   propia capa para poder atenuarse sin arrastrar al nombre. */
+.rec-velo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.rec-nombre .mesh-encima {
     transform: none;
   }
 }
@@ -136,13 +156,13 @@
 .rec-img {
   display: block;
   position: relative;
-  /* EL ALTO FIJO, que es lo que hace que una tarjeta sola y tres seguidas se
-     lean como la misma pieza. 240 es lo que deja la de tres columnas en 4:3,
-     que es la proporción de las portadas; con una sola, la misma altura la
-     convierte en una franja ancha.
-     Ahora es además la tarjeta entera, porque el nombre ya no ocupa su banda
-     debajo sino que sale encima al acercarse. */
-  height: 240px;
+  /* CUADRADA, y la proporción en vez del alto fijo. Con una altura en píxeles,
+     una tarjeta sola y tres seguidas se leían como piezas distintas: las tres
+     caían cerca del cuadrado y la de una sola salía franja ancha. Con la
+     proporción, sean una o sean tres, la forma es la misma.
+     Es además la tarjeta entera, porque el nombre ya no ocupa su banda debajo
+     sino que sale encima al acercarse. */
+  aspect-ratio: 1 / 1;
   overflow: hidden;
   background: var(--velo);
 }
@@ -187,11 +207,21 @@
   justify-content: center;
   overflow: hidden;
   color: #fff;
-  font-size: 12px;
-  letter-spacing: 0.06em;
+  /* EL REGISTRO DE LOS TITULARES DEL SITIO: cuerpo grande, apretado y con las
+     líneas casi tocándose. Era de doce píxeles en versales espaciadas, que es
+     el registro de un pie de foto; sobre una tarjeta entera se quedaba en nada.
+     El cuerpo se mide en la tarjeta y no en píxeles sueltos, porque la parrilla
+     cambia de ancho con la pantalla. */
+  font-size: clamp(18px, 2.3vw, 26px);
+  /* EL REGISTRO DEL TITULAR DE PROYECTO, el de la capitular script: versales,
+     peso fuerte, tracking de pelo y las líneas juntas. */
+  font-weight: 700;
   text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+  text-wrap: balance;
   text-align: center;
-  padding: 0 16px;
+  padding: 0 18px;
   opacity: 0;
   transition: opacity 0.28s ease;
 }
@@ -201,16 +231,36 @@
   position: relative;
   z-index: 2;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
-  /* Un nombre largo no parte la banda en dos renglones: se corta con puntos. */
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* Encima de la tarjeta entera hay sitio de sobra, así que un nombre largo
+     parte en dos renglones en vez de cortarse con puntos. Los puntos vuelven
+     abajo, en la banda del móvil, que sí es estrecha. */
+  display: block;
   max-width: 100%;
   /* Entra un poco desde abajo, por detrás del velo que ya está apareciendo: es
      lo que hace que se lea como «sale el texto» y no como «se enciende una luz
      de color». */
   transform: translateY(8px);
   transition: transform 0.28s ease;
+}
+/* LA CAPITULAR, como en los titulares de la portada. Va con más cuerpo que el
+   resto porque la cursiva de la marca tiene el ojo mucho más pequeño que la de
+   palo seco: al mismo tamaño parecía una letra de otra palabra metida en medio.
+   Necesita que el texto sea un bloque, que `::first-letter` no se aplica a un
+   elemento en línea; eso lo pone la regla de arriba. */
+.rec-nombre .mesh-encima::first-letter {
+  font-family: 'Kapakana', 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  /* Casi al triple, como en el titular. La cursiva de la marca tiene el ojo
+     mucho más pequeño que la de palo seco: al mismo cuerpo no parece una
+     capitular, parece una letra de otra palabra metida en medio. */
+  font-size: 2.4em;
+  letter-spacing: 0;
+  /* La cursiva barre hacia la derecha y se montaba sobre la letra siguiente.
+     En el titular grande se le abre hueco con un contorno del color del fondo;
+     aquí no vale, porque detrás hay una foto y no un papel liso, así que lo
+     que se hace es apartarla. */
+  margin-right: 0.06em;
 }
 
 /* SIN CURSOR, LA BANDA DE SIEMPRE. En un móvil no hay manera de acercarse a una
@@ -222,10 +272,29 @@
     inset: auto 0 0 0;
     height: 38px;
     padding: 0 12px;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    line-height: 1.25;
+    text-transform: uppercase;
     opacity: 1;
   }
   .rec-nombre .mesh-encima {
     transform: none;
+    /* En treinta y ocho píxeles no caben dos renglones: el nombre largo vuelve
+       a cortarse con puntos. */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Y sin capitular: en doce píxeles, una cursiva al 150 % desequilibra la
+     banda en vez de darle registro. */
+  .rec-nombre .mesh-encima::first-letter {
+    font-family: inherit;
+    font-style: inherit;
+    font-weight: inherit;
+    font-size: inherit;
+    margin-right: 0;
   }
 }
 

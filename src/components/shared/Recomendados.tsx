@@ -112,8 +112,19 @@ export default function Recomendados({
               </span>
               <span
                 className="rec-nombre"
-                style={{ backgroundImage: pintura, backgroundSize: CAPSULE_DRIFT_SIZE, ...drift(p.id) }}
               >
+                {/* EL VELO, EN SU PROPIA CAPA, y esto no es un envoltorio de más.
+                    El color del nombre se hacía bajando la opacidad de toda la caja,
+                    y la opacidad no distingue: se llevaba por delante también el
+                    texto, que acababa de un blanco sucio. Separándolo, lo que se
+                    atenúa es solo el color —el lienzo y el degradado de CSS que
+                    queda debajo como red por si no hay WebGL— y el nombre va entero.
+                    */}
+                <span
+                  className="rec-velo"
+                  aria-hidden="true"
+                  style={{ backgroundImage: pintura, backgroundSize: CAPSULE_DRIFT_SIZE, ...drift(p.id) }}
+                >
                 <MeshGradient
                   colores={colores}
                   selectorEscucha=".rec-card"
@@ -125,6 +136,7 @@ export default function Recomendados({
                   suavizado={0.5}
                   escala={0.8}
                 />
+                </span>
                 <span className="mesh-encima">{nombre}</span>
               </span>
             </>

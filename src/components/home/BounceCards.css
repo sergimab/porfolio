@@ -25,15 +25,16 @@
      Antes era al revés —tarjeta cuadrada y portada lo que sobrara—, y al
      adelgazar la banda la portada se quedó con el alto de más: las portadas
      se recortaban distinto y las tarjetas se veían estiradas. */
-  --bc-portada: 5 / 4;
+  --bc-portada: 1 / 1;
   position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
   width: calc(var(--bc-card) + var(--bc-spread) * (var(--bc-count) - 1) + 48px);
   /* El alto, el de la portada más el aire que necesitan el giro y el empuje
-     del hover para no recortarse contra el borde de la caja. */
-  height: calc(var(--bc-card) / 1.25 + 90px);
+     del hover para no recortarse contra el borde de la caja. La portada es
+     cuadrada, así que el alto de la tarjeta es su propio ancho. */
+  height: calc(var(--bc-card) + 90px);
 }
 
 .bc-card {
@@ -143,16 +144,62 @@
   box-sizing: border-box;
   overflow: hidden;
   text-align: center;
-  line-height: 1.25;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  color: #fff;
+  /* EL CUERPO SALE DE LA TARJETA, no de un número suelto: la parrilla cambia
+     el ancho de las cards según la pantalla, y un tamaño fijo se quedaba de
+     pie de foto en las grandes y se salía en las pequeñas. */
+  font-size: calc(var(--bc-card) * 0.1);
+  /* EL REGISTRO DEL TITULAR DE PROYECTO, el de la capitular script: versales,
+     peso fuerte, tracking de pelo y las líneas juntas. */
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+  text-wrap: balance;
   opacity: 0;
   transition: opacity 0.28s ease;
 }
 .bc-card:hover .bc-name,
 .bc-card:focus-visible .bc-name {
+  /* A PLENA FUERZA, Y ESTO IMPORTA. Antes el velo se hacía bajando la opacidad
+     de toda la caja, y la opacidad no distingue: se llevaba por delante también
+     el texto, que acababa de un blanco sucio en vez de blanco. Ahora lo que
+     está al 42 % es solo el lienzo del degradado, y el nombre va entero. */
+  opacity: 1;
+}
+/* El velo: el lienzo del degradado y, debajo, el de CSS como red. No tapa del
+   todo a propósito: si lo hiciera, el desenfoque de la portada no se vería y la
+   tarjeta sería un rectángulo de color con un nombre encima. */
+.bc-velo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
   opacity: 0.42;
+  pointer-events: none;
+}
+/* LA CAPITULAR, como en los titulares de la portada. Va con más cuerpo que el
+   resto porque la cursiva de la marca tiene el ojo mucho más pequeño que la de
+   palo seco: al mismo tamaño parecía una letra de otra palabra metida en medio.
+   Y necesita que el texto sea un bloque, que `::first-letter` no se aplica a un
+   elemento en línea. */
+.bc-name .mesh-encima {
+  display: block;
+}
+.bc-name .mesh-encima::first-letter {
+  font-family: 'Kapakana', 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  /* Casi al triple, como en el titular. La cursiva de la marca tiene el ojo
+     mucho más pequeño que la de palo seco: al mismo cuerpo no parece una
+     capitular, parece una letra de otra palabra metida en medio. */
+  font-size: 2.4em;
+  letter-spacing: 0;
+  /* La cursiva barre hacia la derecha y se montaba sobre la letra siguiente.
+     En el titular grande se le abre hueco con un contorno del color del fondo;
+     aquí no vale, porque detrás hay una foto y no un papel liso, así que lo
+     que se hace es apartarla. */
+  margin-right: 0.06em;
 }
 /* El nombre entra un poco desde abajo, por detrás del velo que ya está
    apareciendo. Es lo que hace que se lea como «sale el texto» y no como «se
@@ -181,8 +228,24 @@
     padding: 4px 10px;
     font-size: 12px;
     font-weight: 500;
+    letter-spacing: 0.02em;
+    line-height: 1.25;
     border-radius: 0 0 calc(var(--r-caja) - 1px) calc(var(--r-caja) - 1px);
     opacity: 1;
+  }
+  /* Aquí el degradado SÍ tapa: es una banda, no un velo sobre la portada, y
+     translúcida se leería como una mancha sucia sobre la foto. */
+  .bc-velo {
+    opacity: 1;
+  }
+  /* Y sin capitular: en doce píxeles, una cursiva al 150 % desequilibra la
+     banda en vez de darle registro. */
+  .bc-name .mesh-encima::first-letter {
+    font-family: inherit;
+    font-style: inherit;
+    font-weight: inherit;
+    font-size: inherit;
+    margin-right: 0;
   }
   .bc-name .mesh-encima {
     transform: none;
