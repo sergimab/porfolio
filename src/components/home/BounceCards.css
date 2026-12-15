@@ -156,8 +156,9 @@
   letter-spacing: 0.01em;
   /* Casi tocándose. Son dos o tres palabras en versales, sin trazos que bajen
      salvo alguna jota, así que el aire entre renglones que pide un párrafo
-     aquí solo desarma el bloque. */
-  line-height: 1.02;
+     aquí solo desarma el bloque. Por debajo de uno se puede ir sin que se
+     toquen justamente por eso: las versales no llegan al alto de la línea. */
+  line-height: 0.94;
   text-wrap: balance;
   opacity: 0;
   transition: opacity 0.28s ease;
