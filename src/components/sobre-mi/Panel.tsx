@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import LangText from "@/components/shared/LangText";
+import Giro from "@/components/shared/Giro";
+import { useLang } from "@/components/shared/useLang";
 import RotuloGrande from "./RotuloGrande";
 import MarcoHormigas from "@/components/shared/MarcoHormigas";
 import MeshGradient from "@/components/shared/MeshGradient";
@@ -324,6 +326,10 @@ export default function PanelSobreMi({
   onCategoria?: (id: string) => void;
   onContacto?: () => void;
 }) {
+  // El idioma suelto, además del LangText que se usa en el resto del panel:
+  // los rótulos que giran letra a letra necesitan el texto crudo para poder
+  // partirlo, y LangText devuelve ya elementos montados.
+  const lang = useLang();
   const raiz = useRef<HTMLDivElement>(null);
   const portada = useRef<HTMLElement>(null);
   useRevelado(raiz);
@@ -490,7 +496,7 @@ export default function PanelSobreMi({
 
                 {/* La banda del nombre, abajo y a sangre. */}
                 <span className="sm-servicio-banda">
-                  <LangText es={cat.label} en={cat.labelEn} />
+                  <Giro>{lang === "en" ? cat.labelEn : cat.label}</Giro>
                 </span>
               </button>
             );
@@ -642,7 +648,7 @@ export default function PanelSobreMi({
           />
         </p>
         <button type="button" className="sm-boton es-grande" onClick={() => onContacto?.()}>
-          <LangText es="Hablemos" en="Let's connect" />
+          <Giro>{lang === "en" ? "Let's connect" : "Hablemos"}</Giro>
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M5 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

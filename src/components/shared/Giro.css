@@ -1,0 +1,94 @@
+/* El rótulo que da la vuelta letra a letra. Ver Giro.tsx. */
+
+.giro {
+  display: inline-flex;
+  /* Hereda del botón: el componente no decide ni tamaño ni color ni grosor, solo
+     mueve lo que ya había. Así el mismo rótulo vale para una cápsula, un botón
+     de proyecto o el conmutador de idioma sin tocar nada. */
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+/* El texto entero y seguido, solo para quien escucha la página. Escondido a la
+   vista sin usar `display:none` ni `visibility:hidden`, que lo borrarían
+   también del lector: se encoge a un píxel y se recorta. */
+.giro-solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  /* Y fuera de la selección. Está en el documento aunque no se vea, así que al
+     arrastrar por encima de un rótulo y copiar salía dos veces: la copia
+     escondida y la de las letras. Esto no lo esconde del lector de pantalla,
+     que no va por la selección. */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.giro-letras {
+  display: inline-flex;
+  /* Sin envolver: un rótulo que parta en dos renglones rompería el recorte de
+     cada letra, porque las cajitas miden una línea. Los rótulos de botón son
+     cortos; los largos ya se recortaban antes. */
+  white-space: nowrap;
+}
+
+.giro-letra {
+  display: inline-block;
+  overflow: hidden;
+  /* EL ALTO DE LA CAJITA, Y NO ES UN NÚMERO AL AZAR. 1.25 porque la caja
+     recorta, y con la línea justa se comía la cola de las ges y las pes; deja
+     sitio para los trazos que bajan sin separar visiblemente el rótulo.
+     Y hay que FIJARLO. Dentro van dos copias de la letra, así que sin alto
+     propio la cajita mide dos líneas y se ven las dos a la vez: el recorte
+     dejaría de recortar, que es lo único que hace falta que haga. */
+  line-height: 1.25;
+  height: 1.25em;
+  /* Pegado al alto de la cajita y no a la línea base del texto de alrededor:
+     sobre la base, el trozo que sobresale por abajo descolocaría el rótulo
+     dentro del botón. */
+  vertical-align: top;
+}
+
+.giro-par {
+  display: block;
+  line-height: 1.25;
+  transition: transform 0.26s cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* La cascada: cada letra arranca un pelo después que la anterior. El paso lo
+     pone el componente, porque depende de cuántas letras haya. */
+  transition-delay: calc(var(--giro-i, 0) * var(--giro-paso, 26ms));
+}
+.giro-par > span {
+  display: block;
+}
+
+/* EL DISPARO VIENE DEL BOTÓN, NO DE LA LETRA. Si cada cajita escuchara su propio
+   hover, las letras girarían una a una según por dónde pasara el ratón, en vez
+   de en cascada al llegar al botón. Por eso el selector sube al elemento con el
+   que se hace algo y baja desde él.
+   Y con el foco del teclado también: quien navega con el tabulador ve lo mismo
+   que quien lleva ratón. */
+:is(a, button, [role="button"], [data-giro], label, summary):hover .giro-par,
+:is(a, button, [role="button"], [data-giro], label, summary):focus-visible .giro-par {
+  /* Su propia mitad: la copia de arriba se va y la de abajo ocupa su sitio. */
+  transform: translateY(-50%);
+}
+
+/* Quieto para quien pide menos movimiento. El rótulo no dice nada que no
+   dijera ya —acaba igual que empezó—, así que aquí no se pierde información:
+   simplemente no se mueve. */
+@media (prefers-reduced-motion: reduce) {
+  .giro-par {
+    transition: none;
+  }
+  :is(a, button, [role="button"], [data-giro], label, summary):hover .giro-par,
+  :is(a, button, [role="button"], [data-giro], label, summary):focus-visible .giro-par {
+    transform: none;
+  }
+}

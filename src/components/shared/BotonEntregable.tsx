@@ -1,6 +1,7 @@
 "use client";
 
 import { useLang } from "./useLang";
+import Giro from "./Giro";
 
 // Enlace a un entregable de imprenta. Se abre en una pestaña nueva porque es
 // un PDF pesado: si sustituyera a la página, volver atrás obligaría a recargar
@@ -20,7 +21,7 @@ export default function BotonEntregable({
   const lang = useLang();
   return (
     <a className="project-boton" href={href} target="_blank" rel="noopener noreferrer">
-      {lang === "en" ? en : es}
+      <Giro>{lang === "en" ? en : es}</Giro>
       {/* Marca de "se abre fuera": una flecha saliendo de su caja. */}
       <svg viewBox="0 0 14 14" fill="none" aria-hidden="true" focusable="false">
         <path

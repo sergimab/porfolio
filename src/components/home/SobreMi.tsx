@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import LangText from "@/components/shared/LangText";
 import { useLang } from "@/components/shared/useLang";
+import Giro from "@/components/shared/Giro";
 import DropcapTitle from "@/components/shared/DropcapTitle";
 import CartaPase from "./CartaPase";
 import Bolso from "./Bolso";
@@ -138,6 +139,9 @@ function saludo(hora: number) {
 }
 
 export default function SobreMi() {
+  // El idioma suelto: el rótulo que gira letra a letra necesita el texto crudo
+  // para poder partirlo, y LangText devuelve ya elementos montados.
+  const lang = useLang();
   const [retrato, setRetrato] = useState(0);
   // La hora no se sabe hasta que la página está en el navegador: en el servidor
   // no hay reloj del visitante, y adivinarla allí daría un saludo que cambia
@@ -251,7 +255,7 @@ export default function SobreMi() {
           {t.id === "hablamos" && (
             <p className="sm-tramo-remate">
               <Link className="sobremi-cierre" href="/contacto">
-                <LangText es="¡contacta conmigo!" en="get in touch!" />
+                <Giro>{lang === "en" ? "get in touch!" : "¡contacta conmigo!"}</Giro>
               </Link>
             </p>
           )}

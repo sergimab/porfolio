@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Giro from "@/components/shared/Giro";
 import FiguraGirando from "@/components/sobre-mi/FiguraGirando";
 import MeshGradient from "@/components/shared/MeshGradient";
 import { CATEGORIAS } from "@/components/shared/proyectos";
@@ -204,7 +205,7 @@ export default function MenuFlotante({ ver, lang, onCategoria, onPanel, activo }
                   />
                 )}
               </span>
-              <span className="mf-nombre">{lang === "en" ? c.labelEn : c.label}</span>
+              <span className="mf-nombre"><Giro>{lang === "en" ? c.labelEn : c.label}</Giro></span>
             </button>
           </li>
         ))}

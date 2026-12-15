@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useLang } from "./useLang";
+import Giro from "./Giro";
 
 // Botón que lleva a otra página del sitio. Es el hermano de BotonEntregable,
 // que abre un PDF fuera; este navega por dentro, así que usa Link y no <a>: con
@@ -26,7 +27,7 @@ export default function BotonRuta({
   return (
     <Link className="project-boton es-grande" href={href}>
       <span className="project-boton-texto">
-        <span className="project-boton-rotulo">{ingles ? en : es}</span>
+        <span className="project-boton-rotulo"><Giro>{ingles ? en : es}</Giro></span>
         {nota && (
           <span className="project-boton-nota">{ingles ? notaEn ?? nota : nota}</span>
         )}

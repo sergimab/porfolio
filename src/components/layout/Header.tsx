@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Giro from "@/components/shared/Giro";
 import Link from "next/link";
 import MenuHamburguesa from "./MenuHamburguesa";
 import "./Header.css";
@@ -303,7 +304,7 @@ export default function Header() {
               transition: "color 0.2s",
             }}
           >
-            ES
+            <Giro>ES</Giro>
           </button>
           <span style={{ color: "var(--velo)", fontSize: "12px", lineHeight: 1 }}>/</span>
           <button
@@ -320,7 +321,7 @@ export default function Header() {
               transition: "color 0.2s",
             }}
           >
-            EN
+            <Giro>EN</Giro>
           </button>
         </div>
 

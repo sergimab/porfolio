@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import MeshGradient from "./MeshGradient";
+import Giro from "./Giro";
 import { paletaLegible, paletaClara } from "./organico";
 import "./BackCapsule.css";
 
@@ -72,7 +73,7 @@ export default function BackCapsule({
         stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M6.5 1 1.5 7l5 6" />
       </svg>
-      <span className="mesh-encima">{texto}</span>
+      <span className="mesh-encima"><Giro>{texto}</Giro></span>
     </>
   );
   // En el muestrario se enseña, no se usa: pulsarla sacaría de la página a

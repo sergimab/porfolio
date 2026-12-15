@@ -5,6 +5,7 @@ import type MatterTypes from "matter-js";
 import BounceCards from "./BounceCards";
 import MenuFlotante from "./MenuFlotante";
 import DropcapTitle from "@/components/shared/DropcapTitle";
+import Giro from "@/components/shared/Giro";
 import PanelSobreMi from "@/components/sobre-mi/Panel";
 import SobreMi from "./SobreMi";
 import MarcoHormigas from "@/components/shared/MarcoHormigas";
@@ -969,7 +970,7 @@ export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
             onClick={(e) => { e.preventDefault(); abrirPanel("about"); }}
           >
             <span className="panel-btn-label">
-              {lang==="en" ? "About me" : "Sobre mí"}
+              <Giro>{lang==="en" ? "About me" : "Sobre mí"}</Giro>
             </span>
           </a>
 
@@ -980,7 +981,7 @@ export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
             data-active={selectedPanel === "cv"}
             onClick={(e) => { e.preventDefault(); abrirPanel("cv"); }}
           >
-            <span className="panel-btn-label">CV</span>
+            <span className="panel-btn-label"><Giro>CV</Giro></span>
           </a>
 
           {/* Contacto — selected by default */}
@@ -991,7 +992,7 @@ export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
             onClick={(e) => { e.preventDefault(); abrirPanel("contacto"); }}
           >
             <span className="panel-btn-label">
-              {lang==="en" ? "Contact" : "Contacto"}
+              <Giro>{lang==="en" ? "Contact" : "Contacto"}</Giro>
             </span>
           </a>
         </div>
@@ -1013,9 +1014,9 @@ export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
               <polyline points="10.5 12.5 7 16 10.5 19.5" />
             </svg>
             <span className="skill-cambio-texto">
-              {modoLista
+              <Giro>{modoLista
                 ? (lang==="en" ? "Capsules" : "Cápsulas")
-                : (lang==="en" ? "Simple menu" : "Menú simple")}
+                : (lang==="en" ? "Simple menu" : "Menú simple")}</Giro>
             </span>
           </button>
 
@@ -1056,7 +1057,7 @@ export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
                       suavizado={0.5}
                       escala={1.0}
                     />
-                    <span className="mesh-encima">{getLabel(skill)}</span>
+                    <span className="mesh-encima"><Giro>{getLabel(skill)}</Giro></span>
                   </button>
                 </li>
               ))}
@@ -1091,7 +1092,13 @@ export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
                   position:"relative", width:"100%", height:"100%",
                   animation: isDragged ? undefined : `capsuleLevitate ${levitateDur}s ease-in-out ${levitateDelay}s infinite`,
                 }}>
-                  <div style={{
+                  <div
+                    /* La cápsula se arrastra, así que es un div y no un
+                       botón: el rótulo que gira necesita este enganche para
+                       saber que aquí también hay algo con lo que se hace algo.
+                       Ver Giro.css. */
+                    data-giro=""
+                    style={{
                     position:"relative",
                     // El recorte de la píldora. Es esto lo que le da la forma al
                     // lienzo del degradado, que por su cuenta es un rectángulo.
@@ -1124,7 +1131,7 @@ export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
                       escala={0.85}
                       className={encendida ? undefined : "es-apagado"}
                     />
-                    <span className="mesh-encima">{getLabel(skill)}</span>
+                    <span className="mesh-encima"><Giro>{getLabel(skill)}</Giro></span>
                   </div>
 
                   {!encendida && (
@@ -1371,9 +1378,9 @@ export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
               className="panel-btn panel-btn-pill contact-submit"
             >
               <span className="panel-btn-label">
-                {contactStatus === "sending"
+                <Giro>{contactStatus === "sending"
                   ? (lang==="en" ? "Sending..." : "Enviando...")
-                  : (lang==="en" ? "Send" : "Enviar")}
+                  : (lang==="en" ? "Send" : "Enviar")}</Giro>
               </span>
             </button>
 
