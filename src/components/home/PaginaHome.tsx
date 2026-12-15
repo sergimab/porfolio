@@ -26,6 +26,13 @@ export default function PaginaHome({
       /* El estado de la entrada viaja en el HTML del servidor para que lo
          escondido ya esté escondido en el primer pintado. Ver Entrada.css. */
       data-apertura={entrada ? "si" : undefined}
+      /* AQUÍ LA DIFERENCIA ES A PROPÓSITO. El guion de abajo cambia este mismo
+         atributo antes de que React llegue, porque si no la entrada
+         parpadearía. React se monta, ve que el atributo no es el que él
+         escribió y avisa de que el servidor y el navegador no coinciden. Pues
+         claro que no coinciden: el servidor no sabe si ya has estado aquí.
+         Esto le dice que de este atributo no se encargue él. */
+      suppressHydrationWarning
       style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}
     >
       {/* UNA VEZ POR SESIÓN, Y SE DECIDE ANTES DE PINTAR.
