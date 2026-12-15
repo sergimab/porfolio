@@ -214,7 +214,13 @@
     padding: 5px 10px;
     font-size: 12px;
     font-weight: 500;
-    letter-spacing: 0.02em;
+    /* EN CAJA BAJA, con su mayúscula inicial y ya está. En la portada grande
+       las versales dan empaque, pero aquí son doce píxeles en una banda
+       estrecha: todo en mayúsculas se lee peor, ocupa más y empuja los
+       nombres largos a un segundo renglón sin ganar nada. Y el espaciado de
+       letra vuelve a cero, que ese sobraba justamente para las versales. */
+    text-transform: none;
+    letter-spacing: 0;
     line-height: 1.2;
     border-radius: 0 0 calc(var(--r-caja) - 1px) calc(var(--r-caja) - 1px);
     opacity: 1;
@@ -259,6 +265,11 @@
 /* En móvil: grid de 2 columnas, pero cada card flota a una altura distinta
    (transform, vía JS) para romper la simetría de la rejilla. */
 .bc-grid {
+  /* CUADRADAS TAMBIÉN AQUÍ. La proporción se declara en el contenedor del
+     abanico, y en móvil ese contenedor no se pinta: esta parrilla es otra
+     caja y no heredaba nada, así que la portada se quedaba con el 5/4 de
+     reserva y salía apaisada. */
+  --bc-portada: 1 / 1;
   margin-top: 48px;
   width: 100%;
   max-width: var(--ancho-contenido);
