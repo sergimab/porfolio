@@ -3,6 +3,7 @@
 import Link from "next/link";
 import DropcapTitle from "./DropcapTitle";
 import MeshGradient from "./MeshGradient";
+import Capitular from "./Capitular";
 import { useLang } from "./useLang";
 import { buscarProyecto, rutaDe } from "./proyectos";
 import { paletaLegible, degradadoLegible, paletaClara, degradadoClaro, CAPSULE_DRIFT_SIZE, drift } from "./organico";
@@ -137,7 +138,7 @@ export default function Recomendados({
                   escala={0.8}
                 />
                 </span>
-                <span className="mesh-encima">{nombre}</span>
+                <span className="mesh-encima"><Capitular>{nombre}</Capitular></span>
               </span>
             </>
           );

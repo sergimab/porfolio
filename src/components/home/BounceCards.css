@@ -145,6 +145,15 @@
   overflow: hidden;
   text-align: center;
   color: #fff;
+  /* EL COLOR DEL HUECO. El borde de la capitular tapa, así que tiene que ir del
+     color de lo que hay detrás para leerse como vacío y no como un contorno
+     dibujado. En los titulares del sitio eso es fácil, porque detrás hay papel
+     liso y basta con el color del fondo; aquí detrás hay una portada
+     desenfocada y oscurecida, que cambia de una tarjeta a otra.
+     Un negro a media fuerza es lo que mejor se porta sobre todas: apaga el
+     blanco de la letra de al lado y casi no toca el velo, que ya es oscuro.
+     Opaco del todo se convertía en un trazo negro alrededor de la cursiva. */
+  --cap-hueco: rgba(0, 0, 0, 0.55);
   /* EL CUERPO SALE DE LA TARJETA, no de un número suelto: la parrilla cambia
      el ancho de las cards según la pantalla, y un tamaño fijo se quedaba de
      pie de foto en las grandes y se salía en las pequeñas. */
@@ -181,36 +190,6 @@
   opacity: 0.42;
   pointer-events: none;
 }
-/* LA CAPITULAR, como en los titulares de la portada. Va con más cuerpo que el
-   resto porque la cursiva de la marca tiene el ojo mucho más pequeño que la de
-   palo seco: al mismo tamaño parecía una letra de otra palabra metida en medio.
-   Y necesita que el texto sea un bloque, que `::first-letter` no se aplica a un
-   elemento en línea. */
-.bc-name .mesh-encima {
-  display: block;
-}
-.bc-name .mesh-encima::first-letter {
-  font-family: 'Kapakana', 'Cormorant Garamond', serif;
-  font-style: italic;
-  font-weight: 400;
-  /* Casi al triple, como en el titular. La cursiva de la marca tiene el ojo
-     mucho más pequeño que la de palo seco: al mismo cuerpo no parece una
-     capitular, parece una letra de otra palabra metida en medio. */
-  font-size: 2.4em;
-  letter-spacing: 0;
-  /* EL HUECO A SU DERECHA, EN NEGATIVO. La cursiva de la marca lleva el rasgo
-     final dentro de su propio ancho, así que el avance de la letra termina
-     bastante después del trazo y dejaba un vacío del tamaño de una letra entre
-     la capitular y la palabra. Se le resta ese sobrante para que la palabra
-     empiece donde acaba el trazo y no donde acaba la caja.
-     Y no más: restando el sobrante entero, el rasgo pasaba por encima del
-     asta de la letra siguiente y las dos se ensuciaban. Aquí la roza. */
-  margin-right: -0.07em;
-  /* Y que no estire el primer renglón. La capitular mide casi el triple, así
-     que con la interlínea del texto su línea sola abría un hueco enorme hasta
-     el renglón de abajo. */
-  line-height: 0.78;
-}
 /* El nombre entra un poco desde abajo, por detrás del velo que ya está
    apareciendo. Es lo que hace que se lea como «sale el texto» y no como «se
    enciende una luz de color». */
@@ -234,12 +213,17 @@
 @media (hover: none) {
   .bc-name {
     inset: auto 0 0 0;
-    aspect-ratio: 7 / 1;
-    padding: 4px 10px;
+    /* SIN PROPORCIÓN FIJA, QUE ES LO QUE OBLIGABA A CORTAR. Con la banda atada
+       a 7:1, un nombre de dos palabras largas no cabía en un renglón y lo que
+       sobraba se iba en puntos suspensivos. Ahora ese 7:1 es el mínimo y la
+       banda crece sola al segundo renglón cuando hace falta. */
+    aspect-ratio: auto;
+    min-height: calc(var(--bc-card) / 7);
+    padding: 5px 10px;
     font-size: 12px;
     font-weight: 500;
     letter-spacing: 0.02em;
-    line-height: 1.25;
+    line-height: 1.2;
     border-radius: 0 0 calc(var(--r-caja) - 1px) calc(var(--r-caja) - 1px);
     opacity: 1;
   }
@@ -250,11 +234,13 @@
   }
   /* Y sin capitular: en doce píxeles, una cursiva al 150 % desequilibra la
      banda en vez de darle registro. */
-  .bc-name .mesh-encima::first-letter {
+  .capitular {
     font-family: inherit;
     font-style: inherit;
     font-weight: inherit;
     font-size: inherit;
+    line-height: inherit;
+    -webkit-text-stroke: 0;
     margin-right: 0;
   }
   .bc-name .mesh-encima {

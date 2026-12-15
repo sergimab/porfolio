@@ -1,0 +1,35 @@
+/* La capitular de la marca dentro de un rótulo. Ver Capitular.tsx. */
+
+.capitular {
+  font-family: 'Kapakana', 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  /* Casi al triple, como en el titular de las páginas de proyecto. La cursiva
+     de la marca tiene el ojo mucho más pequeño que la de palo seco: al mismo
+     cuerpo no parece una capitular, parece una letra de otra palabra metida en
+     medio. */
+  font-size: var(--cap-cuerpo, 2.4em);
+  /* Que no estire el renglón: mide casi el triple, así que con la interlínea
+     del texto abriría ella sola un hueco enorme hasta la línea de abajo. */
+  line-height: 0.78;
+  letter-spacing: 0;
+
+  /* EL HUECO, QUE ES UN BORDE. El rasgo de la cursiva barre hacia la derecha y
+     se mete encima de la palabra siguiente. Separarlas hasta que dejen de
+     tocarse deja un vacío del tamaño de una letra y rompe la palabra en dos.
+     Lo que se hace en los titulares del sitio es lo contrario: se montan, y a
+     la capitular se le pone un borde que tapa lo que pilla debajo. El
+     borde no se ve como un trazo —no pinta nada encima de la letra, se pinta
+     DETRÁS de su relleno— y lo que deja alrededor del rasgo es el fondo. Así
+     la palabra se recorta sola por donde pasa la cursiva.
+     Por eso hace falta levantarla: si no, la palabra se pinta después y el
+     borde queda debajo sin tapar nada. */
+  position: relative;
+  z-index: 2;
+  -webkit-text-stroke: var(--cap-borde, 0.1em) var(--cap-hueco, transparent);
+  paint-order: stroke fill;
+
+  /* Y ahora que hay hueco, se montan de verdad: la palabra empieza donde acaba
+     el trazo visible, no donde acaba la caja de la letra. */
+  margin-right: var(--cap-margen, -0.13em);
+}

@@ -6,6 +6,7 @@ import { rutaDe } from "@/components/shared/proyectos";
 import { gsap } from "gsap";
 import { organicGradient, paletaLegible, degradadoLegible, CAPSULE_DRIFT_SIZE, drift } from "@/components/shared/organico";
 import MeshGradient from "@/components/shared/MeshGradient";
+import Capitular from "@/components/shared/Capitular";
 import "./BounceCards.css";
 
 // Adaptación del componente BounceCards (React Bits) al portfolio: cada card es
@@ -255,7 +256,7 @@ export default function BounceCards({
             escala={0.8}
           />
           </span>
-          <span className="mesh-encima">{title}</span>
+          <span className="mesh-encima"><Capitular>{title}</Capitular></span>
         </span>
       </>
     );
