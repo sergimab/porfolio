@@ -1,0 +1,40 @@
+/* Las publicaciones para redes, en filas de tres.
+
+   Las piezas son casi cuadradas, que es lo que pide el formato, así que la
+   casilla lleva la proporción del original y la imagen la rellena. Sin eso, los
+   paneles no miden todos exactamente igual —vienen recortados de una tira— y la
+   fila quedaba con los bordes de abajo desalineados por unos pocos píxeles. */
+.ym-redes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* La segunda fila, pegada a la primera: son el mismo asunto y una separación de
+   sección entre ellas las contaría como dos cosas distintas. */
+.ym-redes.es-ejemplos {
+  margin-top: 12px;
+}
+
+.ym-redes img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 542 / 500;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+/* En estrecho, una debajo de otra. Tres en fila dentro de un móvil dejan cada
+   pieza en poco más de cien píxeles, y el reclamo de abajo —que ya va pequeño
+   en el original— deja de leerse del todo. */
+@media (max-width: 700px) {
+  .ym-redes {
+    grid-template-columns: 1fr;
+  }
+  .ym-redes.es-ejemplos {
+    margin-top: 12px;
+  }
+}

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import LaminaGuias from "./LaminaGuias";
 import VideoMarca from "./VideoMarca";
 import Tipografia from "./Tipografia";
+import Redes from "./Redes";
 import Aplicaciones from "./Aplicaciones";
 import "./Branding.css";
 
@@ -127,6 +128,12 @@ export default function Branding() {
         proporcion="16 / 9"
         alt="Las piezas de la marca de Yelmo animadas sobre soportes"
       />
+
+      {/* ── Las publicaciones para redes ─────────────────────────────────── */}
+      {/* Antes de las aplicaciones a propósito: esto sigue siendo la marca
+          puesta en plano —una plantilla y tres montajes—, y las aplicaciones
+          son ya la marca en el mundo, en una fachada y en una butaca. */}
+      <Redes />
 
       {/* ── Las aplicaciones ─────────────────────────────────────────────── */}
       <Aplicaciones />
