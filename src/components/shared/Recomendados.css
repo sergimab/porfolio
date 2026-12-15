@@ -263,9 +263,13 @@
     padding: 6px 12px;
     font-size: 12px;
     font-weight: 400;
-    letter-spacing: 0.06em;
+    /* EN CAJA BAJA, igual que la parrilla de la portada. Son doce píxeles en
+       una banda estrecha: todo en mayúsculas se lee peor, ocupa más y empuja
+       los nombres largos a un segundo renglón sin ganar nada. El espaciado de
+       letra se va con ellas, que estaba puesto para las versales. */
+    letter-spacing: 0;
     line-height: 1.25;
-    text-transform: uppercase;
+    text-transform: none;
     opacity: 1;
   }
   .rec-nombre .mesh-encima {
