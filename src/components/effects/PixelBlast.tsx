@@ -502,7 +502,11 @@ const PixelBlast = ({
       const quadGeom = new THREE.PlaneGeometry(2, 2);
       const quad = new THREE.Mesh(quadGeom, material);
       scene.add(quad);
-      const clock = new THREE.Clock();
+      // EL RELOJ DE LA ANIMACIÓN. Timer y no Clock: Clock está marcado como
+      // obsoleto y dejará de venir en el paquete. La diferencia de trato es
+      // que a Timer hay que avisarle con update() antes de preguntarle la
+      // hora, mientras que Clock se ponía al día él solo al preguntarle.
+      const reloj = new THREE.Timer();
       // Una medida que no ha cambiado no se vuelve a poner. Rehacer los
       // búferes de la tarjeta gráfica y volver a trazar el cuadro entero por
       // un aviso que trae el mismo tamaño de antes es trabajo tirado, y en
@@ -636,7 +640,12 @@ const PixelBlast = ({
         const ts = now ?? performance.now();
         if (minDelta && ts - lastFrame < minDelta) return;
         lastFrame = ts;
-        uniforms.uTime.value = timeOffset + clock.getElapsedTime() * speedRef.current;
+        // El update va justo aquí y no al principio del bucle, para que cuente
+        // lo mismo que contaba Clock: solo se le pregunta la hora en los
+        // fotogramas que se pintan de verdad, y el salto que trae recoge todo
+        // el rato transcurrido desde el anterior, pausas incluidas.
+        reloj.update(ts);
+        uniforms.uTime.value = timeOffset + reloj.getElapsed() * speedRef.current;
         // Región de tinte (p.ej. la caja verde de Iberdrola): sus partículas
         // se pintan con uTintColor. Se recalcula por si la página se desplaza.
         if (tintSelector) {
@@ -689,7 +698,7 @@ const PixelBlast = ({
       };
       raf = requestAnimationFrame(animate);
       threeRef.current = {
-        renderer, scene, camera, material, clock, clickIx: 0, uniforms,
+        renderer, scene, camera, material, reloj, clickIx: 0, uniforms,
         resizeObserver: ro, intersectionObserver: io, raf, quad, timeOffset,
         composer, touch, liquidEffect, onPointerDown, onPointerMove,
       };
