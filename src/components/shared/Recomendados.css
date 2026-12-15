@@ -207,12 +207,6 @@
   justify-content: center;
   overflow: hidden;
   color: #fff;
-  /* EL COLOR DEL HUECO, QUE NO SE LLEGA A VER. El borde de la capitular pinta,
-     no borra, así que para que el recorte deje ver la portada hace falta
-     quitarle la opacidad después. Se pinta de un verde puro, que no aparece en
-     ninguna otra parte del rótulo, y el filtro de abajo lo convierte en
-     agujero. Ver FiltroRecorte.tsx. */
-  --cap-hueco: #00ff00;
   /* EL REGISTRO DE LOS TITULARES DEL SITIO: cuerpo grande, apretado y con las
      líneas casi tocándose. Era de doce píxeles en versales espaciadas, que es
      el registro de un pie de foto; sobre una tarjeta entera se quedaba en nada.
@@ -236,13 +230,6 @@
 }
 /* El nombre, por delante del lienzo y con una sombra muy tenue: el degradado se
    mueve por debajo y una zona clara se comería el blanco. */
-/* AQUÍ SE ABRE EL AGUJERO. El filtro va en el rótulo entero y no en la
-   capitular: tiene que alcanzar también a la letra de al lado, que es a la que
-   el borde le ha pintado el verde encima. Ver FiltroRecorte.tsx. */
-.rec-nombre .mesh-encima {
-  filter: url(#recorte-capitular);
-}
-
 .rec-nombre .mesh-encima {
   position: relative;
   z-index: 2;
@@ -291,7 +278,6 @@
     font-weight: inherit;
     font-size: inherit;
     line-height: inherit;
-    -webkit-text-stroke: 0;
     margin-right: 0;
   }
 }

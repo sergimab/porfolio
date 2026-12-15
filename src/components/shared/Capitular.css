@@ -14,22 +14,19 @@
   line-height: 0.78;
   letter-spacing: 0;
 
-  /* EL HUECO, QUE ES UN BORDE. El rasgo de la cursiva barre hacia la derecha y
-     se mete encima de la palabra siguiente. Separarlas hasta que dejen de
-     tocarse deja un vacío del tamaño de una letra y rompe la palabra en dos.
-     Lo que se hace en los titulares del sitio es lo contrario: se montan, y a
-     la capitular se le pone un borde que tapa lo que pilla debajo. El
-     borde no se ve como un trazo —no pinta nada encima de la letra, se pinta
-     DETRÁS de su relleno— y lo que deja alrededor del rasgo es el fondo. Así
-     la palabra se recorta sola por donde pasa la cursiva.
-     Por eso hace falta levantarla: si no, la palabra se pinta después y el
-     borde queda debajo sin tapar nada. */
-  position: relative;
-  z-index: 2;
-  -webkit-text-stroke: var(--cap-borde, 0.1em) var(--cap-hueco, transparent);
-  paint-order: stroke fill;
-
-  /* Y ahora que hay hueco, se montan de verdad: la palabra empieza donde acaba
-     el trazo visible, no donde acaba la caja de la letra. */
-  margin-right: var(--cap-margen, -0.13em);
+  /* SIN BORDE, Y NO POR NO HABERLO INTENTADO. En los titulares del sitio la
+     capitular se monta sobre la palabra y se abre hueco con un borde grueso
+     que tapa lo que pilla debajo. Allí funciona porque detrás hay papel liso:
+     se le pone el color del fondo y el recorte no se ve.
+     Aquí detrás hay una portada, así que el borde se veía negro. Se probó a
+     pintarlo de un color y quitárselo después con un filtro, para que el
+     recorte dejara ver la portada de verdad; el negro desaparece, pero el
+     recorte no, porque un hueco de ese grosor cruzando una letra blanca se ve
+     como un contorno por mucho que lo que asome sea el fondo. Para que no se
+     note, lo que no puede haber es cruce.
+     Así que no se montan: la capitular se acerca hasta rozar la palabra y ahí
+     se para. La cursiva barre hacia la derecha y su avance termina bastante
+     después del trazo visible, y eso es lo que se le quita; más, y el rasgo se
+     echaría encima del asta de al lado. */
+  margin-right: var(--cap-margen, -0.07em);
 }

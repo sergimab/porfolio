@@ -145,12 +145,6 @@
   overflow: hidden;
   text-align: center;
   color: #fff;
-  /* EL COLOR DEL HUECO, QUE NO SE LLEGA A VER. El borde de la capitular pinta,
-     no borra, así que para que el recorte deje ver la portada hace falta
-     quitarle la opacidad después. Se pinta de un verde puro, que no aparece en
-     ninguna otra parte del rótulo, y el filtro de abajo lo convierte en
-     agujero. Ver FiltroRecorte.tsx. */
-  --cap-hueco: #00ff00;
   /* EL CUERPO SALE DE LA TARJETA, no de un número suelto: la parrilla cambia
      el ancho de las cards según la pantalla, y un tamaño fijo se quedaba de
      pie de foto en las grandes y se salía en las pequeñas. */
@@ -187,13 +181,6 @@
   opacity: 0.42;
   pointer-events: none;
 }
-/* AQUÍ SE ABRE EL AGUJERO. El filtro va en el rótulo entero y no en la
-   capitular: tiene que alcanzar también a la letra de al lado, que es a la que
-   el borde le ha pintado el verde encima. Ver FiltroRecorte.tsx. */
-.bc-name .mesh-encima {
-  filter: url(#recorte-capitular);
-}
-
 /* El nombre entra un poco desde abajo, por detrás del velo que ya está
    apareciendo. Es lo que hace que se lea como «sale el texto» y no como «se
    enciende una luz de color». */
@@ -244,7 +231,6 @@
     font-weight: inherit;
     font-size: inherit;
     line-height: inherit;
-    -webkit-text-stroke: 0;
     margin-right: 0;
   }
   .bc-name .mesh-encima {

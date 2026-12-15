@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import HoverTrail from "@/components/effects/HoverTrail";
 import PixelBlastBackground from "@/components/effects/PixelBlastBackground";
-import FiltroRecorte from "@/components/shared/FiltroRecorte";
 import ScrollSuave from "@/components/effects/ScrollSuave";
 import VeloAbajo from "@/components/effects/VeloAbajo";
 import { EFFECTS } from "@/config/effects";
@@ -84,7 +83,6 @@ export default function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <ScrollSuave />
         <PixelBlastBackground />
-        <FiltroRecorte />
         {EFFECTS.hover === "beam" && <HoverTrail />}
         {/* EL VELO VA DENTRO Y NO FUERA. La página entera vive en esta caja,
             que con su `zIndex` monta una capa aparte: desde fuera, un velo

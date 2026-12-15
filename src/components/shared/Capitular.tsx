@@ -4,18 +4,18 @@ import "./Capitular.css";
 // elemento para poder darle la cursiva de «sergiosamente», como en los
 // titulares de las páginas de proyecto.
 //
-// Y ES UN ELEMENTO, NO UN `::first-letter`, aunque eso bastaría para cambiarle
-// la letra. La capitular tiene que pintarse POR ENCIMA de la palabra que
-// sigue, porque lo que le abre hueco es un borde que tapa lo que haya debajo
-// (ver Capitular.css). Dentro de una línea se pinta en el orden del documento,
-// así que la primera letra queda debajo de las siguientes; para levantarla hace
-// falta posición y z-index, y ninguna de las dos se le puede dar a un
-// `::first-letter`.
+// Y ES UN ELEMENTO, NO UN `::first-letter`. Con el pseudoelemento la letra es
+// la que el navegador decide que es la primera, y eso incluye los signos: un
+// rótulo que empiece por comilla o por apertura de interrogación pondría la
+// cursiva en el signo y dejaría la letra de palo seco. Aquí se busca la primera
+// LETRA de verdad.
+//
+// Siendo un elemento, además, se le puede dar posición y z-index, que a un
+// `::first-letter` no. Ahora mismo no hace falta —ver el apartado del borde en
+// Capitular.css—, pero es lo que permitiría montarla sobre la palabra si algún
+// día se quiere.
 export default function Capitular({ children }: { children: string }) {
   const letras = Array.from(children);
-  // La primera LETRA, no el primer carácter: un rótulo que empiece por comilla
-  // o por signo de apertura pondría la cursiva en el signo y dejaría la letra
-  // de palo seco.
   const i = letras.findIndex((c) => /\p{L}/u.test(c));
   if (i < 0) return <>{children}</>;
   return (
