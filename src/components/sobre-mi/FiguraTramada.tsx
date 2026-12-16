@@ -43,8 +43,8 @@ const RECORTE = 0.28;
 // El alcance del cursor y cuánto se arrastra la trama, los dos en píxeles. El
 // alcance es generoso a propósito: un radio corto se lee como un agujero y lo
 // que se busca es que la imagen respire al pasar por encima.
-const RADIO = 190;
-const EMPUJE = 80;
+const RADIO = 210;
+const EMPUJE = 115;
 
 // LA TRAMA SE ARRASTRA HACIA DONDE VA EL CURSOR, NO SE APARTA DE ÉL. Antes
 // cada punto huía en línea recta desde el ratón, y eso tiene un efecto que no
