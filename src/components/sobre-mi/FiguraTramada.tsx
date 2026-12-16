@@ -40,10 +40,15 @@ const RELLENO = 0.84;
 // de transición, y sin este corte la silueta sale rodeada de sucio.
 const RECORTE = 0.28;
 
-// El alcance del cursor y cuánto se arrastra la trama, los dos en píxeles. El
-// alcance es generoso a propósito: un radio corto se lee como un agujero y lo
-// que se busca es que la imagen respire al pasar por encima.
-const RADIO = 210;
+// El alcance del cursor y cuánto se arrastra la trama, los dos en píxeles.
+//
+// LAS DOS COSAS SON INDEPENDIENTES Y CONVIENE NO CONFUNDIRLAS. El alcance es
+// a cuántos puntos llega la mano; el empujón, cuánto se los lleva. Subiendo
+// el alcance para alargar la estela se consigue otra cosa muy distinta: que
+// la trama se mueva cuando el cursor todavía está lejos de ella, y entonces
+// la imagen parece que se asusta antes de que la toques. La estela se alarga
+// con el empujón, no con el alcance.
+const RADIO = 120;
 const EMPUJE = 115;
 
 // LA TRAMA SE ARRASTRA HACIA DONDE VA EL CURSOR, NO SE APARTA DE ÉL. Antes
@@ -397,7 +402,15 @@ export default function FiguraTramada({ src, srcColor, alt, ancho, alto, classNa
               // Curva en ese: el empujón nace y muere con pendiente cero, así
               // que no hay un escalón en el borde del alcance ni en el centro.
               const u = 1 - Math.sqrt(d2) / borde;
-              const cerca = u * u * (3 - 2 * u);
+              // Curva en ese, y de las lentas de arrancar: nace y muere con
+              // pendiente cero, así que no hay escalón ni en el borde del
+              // alcance ni en el centro, y además se queda pegada al suelo un
+              // buen trecho. Eso último es lo que importa aquí. Con la curva
+              // suave de toda la vida, un punto a tres cuartos del borde ya
+              // se movía un diez por ciento —poco, pero bastante para que se
+              // vea que la imagen reacciona a un cursor que aún no ha
+              // llegado—, y con esta se mueve la mitad de eso.
+              const cerca = u * u * u * (u * (u * 6 - 15) + 10);
               // TODOS HACIA EL MISMO LADO, el del gesto, cada uno un poco
               // torcido respecto a él y no todos lo mismo: es lo que hace que
               // la trama se despeine en vez de irse en bloque. Ver
