@@ -49,7 +49,7 @@ const RECORTE = 0.28;
 // la imagen parece que se asusta antes de que la toques. La estela se alarga
 // con el empujón, no con el alcance.
 const RADIO = 120;
-const EMPUJE = 115;
+const EMPUJE = 165;
 
 // LA TRAMA SE ARRASTRA HACIA DONDE VA EL CURSOR, NO SE APARTA DE ÉL. Antes
 // cada punto huía en línea recta desde el ratón, y eso tiene un efecto que no

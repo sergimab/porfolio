@@ -217,6 +217,16 @@ export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
   const [selectedPanel, setSelectedPanel] = useState<string>(
     panelInicial ?? PANEL_DE_CASA,
   );
+  // ¿SE HA SOLTADO YA LA CÁPSULA QUE VENÍA EN LA DIRECCIÓN? Mientras sigue
+  // puesta, el `?cat=` de la barra dice la verdad y no se toca. En cuanto se
+  // suelta deja de decirla, y entonces el que manda en la barra es el panel.
+  //
+  // Va en una referencia y no en un estado porque nada tiene que repintarse
+  // al cambiar, y se marca al SOLTAR y no al leer el `?cat=`: leerlo pasa
+  // montando la pantalla, y ahí el orden en que corren los efectos decide
+  // quién llega antes; soltarla pasa porque alguien ha pulsado algo, que es
+  // un momento sin ambigüedad.
+  const catSoltada = useRef(false);
   // Dos maneras de elegir categoría: las cápsulas que se arrastran, y un menú
   // vertical corriente. Lo segundo no es un modo «de repuesto»: arrastrar pide
   // ratón, pulso y ver la pantalla, y hay quien no tiene las tres cosas. La
@@ -320,7 +330,18 @@ export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
     // Una categoría abierta manda sobre esto: su dirección es `?cat=` y la
     // escribe quien la pone. Aquí solo se tocan los cuatro sitios propios.
     if (selectedPanel !== PANEL_DE_CASA && !(selectedPanel in CAMINO_DE_PANEL)) return;
-    if (new URLSearchParams(window.location.search).has("cat")) return;
+    // EL `?cat=` SOLO MANDA MIENTRAS NADIE LO HA RECOGIDO. Al llegar desde la
+    // página de un proyecto, la dirección trae la categoría y la cápsula
+    // tarda un momento en encajarse: hasta que eso pasa, esto no puede tocar
+    // la barra o borraría la categoría antes de que nadie la leyera.
+    //
+    // Pero una vez soltada, el que manda es el panel. Antes este corte no
+    // distinguía las dos cosas y se quedaba para siempre: llegabas a
+    // /?cat=iberdrola, le dabas a la equis y la pantalla volvía a la portada
+    // mientras la barra seguía diciendo «iberdrola». Copiabas el enlace y
+    // mandabas a alguien a Iberdrola en vez de a la portada, y recargando
+    // volvía a abrirse la categoría que acababas de quitar.
+    if (!catSoltada.current && new URLSearchParams(window.location.search).has("cat")) return;
     const camino = caminoDePanel(selectedPanel);
     if (window.location.pathname === camino && !window.location.search) return;
     window.history.replaceState(null, "", camino);
@@ -830,6 +851,10 @@ export default function SkillDrop({ panelInicial }: { panelInicial?: string }) {
     const id = dropped;
     if (!id || resettingRef.current) return;
     resettingRef.current = true;
+    // Aquí se suelta la cápsula, y es el único sitio donde eso pasa: tanto si
+    // la quitas con la equis como si te vas a otro panel con ella puesta. A
+    // partir de ahora el `?cat=` de la barra ya no describe la pantalla.
+    catSoltada.current = true;
     // Keep droppedRef pointing at this id for the whole animation, so a
     // resize-triggered physics re-init still excludes it (it isn't back
     // in the floating set yet) — only clear it once the pill actually returns.
