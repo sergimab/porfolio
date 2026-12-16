@@ -12,8 +12,9 @@ import "./FiguraTramada.css";
 //
 // Y la rejilla no está quieta. Un puñado de puntos se apaga y se enciende
 // continuamente, como los de una pantalla que se refresca, y abajo se van
-// quedando sueltos hasta que la figura se deshace en la hoja. Al acercar el
-// cursor, los puntos se apartan a su alrededor y vuelven solos al retirarlo.
+// quedando sueltos hasta que la figura se deshace en la hoja. Al pasar el
+// cursor por encima, los puntos se van con él hacia donde lo mueves y vuelven
+// solos a su sitio al retirarlo.
 
 // LA TRAMA SE MIDE EN COLUMNAS, NO EN PÍXELES. Lo que hace que se reconozca
 // una cara no es lo grande que sea cada punto sino cuántos caben de lado a
@@ -39,11 +40,33 @@ const RELLENO = 0.84;
 // de transición, y sin este corte la silueta sale rodeada de sucio.
 const RECORTE = 0.28;
 
-// El alcance del cursor y cuánto abre la trama en el centro, los dos en
-// píxeles. El alcance es generoso a propósito: un radio corto se lee como un
-// agujero y lo que se busca es que la imagen respire al pasar por encima.
-const RADIO = 150;
-const EMPUJE = 45;
+// El alcance del cursor y cuánto se arrastra la trama, los dos en píxeles. El
+// alcance es generoso a propósito: un radio corto se lee como un agujero y lo
+// que se busca es que la imagen respire al pasar por encima.
+const RADIO = 190;
+const EMPUJE = 80;
+
+// LA TRAMA SE ARRASTRA HACIA DONDE VA EL CURSOR, NO SE APARTA DE ÉL. Antes
+// cada punto huía en línea recta desde el ratón, y eso tiene un efecto que no
+// se quiere: alrededor del cursor todos los puntos se van al mismo tiempo en
+// direcciones opuestas y abren una burbuja vacía con la figura rota por dentro.
+//
+// Moviéndose todos en el MISMO sentido —el del gesto— no se abre nada: el
+// trozo de trama que pilla el cursor se corre entero, como si lo peinaras, y
+// se deshilacha solo en el borde del alcance, que es donde la fuerza se va
+// apagando. Si vas de derecha a izquierda, los puntos se van contigo a la
+// izquierda.
+//
+// Cuánto se arrastra depende de lo deprisa que vayas, y por eso hace falta un
+// suelo: con el cursor quieto encima no habría movimiento ninguno y el color
+// —que entra por donde la trama se mueve— no llegaría a asomar nunca.
+const ARRASTRE_QUIETO = 0.26;
+// A qué velocidad, en píxeles por fotograma, el arrastre ya va a tope.
+const VELOCIDAD_PLENA = 26;
+// La velocidad se mide suavizada y no fotograma a fotograma: el pulso de la
+// mano la hace dar bandazos, y cada bandazo tiraría de la trama hacia otro
+// lado.
+const SUAVE_VELOCIDAD = 0.3;
 
 // EL BORDE DEL ALCANCE, DESIGUAL Y EN MOVIMIENTO. Un radio igual para todos
 // los puntos dibuja un círculo perfecto alrededor del cursor, y un círculo
@@ -53,20 +76,22 @@ const EMPUJE = 45;
 const BORDE_AZAR = 0.62;
 const BORDE_ONDA = 0.16;
 
-// ABRIR ES INSTANTÁNEO Y RECOGERSE NO. Las dos cosas iban al mismo paso
-// lento, y eso hacía que la trama tardara en enterarse: pasabas el cursor por
-// encima y el hueco llegaba cuando ya habías seguido de largo. Que se abra de
-// golpe es lo que hace que la imagen conteste, y que se recoja frenando sola
-// es lo que la deja respirar en vez de dar un portazo.
+// IR ES MÁS RÁPIDO QUE VOLVER, PERO NI UNA COSA NI LA OTRA DE GOLPE. La
+// fuerza del cursor —que no es el movimiento de los puntos, sino si hay
+// alguien encima o no— sube entera en un fotograma, porque ahí sí hace falta
+// que la imagen conteste al momento.
 //
-// Por eso hay dos pasos para cada cosa, uno de ida y otro de vuelta: la fuerza
-// del cursor sube entera en un fotograma y baja despacio, y cada punto sale
-// disparado de su casilla y vuelve a ella frenando. Y como el paso de vuelta
-// de cada punto es distinto, unos llegan antes que otros y el conjunto se
-// recoge como una tela y no como un bloque.
+// Lo que ya no va de golpe es el punto. Salía disparado de su casilla en un
+// fotograma, y a treinta por segundo eso no es un movimiento: es un salto. Ir
+// en varios pasos es lo que hace que la trama se estire en vez de aparecer ya
+// estirada, y de paso es lo que deja ver el recorrido.
+//
+// La vuelta sigue siendo más lenta que la ida, y el paso de vuelta de cada
+// punto es distinto: así unos llegan antes que otros y el conjunto se recoge
+// como una tela y no como un bloque.
 const ACERCAMIENTO_ENTRA = 1;
 const ACERCAMIENTO_SALE = 0.08;
-const PASO_IDA = 0.85;
+const PASO_IDA = 0.3;
 const PASO_MIN = 0.07;
 const PASO_AZAR = 0.09;
 
@@ -239,7 +264,19 @@ export default function FiguraTramada({ src, srcColor, alt, ancho, alto, classNa
     // `x` e `y` son a dónde apunta de verdad; `sx` y `sy`, a dónde cree la
     // trama que apunta, que va un poco por detrás. Sin ese retraso, al mover
     // el ratón rápido el hueco da saltos de un sitio a otro.
-    const raton = { x: 0, y: 0, sx: 0, sy: 0, puesto: false, destino: 0, fuerza: 0 };
+    //
+    // `ax` y `ay` son dónde estaba el cursor en el fotograma anterior, y de
+    // ahí sale la velocidad: `vx` y `vy`, en píxeles por fotograma y
+    // suavizadas. Esa es la dirección hacia la que se arrastra la trama.
+    const raton = {
+      x: 0, y: 0, sx: 0, sy: 0,
+      ax: 0, ay: 0, vx: 0, vy: 0,
+      // La última dirección buena, guardada. Parado no hay velocidad de la que
+      // sacarla, y sin esto la trama se enderezaría sola en cuanto dejas de
+      // mover la mano.
+      dirX: 1, dirY: 0,
+      puesto: false, destino: 0, fuerza: 0,
+    };
     const alMover = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect();
       raton.x = e.clientX - r.left;
@@ -247,6 +284,10 @@ export default function FiguraTramada({ src, srcColor, alt, ancho, alto, classNa
       if (!raton.puesto) {
         raton.sx = raton.x;
         raton.sy = raton.y;
+        raton.ax = raton.x;
+        raton.ay = raton.y;
+        raton.vx = 0;
+        raton.vy = 0;
         raton.puesto = true;
       }
       raton.destino = 1;
@@ -295,6 +336,28 @@ export default function FiguraTramada({ src, srcColor, alt, ancho, alto, classNa
       // quedaba un palmo por detrás de la punta de la flecha.
       raton.sx += (raton.x - raton.sx) * 0.45;
       raton.sy += (raton.y - raton.sy) * 0.45;
+
+      // LA VELOCIDAD, MEDIDA ENTRE FOTOGRAMAS Y NO ENTRE AVISOS DEL RATÓN. El
+      // navegador manda muchos más avisos que fotogramas pintamos, y a veces
+      // los manda de golpe: contando de uno a otro saldrían velocidades que no
+      // se corresponden con nada. Entre fotograma y fotograma el reparto es
+      // parejo, porque el bucle va a paso fijo.
+      raton.vx += (raton.x - raton.ax - raton.vx) * SUAVE_VELOCIDAD;
+      raton.vy += (raton.y - raton.ay - raton.vy) * SUAVE_VELOCIDAD;
+      raton.ax = raton.x;
+      raton.ay = raton.y;
+      const velocidad = Math.hypot(raton.vx, raton.vy);
+      // Por debajo de medio píxel por fotograma es la mano temblando, no un
+      // gesto: ahí no se cambia la dirección, se conserva la última.
+      if (velocidad > 0.5) {
+        raton.dirX = raton.vx / velocidad;
+        raton.dirY = raton.vy / velocidad;
+      }
+      // Cuánto se arrastra, de cero a uno, con su suelo para el cursor quieto.
+      const arrastre =
+        ARRASTRE_QUIETO +
+        (1 - ARRASTRE_QUIETO) * Math.min(1, velocidad / VELOCIDAD_PLENA);
+
       const t = quieto ? 0 : ahora / 1000;
 
       ctx.clearRect(0, 0, anchoCss, altoCss);
@@ -335,11 +398,14 @@ export default function FiguraTramada({ src, srcColor, alt, ancho, alto, classNa
               // que no hay un escalón en el borde del alcance ni en el centro.
               const u = 1 - Math.sqrt(d2) / borde;
               const cerca = u * u * (3 - 2 * u);
-              // Cada punto se aparta un poco torcido respecto a la línea que
-              // lo une con el cursor, y no todos lo mismo: es lo que hace que
-              // la trama se despeine en vez de estirarse en abanico.
-              const ang = Math.atan2(dy, dx) + (azarFijo(c, r) - 0.5) * 1.1 * cerca;
-              const empuje = EMPUJE * cerca * fuerza * (0.6 + azarFijo(r, c) * 0.8);
+              // TODOS HACIA EL MISMO LADO, el del gesto, cada uno un poco
+              // torcido respecto a él y no todos lo mismo: es lo que hace que
+              // la trama se despeine en vez de irse en bloque. Ver
+              // ARRASTRE_QUIETO.
+              const ang =
+                Math.atan2(raton.dirY, raton.dirX) + (azarFijo(c, r) - 0.5) * 1.1 * cerca;
+              const empuje =
+                EMPUJE * arrastre * cerca * fuerza * (0.6 + azarFijo(r, c) * 0.8);
               objX = Math.cos(ang) * empuje;
               objY = Math.sin(ang) * empuje;
             }
@@ -396,7 +462,13 @@ export default function FiguraTramada({ src, srcColor, alt, ancho, alto, classNa
             // cursor se volvían otra cosa, más gorda, y el ojo lo leía como un
             // bulto en vez de como una imagen que se abre. Moviéndose y nada
             // más, la trama sigue siendo la misma en todas partes.
-            mezcla = Math.min(1, (Math.abs(ex) + Math.abs(ey)) / EMPUJE);
+            //
+            // Y no se mide contra el empujón entero sino contra un tercio de
+            // él: el recorrido completo solo lo hacen los puntos del medio y
+            // yendo deprisa, así que pidiéndolo entero el color solo saldría
+            // en los barridos rápidos y pasando despacio la figura se quedaba
+            // gris.
+            mezcla = Math.min(1, (Math.abs(ex) + Math.abs(ey)) / (EMPUJE * 0.34));
           }
 
           ctx.fillStyle = tono[i];
