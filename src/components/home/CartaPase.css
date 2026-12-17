@@ -155,6 +155,53 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
+/* ── LA CAJA, A LA MEDIDA DEL APARTADO QUE SE VE ────────────────────────
+   Solo donde hay cabecera, que es donde la pantalla va justa: ahí la caja
+   medía lo que el apartado MÁS LARGO de los cinco y los cortos se quedaban
+   centrados dentro, con medio teléfono de nada repartido arriba y abajo. Un
+   apartado de cuatro renglones pedía un socavón de doscientos puntos.
+
+   Las que no tocan salen del flujo, así que la casilla mide lo que la que
+   está puesta y no lo que la mayor. Salen por el estado que el pase les
+   escribe y no por una regla por número —son las mismas palabras que ya
+   dicen de dónde viene y a dónde va cada una— y SIN ESTADO SE QUEDAN TODAS
+   EN SU SITIO: antes de que el JavaScript hable, y para quien pide menos
+   movimiento, la caja vuelve a medir lo que la más larga, que es lo de
+   siempre.
+
+   El alto va en una variable que escribe el pase, y no se deja en
+   automático, porque un alto automático no se puede animar: con el número
+   puesto, la caja crece y encoge con la misma curva que la tarjeta que
+   entra, y las rayas de abajo acompañan en vez de dar un salto. */
+.cp-escena:has(.cp-cabecera) .cp-marco {
+  position: relative;
+  /* El alto que se mide es el del contenido y el relleno va aparte, así
+     que la cuenta de ahí abajo no tiene que saber de este margen. */
+  box-sizing: content-box;
+  height: var(--cp-alto, auto);
+  /* Y EL VIAJE DE LA QUE ENTRA, QUE NO SE CORTE. La tarjeta que llega sube
+     desde abajo, y con la caja justa a su alto ese recorrido caía fuera del
+     recorte: se le veía el último renglón cortado mientras aparecía. El
+     recorte se alarga por debajo lo que dura el viaje, en vez de dárselo a
+     la caja de relleno: así el alto de la caja sigue siendo el del apartado
+     y en una pantalla corta no se come el sitio de las rayas. */
+  overflow: clip;
+  overflow-clip-margin: 26px;
+  transition: height 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Y A SU ALTO DE VERDAD, no al de la casilla: estiradas, todas medirían lo
+   que la mayor y la medida no serviría de nada. */
+.cp-escena:has(.cp-cabecera) .cp-tarjeta {
+  align-self: start;
+}
+.cp-escena:has(.cp-cabecera) .cp-tarjeta[data-estado="pasada"],
+.cp-escena:has(.cp-cabecera) .cp-tarjeta[data-estado="porVenir"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
 /* CON CABECERA, EL RECORTE SE MUDA AQUÍ. La que se va sube setenta píxeles
    para esconderse por el filo de arriba del bloque, y con una cabecera
    puesta ese filo ya no está encima de ella: la tarjeta saliente cruzaba

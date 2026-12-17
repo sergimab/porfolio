@@ -64,7 +64,40 @@ export default function CartaPase({
     // La tarjeta que se ve ahora. Se guarda aquí y no en el estado de React
     // porque esto corre en cada fotograma de scroll: un estado obligaría a
     // rehacer el componente entero para cambiar una clase.
-    let ahora = -1;
+    let ahora = 0;
+
+    // LAS TARJETAS Y SU ALTO. La caja mide lo que la que se ve —ver
+    // `--cp-alto` en CartaPase.css—, así que hace falta saber cuánto pide
+    // cada una.
+    const marco = e.querySelector<HTMLElement>(".cp-marco");
+    const fichas = [...e.querySelectorAll<HTMLElement>(".cp-tarjeta")];
+    const altos = new Array<number>(fichas.length).fill(0);
+
+    // Y EL ESTADO, PUESTO YA DESDE AQUÍ. Es lo que saca del flujo a las que
+    // no tocan, y hasta que no estén fuera ninguna mide lo suyo: estiradas
+    // en la casilla, las cinco medirían lo que la más larga.
+    for (const [i, t] of fichas.entries()) {
+      t.dataset.estado = i === 0 ? "ahora" : "porVenir";
+    }
+
+    const aplicarAlto = (i: number) => {
+      if (marco && altos[i]) marco.style.setProperty("--cp-alto", `${altos[i]}px`);
+    };
+
+    // QUIÉN AVISA DE QUE UNA TARJETA HA CAMBIADO DE ALTO. Un `resize` no
+    // vale: el alto cambia también al estrecharse la columna, al llegar la
+    // letra y al cambiar de idioma, que no mueven la ventana. El observador
+    // avisa de todos los casos y además dispara una vez al empezar, que es
+    // la primera medida.
+    const ojo = new ResizeObserver((entradas) => {
+      for (const en of entradas) {
+        const i = fichas.indexOf(en.target as HTMLElement);
+        if (i >= 0) altos[i] = (en.target as HTMLElement).offsetHeight;
+      }
+      // El de la que se ve, que puede ser cualquiera si esto llega tarde.
+      aplicarAlto(ahora);
+    });
+    for (const t of fichas) ojo.observe(t);
 
     // DÓNDE SE CLAVA LA ESCENA Y CUÁNTO MIDE. Las dos salen del CSS y solo
     // cambian si cambia el tamaño de la ventana, así que se miden aparte y
@@ -120,14 +153,19 @@ export default function CartaPase({
       // puede decir —no sabe comparar el número de la escena con el de la
       // tarjeta—, así que se escribe aquí, que además es una palabra por
       // tarjeta y solo cuando el número cambia.
-      for (const t of e.querySelectorAll<HTMLElement>(".cp-tarjeta")) {
-        const i = Number(t.dataset.indice);
+      for (const [i, t] of fichas.entries()) {
         t.dataset.estado = i === toca ? "ahora" : i < toca ? "pasada" : "porVenir";
       }
+
+      // Y LA CAJA, AL ALTO DE LA QUE ENTRA. Es escribir un número ya medido,
+      // que es lo que pide el latido: medir aquí dentro no se puede, y de
+      // medir ya se encarga el observador de ahí arriba.
+      aplicarAlto(toca);
     });
 
     return () => {
       window.removeEventListener("resize", remedir);
+      ojo.disconnect();
       baja();
     };
   }, [total]);
