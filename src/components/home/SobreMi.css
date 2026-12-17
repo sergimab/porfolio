@@ -215,15 +215,21 @@
   font-weight: 400;
   letter-spacing: normal;
 }
+.sobremi-titulo {
+  /* EL CUERPO DEL SALUDO, EN UNA VARIABLE, porque no lo usa solo la letra: el
+     tracking de ahí abajo se calcula a partir de él y tienen que ser el mismo
+     número o se descompasan. */
+  /* El 9,4 sale de medir: el saludo más largo, capitular incluida, ocupa
+     diez veces y pico su propio cuerpo, así que a ese tanto por ciento del
+     ancho de la columna cabe de un renglón con un dedo de aire. */
+  --saludo-cuerpo: clamp(26px, 9.4cqw, 68px);
+}
 .sobremi-titulo .dropcap-title {
   /* AL MISMO CUERPO QUE LOS TÍTULOS DE LOS APARTADOS. Es el titular de su
      tarjeta igual que ellos lo son de la suya, y más pequeño dejaba la
      primera pantalla sin cabeza: era la única del pase que empezaba con
      texto de leer en vez de con un título. */
-  /* El 9,4 sale de medir: el saludo más largo, capitular incluida, ocupa
-     diez veces y pico su propio cuerpo, así que a ese tanto por ciento del
-     ancho de la columna cabe de un renglón con un dedo de aire. */
-  font-size: clamp(26px, 9.4cqw, 68px);
+  font-size: var(--saludo-cuerpo);
   /* EN DOS RENGLONES NO, y dicho de las dos maneras que hacen falta: son dos
      palabras y partido pierde el golpe. `flex-wrap` impide que se separen
      las piezas del titular —capitular y resto—, pero el texto de dentro
@@ -239,6 +245,17 @@
    nombra nada, saluda, y gritado deja de sonar a quien te recibe. */
 .sobremi-titulo .dropcap-rest {
   text-transform: none;
+  /* Y MÁS JUNTO. El titular corriente lleva dos centésimas de em de más
+     porque va en versales y pequeño, y las versales piden aire: sus trazos son
+     todos del mismo alto y sin ese respiro se empastan. Este no es ninguna de
+     las dos cosas. Va en minúscula, que ya trae su propio aire en las curvas y
+     en los trazos que suben y bajan, y va grande, que es cuando el blanco
+     entre letras se ve más de lo que es.
+     Así que en vez de abrirlo se cierra, y además no en una cantidad fija: el
+     saludo va de 26 a 68 según la columna, y lo que a 26 es justo a 68 es
+     holgado. La recta pasa por una centésima de em a 26 y por casi tres a 68,
+     que es el paso al que se cierra un titular según crece. */
+  letter-spacing: calc(0.76px - 0.039 * var(--saludo-cuerpo));
 }
 .sobremi-titulo .dropcap-letter {
   /* Vez y media el resto, que es la proporción de la capitular en los
@@ -380,9 +397,21 @@
        alto: en tanto por ciento del ancho, un teléfono corto se llevaba
        la misma foto que uno largo y echaba al resto fuera de la pantalla.
        Con un tope por ancho para que en una tableta no se coma la fila. */
+    /* EL MONTÓN, MÁS GRANDE, Y LO QUE SE LO PERMITE ES QUE EL SALUDO SE PARTA.
+       Antes la foto no podía pasar de un sello porque al lado tenía que caber
+       «Buenas tardes!» de un renglón, y eso son ciento noventa puntos en un
+       teléfono que tiene doscientos noventa de caja. Partido en dos, el saludo
+       se apaña con la mitad y lo que suelta se lo queda la foto.
+
+       LOS CUARENTA Y CINCO QUE SE RESTAN SON LO QUE CUESTA LA CARTA, y es la razón de
+       que esto no sea un tanto por ciento del alto a secas. Debajo de la foto
+       van la presentación, el apartado de turno y el bolso, y esos tienen un
+       coste que no encoge del todo en una pantalla corta. Restándoselo antes
+       de repartir, en un teléfono bajo la foto se queda casi como estaba —que
+       es donde no sobra ni un punto— y en uno normal se lleva el sobrante. */
     grid-template-columns:
       minmax(0, 1fr)
-      min(38%, clamp(78px, 13svh, 158px));
+      min(50%, clamp(84px, 22svh - 45px, 300px));
     grid-template-areas:
       "saludo foto"
       "texto  texto";
@@ -445,6 +474,34 @@
   }
 
   .sobremi-titulo { min-height: 0; margin-bottom: 6px; }
+  /* Y AQUÍ EL SALUDO SÍ SE PARTE EN DOS. En escritorio no, que ahí la columna
+     le sobra y partido pierde el golpe; aquí la columna es la mitad de un
+     teléfono y de un renglón solo no cabe sin dejar la foto en un sello. Se
+     parte entre las dos palabras y la capitular se queda con la primera, que
+     es donde tiene que estar. */
+  .sobremi-titulo .dropcap-title {
+    white-space: normal;
+  }
+  /* Los dos renglones, juntos: son dos palabras de un saludo, no un párrafo. */
+  .sobremi-titulo .dropcap-rest {
+    line-height: 1.02;
+  }
+}
+
+/* ══ La tableta ═════════════════════════════════════════════════════════
+   El mismo dibujo que el teléfono —saludo y foto en una fila, texto debajo—,
+   pero con un palmo de alto de sobra. Los cuerpos de letra se miden en `svh`
+   y en una pantalla así tocan techo, así que dejan de crecer y lo que queda
+   es aire muerto entre el apartado y el bolso: trescientos puntos medidos en
+   una de 1024.
+   Ese sobrante se lo lleva el montón de fotos, que es lo que se quedaba
+   pequeño. La cuenta es la misma, solo que a un paso más largo. */
+@media (min-width: 600px) and (max-width: 900px) {
+  .sobremi-cabecera {
+    grid-template-columns:
+      minmax(0, 1fr)
+      min(42%, clamp(150px, 26svh, 330px));
+  }
 }
 
 /* ══ Pantallas bajas ════════════════════════════════════════════════════
