@@ -234,7 +234,7 @@ export default function Header() {
               borderRadius: "999px",
               border: "1px solid var(--foreground)",
               position: "relative",
-              transition: "border-color 0.2s",
+              transition: "border-color 0.2s var(--curva-respuesta)",
               display: "flex",
               alignItems: "center",
             }}>
@@ -260,16 +260,27 @@ export default function Header() {
                   <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
                 </svg>
               </span>
-              {/* sliding dot */}
+              {/* LA BOLITA QUE CORRE DE UN LADO A OTRO.
+                  Se mueve con `transform` y no cambiando `left`, que es lo
+                  que hacía antes. Mover `left` obliga al navegador a
+                  recolocar la pieza en cada fotograma; `transform` lo resuelve
+                  la tarjeta gráfica y va fino hasta en un teléfono viejo.
+
+                  Y la curva tiene una pizca de pasada de frenada al final.
+                  Es la única pieza de toda la interfaz que imita un objeto con
+                  mecanismo, y ese rebase mínimo es lo que la hace sonar a
+                  interruptor en vez de a caja que se desliza. En el resto del
+                  sitio sería un gracioso de más: ver globals.css. */}
               <div className="theme-toggle-dot" style={{
                 position: "absolute",
                 top: "4px",
-                left: theme === "dark" ? "32px" : "4px",
+                left: "4px",
+                transform: theme === "dark" ? "translateX(28px)" : "translateX(0)",
                 width: "20px", height: "20px",
                 borderRadius: "50%",
                 border: "1px solid var(--foreground)",
                 background: "var(--background)",
-                transition: "left 0.2s",
+                transition: "transform 0.26s var(--curva-chasquido)",
                 zIndex: 1,
               }} />
             </div>
@@ -301,7 +312,7 @@ export default function Header() {
               fontSize: "13px",
               color: lang === "es" ? "var(--foreground)" : "var(--muted)",
               fontWeight: lang === "es" ? 500 : 400,
-              transition: "color 0.2s",
+              transition: "color 0.2s var(--curva-respuesta)",
             }}
           >
             <Giro>ES</Giro>
@@ -318,7 +329,7 @@ export default function Header() {
               fontSize: "13px",
               color: lang === "en" ? "var(--foreground)" : "var(--muted)",
               fontWeight: lang === "en" ? 500 : 400,
-              transition: "color 0.2s",
+              transition: "color 0.2s var(--curva-respuesta)",
             }}
           >
             <Giro>EN</Giro>

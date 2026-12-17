@@ -73,7 +73,7 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: background 0.16s, color 0.16s, transform 0.16s;
+  transition: background 0.16s var(--curva-respuesta), color 0.16s var(--curva-respuesta), transform 0.16s var(--curva-respuesta);
 }
 .mf-celda svg { width: 19px; height: 19px; }
 .mf-celda:active { transform: scale(0.92); }
@@ -205,7 +205,7 @@
   background: var(--background);
   color: var(--foreground);
   cursor: pointer;
-  transition: transform 0.16s, background 0.16s, color 0.16s;
+  transition: transform 0.16s var(--curva-respuesta), background 0.16s var(--curva-respuesta), color 0.16s var(--curva-respuesta);
 }
 .mf-burbuja:hover { transform: translateX(-4px); }
 .mf-burbuja:active { transform: scale(0.96); }
@@ -283,7 +283,7 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, transform 0.16s;
+  transition: background 0.15s var(--curva-respuesta), color 0.15s var(--curva-respuesta), transform 0.16s var(--curva-respuesta);
 }
 .mf-arriba svg { width: 17px; height: 17px; }
 .mf-arriba:hover { background: var(--foreground); color: var(--background); }
@@ -465,7 +465,7 @@
     bottom: calc(100% + 10px);
     width: 44px;
     height: 44px;
-    transition: opacity 0.2s, transform 0.16s;
+    transition: opacity 0.2s var(--curva-respuesta), transform 0.16s var(--curva-respuesta);
   }
   /* Y se aparta mientras la lámina está puesta: ahí se está eligiendo a dónde
      ir, no desde dónde volver. También durante la retirada —de ahí el

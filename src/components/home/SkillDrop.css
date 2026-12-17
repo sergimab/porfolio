@@ -78,7 +78,7 @@
   font-family: inherit;
   font-size: 13px;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s;
+  transition: background 0.2s var(--curva-respuesta), color 0.2s var(--curva-respuesta);
 }
 .skill-cambio svg {
   width: 21px;
@@ -91,7 +91,7 @@
   overflow: hidden;
   white-space: nowrap;
   opacity: 0;
-  transition: max-width 0.25s, margin-left 0.25s, opacity 0.2s;
+  transition: max-width 0.25s var(--curva-respuesta), margin-left 0.25s var(--curva-respuesta), opacity 0.2s var(--curva-respuesta);
 }
 .skill-cambio:hover,
 .skill-cambio:focus-visible {
@@ -161,7 +161,7 @@
   font-size: 15px;
   text-align: left;
   cursor: pointer;
-  transition: background 0.18s, color 0.18s;
+  transition: background 0.18s var(--curva-respuesta), color 0.18s var(--curva-respuesta);
 }
 /* Los hilos son los de la cuadrícula: cada casilla los pinta por arriba y, la
    de la derecha, también por la izquierda. La primera fila no lleva el de
@@ -200,7 +200,7 @@
    que un menú entero en reposo no gasta un solo fotograma. */
 .skill-lista .mesh-gradient {
   opacity: 0;
-  transition: opacity 0.22s ease;
+  transition: opacity 0.22s var(--curva-respuesta);
 }
 .skill-lista button:hover .mesh-gradient,
 .skill-lista button:focus-visible .mesh-gradient,
@@ -384,7 +384,7 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: transform 0.16s;
+  transition: transform 0.16s var(--curva-respuesta);
 }
 /* Un pelín hacia dentro. Matemáticamente estaba centrada, pero a la izquierda
    tiene el filo curvo de la cápsula y a la derecha el de la pestaña, que cierra
@@ -484,7 +484,19 @@
   color: var(--foreground);
   text-decoration: none;
   overflow: hidden;
-  transition: max-width 0.35s cubic-bezier(0.22, 0.7, 0.2, 1), background 0.2s, color 0.2s;
+  /* EL COLOR VA CON EL ANCHO Y NO POR SU CUENTA. El ancho ya tenía su curva y
+     el fondo y la letra se quedaron sin ninguna, así que la pastilla se abría
+     con un ritmo mientras se invertía de color con otro, las dos cosas a la
+     vez y sin cuadrar. Ahora las tres comparten curva.
+
+     Y ESTA REGLA ES LA DE CERRAR, no la de abrir: la que manda al retirar el
+     cursor es la de reposo, y la de encima solo vale mientras estás ahí.
+     Cerrar es más largo a propósito, porque recogerse al mismo paso que se
+     abre parece un portazo cada vez que pasas de largo. */
+  transition:
+    max-width 0.42s var(--curva-vuelta),
+    background 0.3s var(--curva-vuelta),
+    color 0.3s var(--curva-vuelta);
 }
 /* Se abre al pasar por encima Y AL LLEGAR CON EL TABULADOR. Lo segundo no es un
    extra: sin ello, quien navegue con teclado se encuentra un disco que anuncia
@@ -499,6 +511,11 @@
     max-width: 320px;
     background: var(--foreground);
     color: var(--background);
+    /* Abrir es más corto que cerrar. Ver la regla de reposo, arriba. */
+    transition:
+      max-width 0.32s var(--curva-respuesta),
+      background 0.18s var(--curva-respuesta),
+      color 0.18s var(--curva-respuesta);
   }
 }
 /* El foco del teclado abre igual, y este sí vale en cualquier aparato: si se
@@ -507,6 +524,10 @@
   max-width: 320px;
   background: var(--foreground);
   color: var(--background);
+  transition:
+    max-width 0.32s var(--curva-respuesta),
+    background 0.18s var(--curva-respuesta),
+    color 0.18s var(--curva-respuesta);
 }
 /* Con el menú abierto, el disco se queda en tinta: marca cuál de los dos ha
    abierto lo que se está viendo. */
@@ -618,7 +639,7 @@
   border-radius: var(--r-caja);
   color: var(--foreground);
   text-decoration: none;
-  transition: background 0.2s, color 0.2s;
+  transition: background 0.2s var(--curva-respuesta), color 0.2s var(--curva-respuesta);
 }
 /* Al pasar por encima se da la vuelta —papel y tinta cambian de sitio—, que es
    como se comportan los demás botones del sitio. El icono y la etiqueta van con
@@ -781,7 +802,7 @@
   width: 100%; height: 100%;
   background: var(--background);
   text-decoration: none;
-  transition: background 0.15s;
+  transition: background 0.15s var(--curva-respuesta);
 }
 .panel-btn-pill {
   border: 1px solid var(--foreground);
@@ -798,7 +819,7 @@
   border: 1px solid var(--velo);
   border-radius: var(--r-pieza);
   padding: 10px 12px;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s var(--curva-respuesta);
 }
 /* El campo marca el foco con el filo, pero un filo de 1 px es poco para quien
    va con el tabulador: lleva además el aro del sistema. */
@@ -813,7 +834,7 @@ textarea.contact-input { resize: vertical; }
   position: relative; z-index: 6;
   font-size: 13px; font-weight: 500;
   color: var(--foreground);
-  transition: color 0.15s;
+  transition: color 0.15s var(--curva-respuesta);
 }
 .panel-btn:hover,
 .panel-btn:active,

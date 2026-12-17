@@ -87,7 +87,7 @@
   font-size: 14px;
   color: var(--foreground);
   text-align: left;
-  transition: background 0.14s;
+  transition: background 0.14s var(--curva-respuesta);
 }
 .mh-fila:hover { background: color-mix(in srgb, var(--foreground) 8%, transparent); }
 .mh-fila:active { background: color-mix(in srgb, var(--foreground) 14%, transparent); }

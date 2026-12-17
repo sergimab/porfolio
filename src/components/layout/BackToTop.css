@@ -17,12 +17,30 @@
   opacity: 0;
   transform: translateY(12px);
   pointer-events: none;
-  transition: opacity 0.2s, transform 0.2s, background 0.15s;
+  /* AQUÍ SE VEN LAS DOS CURVAS A LA VEZ, y por eso van separadas.
+
+     El aparecer y el desaparecer del botón los gobiernan reglas distintas:
+     esta es la de escondido, así que es la del ADIÓS, y la de abajo la de la
+     llegada. Irse puede arrancar despacio y acelerar, porque nadie está
+     esperando a que un botón termine de desaparecer. Llegar no: el botón
+     aparece porque has bajado, y si tarda en arrancar llega cuando ya no
+     mirabas.
+
+     El fondo es otra cosa y por eso lleva la suya. Ese no aparece ni
+     desaparece: contesta al cursor, en los dos sentidos. */
+  transition:
+    opacity 0.2s var(--curva-salida),
+    transform 0.2s var(--curva-salida),
+    background 0.15s var(--curva-respuesta);
 }
 .back-to-top-btn[data-show="true"] {
   opacity: 1;
   transform: translateY(0);
   pointer-events: auto;
+  transition:
+    opacity 0.24s var(--curva-respuesta),
+    transform 0.24s var(--curva-respuesta),
+    background 0.15s var(--curva-respuesta);
 }
 .back-to-top-btn svg {
   color: var(--foreground);

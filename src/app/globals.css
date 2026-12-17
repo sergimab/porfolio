@@ -41,6 +41,37 @@
   --r-caja: 16px;
   --r-pastilla: 999px;
 
+  /* ── LAS CURVAS ────────────────────────────────────────────────────────────
+     CÓMO REPARTE EL TIEMPO UNA ANIMACIÓN, que es la mitad de lo que se siente
+     al usar esto. La otra mitad es cuánto dura, y esa va en cada sitio.
+
+     La regla es una y se aplica sola casi siempre. Lo que CONTESTA a algo que
+     acabas de hacer —pulsar, pasar el cursor, abrir— sale a toda velocidad y
+     frena al llegar. Cuando la animación empieza, tú ya has hecho tu parte,
+     así que lo que importa son los primeros fotogramas: son los que dicen que
+     se te ha oído. Arrancando despacio se lee como lentitud aunque dure
+     exactamente lo mismo. Y lo que SE VA hace lo contrario, porque nadie está
+     esperando a que termine.
+
+     Estaban sin declarar en ochenta y nueve sitios, y sin declarar el
+     navegador pone la suya, que tiene arranque lento: justo lo que no quieres
+     en un botón.
+
+     Van aquí y no escritas a mano en cada regla porque lo que las hace valer
+     es que sean las mismas en todas partes. */
+
+  /* Lo que contesta. El de diario. */
+  --curva-respuesta: cubic-bezier(0.22, 0.7, 0.2, 1);
+  /* Lo que se recoge al retirarte. Vale la misma forma, pero la salida se
+     hace algo más larga allí donde se use: volver no tiene prisa, y
+     recogiéndose al mismo paso que se abre parece que te da un portazo. */
+  --curva-vuelta: cubic-bezier(0.33, 0, 0.5, 1);
+  /* Lo que se va del todo y no vuelve. Arranca despacio y se acelera. */
+  --curva-salida: cubic-bezier(0.5, 0, 0.9, 0.4);
+  /* Con una pasada de frenada al final, para lo que imita un objeto con
+     mecanismo. Hoy solo lo usa la bolita del interruptor de tema. */
+  --curva-chasquido: cubic-bezier(0.34, 1.42, 0.64, 1);
+
   /* ── EL ANCHO ──────────────────────────────────────────────────────────────
      Hasta dónde llega el contenido, y UN SOLO SITIO donde decirlo. Estaba
      escrito a mano en seis reglas, siempre 1024 y su pareja de 1072 —los mismos

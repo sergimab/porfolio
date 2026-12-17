@@ -483,9 +483,9 @@
   letter-spacing: 0.01em;
   cursor: pointer;
   text-decoration: none;
-  transition: background 0.18s, color 0.18s, transform 0.18s;
+  transition: background 0.18s var(--curva-respuesta), color 0.18s var(--curva-respuesta), transform 0.18s var(--curva-respuesta);
 }
-.sm-boton svg { width: 17px; height: 17px; transition: transform 0.18s; }
+.sm-boton svg { width: 17px; height: 17px; transition: transform 0.18s var(--curva-respuesta); }
 .sm-boton:hover { background: var(--foreground); color: var(--background); }
 .sm-boton:hover svg { transform: translateX(3px); }
 .sm-boton:focus-visible { outline: var(--foco); outline-offset: var(--foco-hueco); }
