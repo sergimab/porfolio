@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apuntarAlVaiven } from "@/components/sobre-mi/vaiven";
 import "./CartaPase.css";
 
@@ -32,6 +32,23 @@ export type Tarjeta = {
   contenido: React.ReactNode;
 };
 
+// CUÁNDO NO HAY PASE Y LA CARTA SE LEE ENTERA, una cosa debajo de otra.
+//
+// Por un lado, quien pide menos movimiento. El pase es movimiento por
+// definición, y apagarle la transición no lo arregla: lo que molesta es que
+// la página se quede quieta mientras la rueda gira.
+//
+// Y POR OTRO, LA PANTALLA EN LA QUE NO CABE UNA TARJETA. El pase da una
+// pantalla a cada apartado, y eso solo vale si la pantalla da para uno:
+// debajo de los 620 puntos de alto —y en estrecho, que es donde la
+// presentación se queda puesta arriba y se paga en cada apartado— el
+// apartado más largo ya no entra, y lo que sobraba se cortaba por abajo
+// empezando por las rayas del pase. Medido: en 667 cabe con un punto de
+// margen y en 568 se salen ochenta. Ahí no es un pase recortado, es la
+// carta de toda la vida, que se lee bajando.
+const SIN_PASE =
+  "(prefers-reduced-motion: reduce), (max-width: 900px) and (max-height: 620px)";
+
 export default function CartaPase({
   tarjetas,
   cabecera,
@@ -48,16 +65,24 @@ export default function CartaPase({
   const escena = useRef<HTMLDivElement>(null);
   const total = tarjetas.length;
 
+  // SI HAY PASE O NO, PREGUNTADO Y NO SUPUESTO. Se mira aquí y no dentro del
+  // montaje de ahí abajo porque la respuesta cambia sin recargar: basta con
+  // girar el teléfono —en apaisado la pantalla se queda en nada de alto— o
+  // con cambiar la preferencia de movimiento. Preguntándolo una sola vez, el
+  // pase se quedaba puesto en una pantalla donde ya no cabe.
+  const [hayPase, setHayPase] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(SIN_PASE);
+    const mirar = () => setHayPase(!mq.matches);
+    mirar();
+    mq.addEventListener("change", mirar);
+    return () => mq.removeEventListener("change", mirar);
+  }, []);
+
   useEffect(() => {
     const p = pista.current;
     const e = escena.current;
-    if (!p || !e) return;
-
-    // Quien pide menos movimiento se queda con la carta entera a la vista,
-    // una cosa debajo de otra. El pase es movimiento por definición, y
-    // apagarle la transición no lo arregla: lo que molesta es que la página
-    // se quede quieta mientras la rueda gira.
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!p || !e || !hayPase) return;
 
     p.dataset.pase = "si";
 
@@ -167,8 +192,17 @@ export default function CartaPase({
       window.removeEventListener("resize", remedir);
       ojo.disconnect();
       baja();
+      // Y SE DESHACE LO QUE SE PUSO. Esto no es solo limpieza de salida: si
+      // la pantalla se queda sin alto —girando el teléfono— hay que volver
+      // a la carta entera, y con la marca del pase puesta y las tarjetas
+      // con su estado escrito, la rama de «sin pase» no manda.
+      delete p.dataset.pase;
+      delete e.dataset.tarjeta;
+      delete e.dataset.fin;
+      for (const t of fichas) delete t.dataset.estado;
+      marco?.style.removeProperty("--cp-alto");
     };
-  }, [total]);
+  }, [total, hayPase]);
 
   return (
     <div

@@ -27,13 +27,10 @@
   .mas-sobre-mi { padding-left: 100px; padding-right: 100px; }
 }
 
-/* En estrecho la foto deja de flotar y se pone encima del texto, a todo el
-   ancho de la caja: con 375 px de pantalla, una foto al 46 % y el texto
-   rodeándola en la mitad que queda daría renglones de cuatro palabras. */
-@media (max-width: 700px) {
-  .mas-sobre-mi .sobremi-foto {
-    float: none;
-    width: 100%;
-    margin: 0 0 20px;
-  }
-}
+/* Aquí había un apaño de cuando la foto FLOTABA y el texto la rodeaba: en
+   estrecho se le quitaba el flote, se le daba todo el ancho y veinte puntos
+   por debajo. De eso ya no queda nada —la foto es el montón de retratos y
+   vive en una casilla de la cabecera, que es la misma en las dos páginas—,
+   pero la regla seguía puesta y los veinte puntos se los cobraba igual: esta
+   página iba veinte más apretada que «Sobre mí» sin razón, y en un teléfono
+   bajo eso era justo lo que hacía que las rayas del pase no cupieran. */
