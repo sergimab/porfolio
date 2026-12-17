@@ -72,10 +72,12 @@
      distintos. */
   justify-self: start;
   align-self: center;
-  /* La proporción del archivo, ni un pelo más ni menos: 975 × 1200. Con un
-     4:5 redondeado se recortaba una franja de la cara por arriba o por abajo
-     según el retrato. */
-  aspect-ratio: 975 / 1200;
+  /* CUADRADA, Y EL ARCHIVO TAMBIÉN. Había dos proporciones escritas aquí, la
+     del archivo de entonces —975 × 1200— y esta, que al ir después era la que
+     mandaba; la primera no pintaba nada. Ahora los retratos vienen cuadrados
+     recortados a lo que ocupan, así que lo que dice la caja y lo que trae el
+     archivo son lo mismo y no hay nada que recortar. */
+  aspect-ratio: 1 / 1;
   position: relative;
   border-radius: var(--r-caja);
   /* Suelo de recorte. Las figuras se salen por arriba y por los lados a la
@@ -91,8 +93,6 @@
   mask-repeat: no-repeat;
   mask-size: 300% 300%;
   mask-position: center bottom;
-  aspect-ratio: 1 / 1;
-
 }
 .sobremi-capa {
   position: absolute;
