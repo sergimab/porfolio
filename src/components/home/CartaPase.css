@@ -106,13 +106,24 @@
    en vez de dejarlo flotando alrededor. */
 .cp-escena:has(.cp-cabecera) {
   --cp-aire: clamp(10px, 1.95svh, 24px);
-  /* Y EL SOBRANTE, TODO ENTRE LA CARTA Y EL BOLSO. Repartido en tres por
-     igual, la mejor franja de blanco quedaba por encima de la cabecera y
-     por debajo del bolso, donde no separa nada, mientras las cosas que sí
-     tenían que distinguirse —el último renglón de la carta y el montón de
-     trastos— se tocaban. La escena ya viene con su aire por arriba (la
-     barra) y por abajo (el menú), así que aquí no hace falta más. */
+  /* Y EL SOBRANTE, MITAD Y MITAD ENTRE LA CARTA Y EL BOLSO Y POR DEBAJO DEL
+     BOLSO. Repartido en tres por igual también entraba blanco por encima de
+     la cabecera, que es donde menos falta hace: ahí arriba ya separa la
+     barra. Todo entre la carta y el bolso tampoco: desde que cada apartado
+     mide lo suyo, el más corto le pasaba ciento cincuenta puntos enteros a
+     esa franja y el hueco cantaba más que lo que separaba. Partido en dos,
+     el bolso sube la mitad de lo que encoge la carta —con la misma curva,
+     porque va detrás en la misma columna— y el resto cae contra el filo de
+     abajo, que es donde un blanco no se lee como un agujero. */
   justify-content: space-between;
+}
+/* El tercero en discordia: un renglón de alto cero al final de la columna.
+   Es lo que parte el sobrante en dos, porque «space-between» reparte por
+   huecos y con dos cosas solo hay uno. */
+.cp-escena:has(.cp-cabecera)::after {
+  content: "";
+  flex: none;
+  height: 0;
 }
 .cp-escena:has(.cp-cabecera) .cp-cabecera {
   padding-bottom: var(--cp-aire);
