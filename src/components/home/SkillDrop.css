@@ -384,7 +384,7 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: transform 0.16s var(--curva-respuesta);
+  transition: transform 0.18s var(--curva-respuesta);
 }
 /* Un pelín hacia dentro. Matemáticamente estaba centrada, pero a la izquierda
    tiene el filo curvo de la cápsula y a la derecha el de la pestaña, que cierra
@@ -393,7 +393,7 @@
 /* El aumento del aspa se fue: al pasar por encima ahora asoma la pestaña, y
    las dos cosas a la vez eran demasiado para un gesto tan pequeño. El apretón
    se queda, que es la respuesta al clic y no se pisa con lo otro. */
-.dz-quitar:active { transform: scale(0.9); }
+.dz-quitar:active { transform: scale(0.9); transition: transform 0.09s var(--curva-respuesta); }
 .dz-quitar:focus-visible { outline: var(--foco); outline-offset: 2px; }
 
 .panel-muted { font-size: 13px; color: var(--muted); }
@@ -530,10 +530,20 @@
     color 0.18s var(--curva-respuesta);
 }
 /* Con el menú abierto, el disco se queda en tinta: marca cuál de los dos ha
-   abierto lo que se está viendo. */
+   abierto lo que se está viendo.
+
+   Y LLEVA SU PROPIO TIEMPO, porque en un teléfono esta regla es la única que
+   contesta. Allí no hay «pasar por encima» —la de hover ni siquiera existe,
+   que va dentro de una pregunta por el tipo de puntero—, así que al tocar el
+   disco lo único que se enciende es esto. Sin tiempo propio heredaba el de
+   reposo, que es el de CERRAR: medio segundo largo y blando para una cosa
+   que acabas de tocar con el dedo. */
 .contacto-atajo[aria-expanded="true"] {
   background: var(--foreground);
   color: var(--background);
+  transition:
+    background 0.18s var(--curva-respuesta),
+    color 0.18s var(--curva-respuesta);
 }
 .contacto-atajo-icono {
   flex: 0 0 auto;

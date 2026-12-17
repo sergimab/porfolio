@@ -73,10 +73,15 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: background 0.16s var(--curva-respuesta), color 0.16s var(--curva-respuesta), transform 0.16s var(--curva-respuesta);
+  transition: background 0.16s var(--curva-respuesta), color 0.16s var(--curva-respuesta), transform 0.18s var(--curva-respuesta);
 }
 .mf-celda svg { width: 19px; height: 19px; }
-.mf-celda:active { transform: scale(0.92); }
+/* APRETAR ES MÁS CORTO QUE SOLTAR, y las dos mitades viven en reglas
+   distintas: esta manda mientras el dedo está puesto y la de reposo manda al
+   levantarlo. Hundirse tiene que ser casi inmediato, porque es el acuse de
+   recibo del dedo; volver puede tomarse el doble, que es lo que lo hace
+   parecer un botón con muelle en vez de un parpadeo. */
+.mf-celda:active { transform: scale(0.92); transition: transform 0.09s var(--curva-respuesta); }
 
 /* NADA VA A MEDIA TINTA. Aquí hubo dos intentos de marcar el panel abierto:
    un fondo lleno y, luego, bajarle la opacidad a los demás. El segundo tenía
@@ -205,10 +210,10 @@
   background: var(--background);
   color: var(--foreground);
   cursor: pointer;
-  transition: transform 0.16s var(--curva-respuesta), background 0.16s var(--curva-respuesta), color 0.16s var(--curva-respuesta);
+  transition: transform 0.18s var(--curva-respuesta), background 0.16s var(--curva-respuesta), color 0.16s var(--curva-respuesta);
 }
 .mf-burbuja:hover { transform: translateX(-4px); }
-.mf-burbuja:active { transform: scale(0.96); }
+.mf-burbuja:active { transform: scale(0.96); transition: transform 0.09s var(--curva-respuesta); }
 
 .mf-esfera {
   position: relative;
@@ -283,11 +288,11 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: background 0.15s var(--curva-respuesta), color 0.15s var(--curva-respuesta), transform 0.16s var(--curva-respuesta);
+  transition: background 0.15s var(--curva-respuesta), color 0.15s var(--curva-respuesta), transform 0.18s var(--curva-respuesta);
 }
 .mf-arriba svg { width: 17px; height: 17px; }
 .mf-arriba:hover { background: var(--foreground); color: var(--background); }
-.mf-arriba:active { transform: scale(0.93); }
+.mf-arriba:active { transform: scale(0.93); transition: transform 0.09s var(--curva-respuesta); }
 
 /* ── El teléfono ──────────────────────────────────────────────────────────
    AQUÍ NO ES UNA COLUMNA EN LA ESQUINA, ES LA BARRA DE ABAJO DE UNA APP.
@@ -465,7 +470,7 @@
     bottom: calc(100% + 10px);
     width: 44px;
     height: 44px;
-    transition: opacity 0.2s var(--curva-respuesta), transform 0.16s var(--curva-respuesta);
+    transition: opacity 0.2s var(--curva-respuesta), transform 0.18s var(--curva-respuesta);
   }
   /* Y se aparta mientras la lámina está puesta: ahí se está eligiendo a dónde
      ir, no desde dónde volver. También durante la retirada —de ahí el
