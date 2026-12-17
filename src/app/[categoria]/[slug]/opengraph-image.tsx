@@ -47,9 +47,34 @@ export async function generateImageMetadata({
   ];
 }
 
-// El tipo de letra se pide por nombre y lo elige quien dibuja: aquí no hay hoja
-// de estilos. Lo que lleva la identidad es el papel, la portada y el centrado.
-const LETRA = "Helvetica, Arial, sans-serif";
+// La letra del sitio, leída del disco: aquí no hay hoja de estilos, y sin
+// dársela el dibujante pone la que lleva de serie y la negrita se queda en
+// nada. En TTF y no en woff2, que de woff2 no entiende. Ver la hermana en
+// app/opengraph-image.tsx.
+const LETRA = "Geist";
+
+function letras() {
+  const leer = (nombre: string) => readFileSync(join(process.cwd(), "public/fonts", nombre));
+  return [
+    { name: "Geist", data: leer("Geist-Regular.ttf"), weight: 400 as const, style: "normal" as const },
+    { name: "Geist", data: leer("Geist-Bold.ttf"), weight: 700 as const, style: "normal" as const },
+  ];
+}
+
+// LA FIRMA AL PIE, la misma que preside la tarjeta de la portada, aquí en
+// pequeño y firmando el proyecto. Las proporciones son las del original de
+// Figma: 444,75 × 172.
+const FIRMA_ANCHO = 200;
+const FIRMA_ALTO = Math.round((230 * 172) / 444.75);
+
+/** La firma pasada a PNG, por lo mismo que las portadas: el dibujante no
+ *  entiende de SVG. Al doble del tamaño al que se ve. */
+async function firmaEnPng() {
+  const svg = readFileSync(join(process.cwd(), "public/marca/firma.svg"));
+  const { default: sharp } = await import("sharp");
+  const png = await sharp(svg, { density: 400 }).resize(FIRMA_ANCHO * 2).png().toBuffer();
+  return `data:image/png;base64,${png.toString("base64")}`;
+}
 
 /** LA PORTADA DEL PROYECTO, LEÍDA DEL DISCO Y PASADA A PNG.
  *
@@ -62,7 +87,7 @@ const LETRA = "Helvetica, Arial, sans-serif";
  *  Así que se convierten al vuelo. Pasa una sola vez, al compilar: las tarjetas
  *  se dejan hechas y nadie vuelve a convertir nada al visitar la página.
  *
- *  A 500 de lado, que es el doble de los 250 a los que se ve: la tarjeta la
+ *  A 500 de lado, más del doble de los 230 a los que se ve: la tarjeta la
  *  mira gente con pantallas que pintan dos puntos por píxel.
  *
  *  Y si algo falla —un proyecto sin portada, un archivo que no está— se
@@ -92,6 +117,7 @@ export default async function TarjetaProyecto({
   const proyecto = buscarPorRuta(cat, slug);
   const categoria = CATEGORIAS.find((c) => c.id === cat);
   const portada = await empotrar(proyecto?.cover);
+  const firma = await firmaEnPng();
   const logo = readFileSync(join(process.cwd(), "public/marca/logo.svg"));
   const logoSrc = `data:image/svg+xml;base64,${logo.toString("base64")}`;
 
@@ -134,8 +160,8 @@ export default async function TarjetaProyecto({
             <img
               src={portada}
               alt=""
-              width={250}
-              height={250}
+              width={230}
+              height={230}
               style={{
                 objectFit: "cover",
                 borderRadius: 16,
@@ -150,7 +176,7 @@ export default async function TarjetaProyecto({
           {categoria && (
             <div
               style={{
-                marginTop: 30,
+                marginTop: 26,
                 fontSize: 21,
                 color: APAGADO,
                 // El espaciado de las versalitas se cae en los rótulos cortos:
@@ -175,14 +201,13 @@ export default async function TarjetaProyecto({
             {titulo}
           </div>
 
-          <div style={{ width: 150, height: 1, background: VELO, marginTop: 30 }} />
+          <div style={{ width: 150, height: 1, background: VELO, marginTop: 24 }} />
 
-          <div style={{ marginTop: 22, fontSize: 20, color: APAGADO, letterSpacing: "0.02em" }}>
-            Sergio Martín Barahona · Diseñador gráfico
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={firma} alt="" width={FIRMA_ANCHO} height={FIRMA_ALTO} style={{ marginTop: 18 }} />
         </div>
       </div>
     ),
-    size,
+    { ...size, fonts: letras() },
   );
 }

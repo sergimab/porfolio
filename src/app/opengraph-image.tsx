@@ -29,13 +29,62 @@ export const alt = "Sergio Martín Barahona, diseñador gráfico";
 // navegador: aquí no hay hoja de estilos ni variables de CSS que valgan.
 const PAPEL = "#F2EEE2";
 const TINTA = "#1C1A16";
-const APAGADO = "#6d6962";
+
+// LAS PROPORCIONES VIENEN DEL ORIGINAL DE FIGMA, que mide 600 de ancho: la
+// pastilla 527, la firma 444,75 × 172, y 24,7 de aire entre las dos. Aquí la
+// pastilla se lleva a 560 y todo lo demás se multiplica por lo mismo, así que
+// la composición es la de la mesa de trabajo, solo que mayor.
+//
+// 560 y no 630, que es lo que mide el recorte cuadrado: pegada a los bordes del
+// recorte la pastilla se vería ahogada. Con 560 quedan 35 de aire a cada lado
+// dentro del cuadrado, que es el mismo aire que tenía en la mesa de trabajo.
+const ESCALA = 560 / 527;
+const FIRMA_ANCHO = Math.round(444.75 * ESCALA);
+const FIRMA_ALTO = Math.round(172 * ESCALA);
+
+/** LA LETRA DEL SITIO, LEÍDA DEL DISCO.
+ *
+ *  Esto se dibuja fuera del navegador, donde no hay hoja de estilos ni letras
+ *  instaladas: si no se le da una, el dibujante pone la que lleva de serie y la
+ *  negrita se queda en nada —se pedía 700 y salía un texto normal—.
+ *
+ *  Así que van las dos de Geist, la misma del sitio, en TTF y no en woff2
+ *  porque el dibujante no entiende de woff2. Se quedan en public/fonts junto a
+ *  las demás, con su licencia al lado. */
+function letras() {
+  const leer = (nombre: string) => readFileSync(join(process.cwd(), "public/fonts", nombre));
+  return [
+    { name: "Geist", data: leer("Geist-Regular.ttf"), weight: 400 as const, style: "normal" as const },
+    { name: "Geist", data: leer("Geist-Bold.ttf"), weight: 700 as const, style: "normal" as const },
+  ];
+}
+
+/** LA FIRMA, PASADA A PNG ANTES DE ENTRAR EN LA TARJETA.
+ *
+ *  El original es un SVG —el nombre con el símbolo, tal cual salió de Figma—,
+ *  y quien dibuja estas tarjetas no entiende de SVG: puesto tal cual sale un
+ *  hueco donde tenía que estar la firma. Así que se convierte al vuelo, igual
+ *  que se hace con las portadas de los proyectos.
+ *
+ *  Al doble del tamaño al que se ve, que esto lo mira gente con pantallas que
+ *  pintan dos puntos por píxel.
+ *
+ *  Ojo con una cosa: el perfilado que separa la «Sergio» manuscrita del
+ *  «MARTÍN BARAHONA» de abajo va pintado del color del papel, no transparente.
+ *  La firma solo vale sobre papel. Sobre un fondo oscuro se vería el contorno
+ *  claro flotando alrededor de las letras. */
+async function firmaEnPng() {
+  const svg = readFileSync(join(process.cwd(), "public/marca/firma.svg"));
+  const { default: sharp } = await import("sharp");
+  const png = await sharp(svg, { density: 400 })
+    .resize(FIRMA_ANCHO * 2)
+    .png()
+    .toBuffer();
+  return `data:image/png;base64,${png.toString("base64")}`;
+}
 
 export default async function Portada() {
-  // El logo, leído del disco y empotrado. No se puede pedir por su ruta: esto
-  // se dibuja en el servidor, donde no hay un sitio desde el que pedirla.
-  const logo = readFileSync(join(process.cwd(), "public/marca/logo.svg"));
-  const logoSrc = `data:image/svg+xml;base64,${logo.toString("base64")}`;
+  const firma = await firmaEnPng();
 
   return new ImageResponse(
     (
@@ -50,55 +99,36 @@ export default async function Portada() {
           background: PAPEL,
           color: TINTA,
           padding: "60px",
-          // El tipo de letra no se puede traer de la hoja de estilos, así que se
-          // pide la familia por nombre y el que dibuja esto elige. Da igual: lo
-          // que lleva la identidad aquí es el logo y el papel, no la letra.
-          fontFamily: "Helvetica, Arial, sans-serif",
+          fontFamily: "Geist",
         }}
       >
-        {/* La zona segura: 560 de ancho, que es lo que cabe en el recorte
-            cuadrado de WhatsApp con un poco de margen. Nada se sale de aquí. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={firma} alt="" width={FIRMA_ANCHO} height={FIRMA_ALTO} />
+
+        {/* La pastilla: el mismo recuadro de la mesa de trabajo, con el oficio
+            arriba y las disciplinas debajo. Ocupa justo la zona segura. */}
         <div
           style={{
-            width: 560,
+            marginTop: Math.round(24.7 * ESCALA),
+            width: Math.round(527 * ESCALA),
+            height: Math.round(94.5 * ESCALA),
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            textAlign: "center",
+            justifyContent: "center",
+            border: `1px solid ${TINTA}`,
+            borderRadius: Math.round(14.5 * ESCALA),
           }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={logoSrc} alt="" width={124} height={124} />
-
-          {/* El nombre en dos líneas. De una sola no cabe en la zona segura sin
-              bajarlo a un cuerpo al que ya no se le da importancia. */}
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              marginTop: 34,
-              fontSize: 62,
-              fontWeight: 700,
-              letterSpacing: "-0.02em",
-              lineHeight: 1.08,
-            }}
-          >
-            <span>Sergio Martín</span>
-            <span>Barahona</span>
-          </div>
-
-          <div style={{ marginTop: 16, fontSize: 30, color: APAGADO, letterSpacing: "0.01em" }}>
+          <div style={{ fontSize: Math.round(22.4 * ESCALA), fontWeight: 700, letterSpacing: "-0.01em" }}>
             Diseñador gráfico
           </div>
-
-          <div style={{ width: 160, height: 1, background: "#d9d4c5", marginTop: 38 }} />
-
-          <div style={{ marginTop: 24, fontSize: 20, color: APAGADO, letterSpacing: "0.02em" }}>
-            Branding · Motion · UI/UX · 3D · Editorial · Fotografía
+          <div style={{ marginTop: Math.round(11 * ESCALA), fontSize: Math.round(15.4 * ESCALA), letterSpacing: "0.01em" }}>
+            Branding, Motion, UI/UX, 3D, Editorial, Fotografía
           </div>
         </div>
       </div>
     ),
-    size
+    { ...size, fonts: letras() }
   );
 }
