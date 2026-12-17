@@ -219,10 +219,14 @@
   /* EL CUERPO DEL SALUDO, EN UNA VARIABLE, porque no lo usa solo la letra: el
      tracking de ahí abajo se calcula a partir de él y tienen que ser el mismo
      número o se descompasan. */
-  /* El 9,4 sale de medir: el saludo más largo, capitular incluida, ocupa
-     diez veces y pico su propio cuerpo, así que a ese tanto por ciento del
-     ancho de la columna cabe de un renglón con un dedo de aire. */
-  --saludo-cuerpo: clamp(26px, 9.4cqw, 68px);
+  /* El 12 sale de medir: «Buenas tardes!» de un renglón, capitular incluida,
+     ocupa poco más de ocho veces su propio cuerpo, así que el techo de lo que
+     cabe sin partirse es el 12,3 % del ancho de la columna y esto pide 12,
+     que a 1440 son 59 y deja un dedo de aire. Antes ponía 9,4 y sobraban
+     setenta puntos de columna a la derecha sin usar. De un renglón no da
+     para más: pasar al titular de apartado, que mide 68, pedía partirlo en
+     dos y ahí el saludo pierde el golpe. */
+  --saludo-cuerpo: clamp(26px, 12cqw, 68px);
 }
 .sobremi-titulo .dropcap-title {
   /* AL MISMO CUERPO QUE LOS TÍTULOS DE LOS APARTADOS. Es el titular de su
@@ -473,7 +477,24 @@
     line-height: 1.45;
   }
 
-  .sobremi-titulo { min-height: 0; margin-bottom: 6px; }
+  /* Y MÁS GRANDE QUE LOS TITULARES DE ABAJO, que si no el saludo no se
+     distingue de ellos y es el que manda en la página. Lo que le permite
+     crecer es que estaba desaprovechando su hueco: medido en un teléfono de
+     390, la tinta de las dos palabras ocupaba 110 de los 154 que tiene la
+     columna, o sea cuarenta y cuatro puntos de aire a la derecha, y por
+     arriba otros ochenta, porque el saludo se apoya abajo y la foto es más
+     alta que él.
+
+     El 22 % de la columna es lo que cabe con holgura: a 110 de tinta por 26
+     de cuerpo, el tope real son 36 y esto pide 34. Así el saludo queda unos
+     seis puntos por encima del titular de apartado, que en ese mismo
+     teléfono mide 28, y el techo de 54 es para la tableta, donde la columna
+     daría de sí mucho más de lo que un saludo debe medir. */
+  .sobremi-titulo {
+    --saludo-cuerpo: clamp(30px, 22cqw, 54px);
+    min-height: 0;
+    margin-bottom: 6px;
+  }
   /* Y AQUÍ EL SALUDO SÍ SE PARTE EN DOS. En escritorio no, que ahí la columna
      le sobra y partido pierde el golpe; aquí la columna es la mitad de un
      teléfono y de un renglón solo no cabe sin dejar la foto en un sello. Se
