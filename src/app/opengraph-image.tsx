@@ -32,13 +32,22 @@ const TINTA = "#1C1A16";
 
 // LAS PROPORCIONES VIENEN DEL ORIGINAL DE FIGMA, que mide 600 de ancho: la
 // pastilla 527, la firma 444,75 × 172, y 24,7 de aire entre las dos. Aquí la
-// pastilla se lleva a 560 y todo lo demás se multiplica por lo mismo, así que
-// la composición es la de la mesa de trabajo, solo que mayor.
+// pastilla se lleva a 604 y todo lo demás se multiplica por lo mismo, así que
+// la composición es la de la mesa de trabajo, solo que mayor. Lo único que no
+// sigue esa regla son los dos cuerpos de texto de la pastilla, y ahí abajo está
+// contado por qué.
 //
-// 560 y no 630, que es lo que mide el recorte cuadrado: pegada a los bordes del
-// recorte la pastilla se vería ahogada. Con 560 quedan 35 de aire a cada lado
-// dentro del cuadrado, que es el mismo aire que tenía en la mesa de trabajo.
-const ESCALA = 560 / 527;
+// 604 y no 630, que es lo que mide el recorte cuadrado, para que a la pastilla
+// le queden 13 a cada lado y no vaya pegada al borde.
+//
+// MANDA EL MÓVIL, y por eso no son los 560 con los que empezó esto, que dejaban
+// mucho más aire. Una tarjeta llega al teléfono de dos maneras y la peor no es
+// la de WhatsApp: ahí el cuadrado sale a unos 246 puntos de ancho y se ve todo.
+// En LinkedIn, Twitter o Slack sale la apaisada entera a unos 343, y como la
+// composición vive en la franja central para sobrevivir al recorte, acaba
+// ocupando poco más de la mitad de ese ancho. El sitio donde la tarjeta se ve
+// más pequeña es justo donde se ve completa.
+const ESCALA = 604 / 527;
 const FIRMA_ANCHO = Math.round(444.75 * ESCALA);
 const FIRMA_ALTO = Math.round(172 * ESCALA);
 
@@ -105,8 +114,19 @@ export default async function Portada() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={firma} alt="" width={FIRMA_ANCHO} height={FIRMA_ALTO} />
 
-        {/* La pastilla: el mismo recuadro de la mesa de trabajo, con el oficio
-            arriba y las disciplinas debajo. Ocupa justo la zona segura. */}
+        {/* La pastilla, el mismo recuadro de la mesa de trabajo, con el oficio
+            arriba y las disciplinas debajo.
+
+            LOS DOS CUERPOS SON MAYORES QUE EN EL ORIGINAL —22,4 y 15,4 en la
+            mesa de trabajo, 26,5 y 19 aquí— y no por capricho. Con los de
+            Figma, en la tarjeta apaisada de LinkedIn vista en un móvil las
+            disciplinas se quedaban en 4,6 puntos de cuerpo: eso no se lee, se
+            convierte en una textura gris. Así salen a 6,3, y el oficio pasa de
+            6,9 a 8,6. En el cuadrado de WhatsApp, de 6 y 9,4 a 8,6 y 11,7.
+
+            Medido sobre una pantalla de 375 puntos de ancho, que es la de un
+            teléfono corriente. Si algún día se tocan estos dos números, la
+            prueba es esa y no la pantalla del ordenador, donde todo se lee. */}
         <div
           style={{
             marginTop: Math.round(24.7 * ESCALA),
@@ -120,10 +140,10 @@ export default async function Portada() {
             borderRadius: Math.round(14.5 * ESCALA),
           }}
         >
-          <div style={{ fontSize: Math.round(22.4 * ESCALA), fontWeight: 700, letterSpacing: "-0.01em" }}>
+          <div style={{ fontSize: Math.round(26.5 * ESCALA), fontWeight: 700, letterSpacing: "-0.01em" }}>
             Diseñador gráfico
           </div>
-          <div style={{ marginTop: Math.round(11 * ESCALA), fontSize: Math.round(15.4 * ESCALA), letterSpacing: "0.01em" }}>
+          <div style={{ marginTop: Math.round(11 * ESCALA), fontSize: Math.round(19 * ESCALA), letterSpacing: "0.01em" }}>
             Branding, Motion, UI/UX, 3D, Editorial, Fotografía
           </div>
         </div>
