@@ -210,7 +210,27 @@ uniform float uEdgeFade;
 
 uniform vec3  uTintColor;
 uniform vec4  uTintRect;
+uniform vec4  uTintRadio;
 uniform int   uHasTint;
+
+// LA ZONA DE TINTE, CON SUS ESQUINAS. Era un rectángulo a secas, y las cajas
+// que tiñen el fondo no lo son: la del encabezado de cada proyecto va redondeada
+// por abajo. El color llegaba hasta el vértice cuadrado y asomaba por fuera de
+// la curva del borde, como si la caja tuviera una sombra con otra forma.
+//
+// Esto es la distancia con signo a un rectángulo de esquinas redondeadas: por
+// dentro sale negativa, por fuera positiva. Cada esquina puede traer su propio
+// radio, que es lo que pide el caso —arriba recta y abajo curva—.
+//
+// El orden de uTintRadio es el de la fórmula, no el del CSS: x arriba derecha,
+// y abajo derecha, z arriba izquierda, w abajo izquierda. La conversión se hace
+// al leer el borde, en un solo sitio.
+float distanciaCajaRedonda(vec2 p, vec2 medio, vec4 radio) {
+  vec2 r = (p.x > 0.0) ? radio.xy : radio.zw;
+  float rr = (p.y > 0.0) ? r.x : r.y;
+  vec2 q = abs(p) - medio + rr;
+  return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - rr;
+}
 
 uniform int   uShapeType;
 const int SHAPE_SQUARE   = 0;
@@ -361,9 +381,10 @@ void main(){
     M *= fade;
   }
 
+  vec2 medioTinte = (uTintRect.zw - uTintRect.xy) * 0.5;
+  vec2 centroTinte = (uTintRect.xy + uTintRect.zw) * 0.5;
   bool inTint = uHasTint == 1 &&
-    gl_FragCoord.x >= uTintRect.x && gl_FragCoord.x <= uTintRect.z &&
-    gl_FragCoord.y >= uTintRect.y && gl_FragCoord.y <= uTintRect.w;
+    distanciaCajaRedonda(gl_FragCoord.xy - centroTinte, medioTinte, uTintRadio) <= 0.0;
   vec3 color = inTint ? uTintColor : uColor;
 
   vec3 srgbColor = mix(
@@ -377,6 +398,32 @@ void main(){
 `;
 
 const MAX_CLICKS = 10;
+
+/** LOS CUATRO RADIOS DEL BORDE DE UNA CAJA, en el orden que pide el shader:
+ *  arriba derecha, abajo derecha, arriba izquierda, abajo izquierda. El CSS los
+ *  da en otro orden, y de ahí la vuelta que da esto.
+ *
+ *  Del valor calculado se toma el primer número y se ignora el segundo, el de
+ *  las esquinas elípticas —«20px / 40px»—, que el shader no sabe dibujar y que
+ *  en este sitio no usa nadie. Los porcentajes salen ya resueltos a píxeles.
+ *
+ *  Y se recortan a la mitad del lado más corto, que es lo mismo que hace el
+ *  navegador: un radio mayor que eso no cabe, y sin recortarlo el dibujo se
+ *  deforma en vez de redondearse. */
+function radiosDelBorde(el: Element, ancho: number, alto: number): [number, number, number, number] {
+  const e = getComputedStyle(el);
+  const tope = Math.min(ancho, alto) / 2;
+  const num = (v: string) => {
+    const n = parseFloat(v);
+    return Number.isFinite(n) ? Math.max(0, Math.min(n, tope)) : 0;
+  };
+  return [
+    num(e.borderTopRightRadius),
+    num(e.borderBottomRightRadius),
+    num(e.borderTopLeftRadius),
+    num(e.borderBottomLeftRadius),
+  ];
+}
 
 const PixelBlast = ({
   variant = "square",
@@ -486,6 +533,7 @@ const PixelBlast = ({
         uEdgeFade: { value: edgeFade },
         uTintColor: { value: new THREE.Color(tintColor || color) },
         uTintRect: { value: new THREE.Vector4(-1, -1, -1, -1) },
+        uTintRadio: { value: new THREE.Vector4(0, 0, 0, 0) },
         uHasTint: { value: 0 },
       };
       const scene = new THREE.Scene();
@@ -633,6 +681,12 @@ const PixelBlast = ({
       let raf = 0;
       let lastFrame = 0;
       const minDelta = maxFps > 0 ? 1000 / maxFps : 0;
+      // La caja que tiñe, lo que medía la última vez y sus cuatro radios. Ver
+      // más abajo, donde se decide cuándo volver a mirárselos.
+      let cajaTinte: Element | null = null;
+      let anchoTinte = -1;
+      let altoTinte = -1;
+      let radioTinte: [number, number, number, number] = [0, 0, 0, 0];
       const animate = (now?: number) => {
         raf = requestAnimationFrame(animate);
         if (autoPauseOffscreen && !visibilityRef.current.visible) return;
@@ -677,6 +731,24 @@ const PixelBlast = ({
             const lienzo = renderer.domElement.getBoundingClientRect();
             const k = lienzo.width > 0 ? (renderer.domElement.clientWidth / lienzo.width) * pr : pr;
             uniforms.uTintRect.value.set(r.left * k, (vh - r.bottom) * k, r.right * k, (vh - r.top) * k);
+            // LAS ESQUINAS DE LA CAJA, para que el color no asome por fuera de
+            // la curva del borde. Se leen del propio elemento y no de un número
+            // escrito aquí, así cada caja que tiña trae las suyas.
+            //
+            // El radio se mide poco, no en cada fotograma: preguntar por el
+            // estilo calculado obliga al navegador a resolverlo, y esto corre
+            // sesenta veces por segundo. Solo cambia si cambia la caja o su
+            // tamaño, que es justo cuando se vuelve a mirar.
+            if (el !== cajaTinte || r.width !== anchoTinte || r.height !== altoTinte) {
+              cajaTinte = el;
+              anchoTinte = r.width;
+              altoTinte = r.height;
+              radioTinte = radiosDelBorde(el, r.width, r.height);
+            }
+            // En píxeles del lienzo, con la misma escala que el rectángulo.
+            uniforms.uTintRadio.value.set(
+              radioTinte[0] * k, radioTinte[1] * k, radioTinte[2] * k, radioTinte[3] * k,
+            );
             uniforms.uHasTint.value = 1;
           } else {
             uniforms.uHasTint.value = 0;
