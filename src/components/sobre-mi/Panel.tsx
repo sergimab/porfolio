@@ -215,13 +215,76 @@ const ADORNOS_PARED: { n: number; izq: number; alto: number; ancho: number; vuel
   { n: 5, izq: 86.8, alto: 96.3, ancho: 12.5, vueltas: -1.1 },
 ];
 
+// UNA PIEZA EN MOVIMIENTO DE LA PARED, QUE NO SE PIDE HASTA QUE HACE FALTA.
+//
+// Y esa es toda la razón de que exista en vez de un `<video autoplay>` a
+// secas, que es lo que había. En la pared hay OCHO, y la pared vive dentro de
+// un panel que al llegar a la portada ni siquiera está abierto: medido, se
+// descargaban los ocho de golpe, dos megas y medio de vídeos que nadie está
+// mirando, más de la mitad de todo lo que pesaba la portada. Y ocho vídeos
+// descodificando a la vez en un móvil son un ventilador y una batería.
+//
+// Aquí el archivo ni se pide —`preload` a «none» y sin `src`— hasta que la
+// pieza se acerca a la pantalla. Con el panel cerrado no se acerca nunca, así
+// que no cuesta nada; al abrirlo, el observador se entera solo.
+//
+// Es el mismo patrón que el de las piezas de la página de motion (ver
+// `proyectos/arte-del-miedo/Pieza.tsx`), y el margen de una pantalla por
+// delante sale de allí: medido en un móvil, menos que eso daba tiempo a ver
+// el hueco en negro bajando con el pulgar. Aquí no hace falta reservarle el
+// sitio como allí, porque el hueco lo da la caja de fuera con su `--sm-formato`
+// y no el archivo.
+function VideoDeLaPared({ src }: { src: string }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const [pedido, setPedido] = useState(false);
+
+  useEffect(() => {
+    const el = video.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        setPedido(true);
+        obs.disconnect();
+      },
+      { rootMargin: "100% 0px" }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  // El `play()` va en su propio efecto y DESPUÉS de poner el `src`: pedirlo en
+  // el mismo paso en que se monta la fuente es pedírselo a un vídeo que
+  // todavía no tiene nada que reproducir.
+  useEffect(() => {
+    if (!pedido) return;
+    video.current?.play().catch(() => {
+      // Si el navegador se niega —ahorro de datos, por ejemplo—, la pieza se
+      // queda en su primer fotograma. No hay nada que rescatar.
+    });
+  }, [pedido]);
+
+  return (
+    // eslint-disable-next-line jsx-a11y/media-has-caption
+    <video
+      ref={video}
+      src={pedido ? src : undefined}
+      muted
+      loop
+      playsInline
+      preload="none"
+      aria-hidden="true"
+    />
+  );
+}
+
 // LO QUE VA DENTRO DE UNA PIEZA, que es lo mismo la lleve un enlace o un
 // botón: un vídeo mudo, una rueda de fotos o una imagen.
 function Contenido({ pieza, titulo }: { pieza: Muro; titulo: string }) {
   // Mudo, en bucle y sin controles: en una pared esto es una imagen que se
   // mueve, no algo que se ponga y se quite. Y `playsInline` porque sin él iOS
   // lo abre a pantalla completa en cuanto arranca.
-  if (pieza.video) return <video src={pieza.video} muted loop autoPlay playsInline aria-hidden="true" />;
+  if (pieza.video) return <VideoDeLaPared src={pieza.video} />;
   if (pieza.bucle) return <BucleDeFotos fotos={pieza.bucle} titulo={titulo} />;
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={pieza.foto} alt={titulo} loading="lazy" />;
