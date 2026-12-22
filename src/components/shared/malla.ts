@@ -203,7 +203,13 @@ function compila(tipo: number, fuente: string): WebGLShader | null {
 function arranca(): boolean {
   if (arrancado) return gl !== null;
   arrancado = true;
-  lienzoGl = document.createElement("canvas");
+  // El lienzo se hace UNA vez y se reaprovecha: por aquí se vuelve a pasar
+  // cuando el navegador devuelve un contexto perdido, y creando otro lienzo se
+  // dejarían los oyentes de ahí abajo colgados del viejo.
+  if (!lienzoGl) {
+    lienzoGl = document.createElement("canvas");
+    vigilaElContexto(lienzoGl);
+  }
   gl =
     (lienzoGl.getContext("webgl", { antialias: false, depth: false, alpha: false }) as WebGLRenderingContext | null) ??
     (lienzoGl.getContext("experimental-webgl") as WebGLRenderingContext | null);
@@ -244,6 +250,50 @@ function arranca(): boolean {
     color: gl.getUniformLocation(prog, "uColor[0]"),
   };
   return true;
+}
+
+// ── CUANDO EL NAVEGADOR SE LLEVA EL CONTEXTO ───────────────────────────────
+//
+// Un contexto de WebGL no es para siempre. El navegador lo retira cuando le
+// hace falta la tarjeta gráfica para otra cosa, cuando la pestaña se queda
+// mucho rato detrás, al despertar el portátil, o si el proceso de la GPU se
+// reinicia. Avisa, y si nadie escucha el aviso no se devuelve nunca.
+//
+// Sin esto, lo que pasaba era lo peor posible y además mudo: el motor seguía
+// pintando contra un contexto muerto —que no se queja, simplemente no dibuja—
+// y volcaba el lienzo vacío en cada botón. Los degradados se quedaban NEGROS
+// hasta recargar, y como el icono del disco va pintado del color del cartón, a
+// modo de troquel, en las tarjetas de «qué puedo hacer por ti» desaparecía
+// también el icono y quedaba un agujero redondo.
+//
+// Ahora el aviso se escucha y se hacen tres cosas. Se suelta el contexto, se
+// BORRA el lienzo de cada botón —para que se vea el degradado de CSS que hay
+// debajo, que tiene los mismos colores aunque no se mueva— y se para el bucle,
+// que sin contexto solo gastaría. Al devolverlo, se vuelve a montar el
+// programa y se despierta a todos.
+function vigilaElContexto(lienzo: HTMLCanvasElement) {
+  lienzo.addEventListener("webglcontextlost", e => {
+    // Sin esto el navegador da el contexto por perdido del todo y no manda
+    // nunca el aviso de vuelta. Es el requisito de la propia API.
+    e.preventDefault();
+    gl = null;
+    sitios = null;
+    for (const inst of instancias) {
+      inst.pincel.clearRect(0, 0, inst.lienzo.width, inst.lienzo.height);
+      inst.quieto = false;
+      // El tamaño se olvida para que al volver se vuelva a medir y a dibujar
+      // entero, y no se dé por bueno el que tenía antes de desaparecer.
+      inst.ancho = 0;
+      inst.alto = 0;
+    }
+  });
+
+  lienzo.addEventListener("webglcontextrestored", () => {
+    arrancado = false;
+    if (!arranca()) return;
+    for (const inst of instancias) inst.quieto = false;
+    despierta();
+  });
 }
 
 // ── Colores ────────────────────────────────────────────────────────────────
@@ -294,6 +344,11 @@ const densidad = () => Math.min(typeof window === "undefined" ? 1 : window.devic
 
 function paso(ahora: number) {
   bucle = 0;
+  // Sin contexto no se sigue. Es el caso de arriba, el del contexto que se ha
+  // llevado el navegador: `pinta` diría que no una y otra vez, nadie se daría
+  // por quieto y el bucle se quedaría girando a sesenta por segundo sin
+  // dibujar nada. Lo vuelve a arrancar el aviso de vuelta.
+  if (!gl) return;
   const dt = Math.min((ahora - anterior) / 1000, 0.05);
   anterior = ahora;
 

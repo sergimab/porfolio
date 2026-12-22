@@ -596,6 +596,17 @@
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   overflow: hidden;
+  /* EL MISMO COLOR, EN CSS Y DEBAJO. El disco es un lienzo que pinta WebGL, y
+     un lienzo que no llega a pintarse es transparente: se veía el cartón, o
+     sea un agujero negro, y con él desaparecía el icono, que va pintado del
+     color del cartón a modo de troquel.
+     Los degradados de los botones ya tenían debajo su color de CSS por esto
+     mismo; este no, y era el único sitio donde la falta se leía como un fallo
+     y no como un botón apagado. Con los dos tonos que la tarjeta ya se pasa a
+     sí misma, así que no hay un tercer sitio donde apuntar el color.
+     No es el degradado de verdad —ese se retuerce, este solo va de una esquina
+     a la otra—, pero es su color, y el icono se lee. */
+  background: linear-gradient(145deg, var(--sm-tono-claro), var(--sm-tono));
 }
 /* La figura troquelada, en el centro y del color del cartón. */
 .sm-servicio-hueco {
