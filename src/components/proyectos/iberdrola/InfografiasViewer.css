@@ -55,7 +55,13 @@
 .igv {
   --igv-gap: 24px; /* lo usa también la línea que une botón e infografía */
   display: grid;
-  grid-template-columns: 320px 1fr;
+  /* `minmax(0, 1fr)` y no `1fr` a secas: el módulo mide 746 px de ancho fijo,
+     y una columna «1fr» nunca baja de lo que mide lo que lleva dentro. Entre
+     los 970 y los 1100 de ventana la columna se plantaba en esos 746, la
+     rejilla sumaba más de lo que había y la PÁGINA ENTERA se iba de ancho, con
+     su barra de desplazamiento horizontal. Con el mínimo en cero la columna sí
+     puede encoger y el `max-width: 100%` del módulo hace el resto. */
+  grid-template-columns: 320px minmax(0, 1fr);
   gap: var(--igv-gap);
   align-items: start;
 }

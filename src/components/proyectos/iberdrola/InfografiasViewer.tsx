@@ -102,6 +102,36 @@ function gobernarCarrusel(doc: Document) {
   return () => mo.disconnect();
 }
 
+/* ── VOLVER A MEDIR EL CARRUSEL ────────────────────────────────────────────
+   LOS CARRUSELES SE DAN SU PROPIA ALTURA, Y SE LA DAN DEMASIADO PRONTO.
+
+   Swiper, al arrancar, mide la diapositiva que toca y le pone ese alto a mano
+   al carrusel. El problema es cuándo: lo hace al cargar el guion, cuando las
+   ilustraciones todavía no han llegado y ocupan cero. En energías limpias la
+   diapositiva mide 369 y el carrusel se quedaba en los 313 que medía sin la
+   ilustración, así que las últimas líneas del texto se metían debajo del
+   paginador y la pieza se veía apretada y cortada.
+
+   No se arregla solo porque nada se lo pide: para Swiper no ha pasado nada,
+   la ventana no ha cambiado de tamaño. Avisarle de un «resize» tampoco vale,
+   porque comprueba la medida de la ventana y ve la de siempre. Hay que
+   pedírselo por su nombre, que es lo que hace esto.
+
+   Va DESDE FUERA y no módulo a módulo, por lo mismo que lo de los vídeos: cada
+   infografía es un entregable cerrado que se entregó tal cual, y el marco es
+   lo único de casa. */
+type ConSwiper = HTMLElement & {
+  swiper?: { update(): void; updateAutoHeight(velocidad: number): void };
+};
+function remedirCarruseles(doc: Document) {
+  for (const el of doc.querySelectorAll<ConSwiper>(".swiper")) {
+    el.swiper?.update();
+    // Sin transición: esto es una corrección de una medida mal tomada, no un
+    // cambio de diapositiva. Animarlo sería enseñar el error moviéndose.
+    el.swiper?.updateAutoHeight(0);
+  }
+}
+
 // Iframe del módulo activo: alto SIEMPRE ajustado al contenido mediante un
 // ResizeObserver dentro del documento, así nunca se corta por abajo.
 function ModuleFrame({ slug, lang, size }: { slug: string; lang: "es" | "en"; size: string }) {
@@ -184,8 +214,20 @@ function ModuleFrame({ slug, lang, size }: { slug: string; lang: "es" | "en"; si
       ro = new ResizeObserver(fit);
       ro.observe(doc.body);
       // Y cuando cambia el hueco —al estirar la ventana— se vuelve a decir.
+      // Si lo que ha cambiado es el ANCHO, además hay que remedir el carrusel:
+      // a otro ancho el texto se reparte en otras líneas y la diapositiva deja
+      // de medir lo que medía. El alto no cuenta, porque el alto lo movemos
+      // nosotros y preguntar por él aquí sería morderse la cola.
       roMarco?.disconnect();
-      roMarco = new ResizeObserver(fit);
+      let anchoAnterior = iframe.offsetWidth;
+      roMarco = new ResizeObserver(() => {
+        if (iframe.offsetWidth !== anchoAnterior) {
+          anchoAnterior = iframe.offsetWidth;
+          ajustarAncho(doc);
+          remedirCarruseles(doc);
+        }
+        fit();
+      });
       roMarco.observe(iframe);
       setCargando(false);
       // El carrusel se monta en cuanto el guion del módulo ha corrido. Un
@@ -196,6 +238,29 @@ function ModuleFrame({ slug, lang, size }: { slug: string; lang: "es" | "en"; si
       window.setTimeout(() => {
         soltarCarrusel = gobernarCarrusel(doc);
       }, 80);
+
+      // Y LA MEDIDA BUENA, CUANDO YA HAY TODO QUE MEDIR. La carga de la página
+      // no espera a las ilustraciones ni a las tipografías, que es justo lo que
+      // le da su alto a cada diapositiva. Así que se espera aquí a que lleguen
+      // y entonces se remide. Lo que falle también cuenta como llegado: una
+      // imagen rota ya no va a cambiar de tamaño.
+      const esperas: Promise<unknown>[] = [];
+      for (const img of doc.images) {
+        if (img.complete) continue;
+        esperas.push(
+          new Promise((listo) => {
+            img.addEventListener("load", listo, { once: true });
+            img.addEventListener("error", listo, { once: true });
+          }),
+        );
+      }
+      esperas.push(doc.fonts?.ready ?? Promise.resolve(null));
+      void Promise.all(esperas).then(() => {
+        // El marco puede haber cambiado de módulo mientras tanto.
+        if (iframe.contentDocument !== doc) return;
+        remedirCarruseles(doc);
+        fit();
+      });
     };
 
     iframe.addEventListener("load", attach);
