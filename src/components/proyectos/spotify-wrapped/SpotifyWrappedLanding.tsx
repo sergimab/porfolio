@@ -99,7 +99,7 @@ export default function SpotifyWrappedLanding() {
           })}
         </div>
 
-        <Recomendados ids={["m1", "m2"]} />
+        <Recomendados de="m3" />
       </div>
     </main>
   );

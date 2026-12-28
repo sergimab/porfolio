@@ -5,7 +5,7 @@ import DropcapTitle from "./DropcapTitle";
 import MeshGradient from "./MeshGradient";
 import Capitular from "./Capitular";
 import { useLang } from "./useLang";
-import { buscarProyecto, rutaDe } from "./proyectos";
+import { buscarProyecto, relacionados, rutaDe } from "./proyectos";
 import { paletaLegible, degradadoLegible, paletaClara, degradadoClaro, CAPSULE_DRIFT_SIZE, drift } from "./organico";
 import "./Recomendados.css";
 
@@ -51,22 +51,32 @@ function filaDeMuestra(n: number) {
 }
 
 export default function Recomendados({
+  de,
   ids,
   titulo = { es: "Proyectos recomendados", en: "Featured projects" },
   className,
   muestra,
 }: {
-  ids: string[];
+  /**
+   * El proyecto desde el que se recomienda. La lista se arma sola por
+   * cercanía —familia, categoría y el resto—, que es lo que hace que ninguna
+   * página se quede con una sola tarjeta ocupando el ancho entero. Ver
+   * `relacionados` en proyectos.ts.
+   */
+  de?: string;
+  /** La lista escrita a mano, para cuando no se recomienda desde un proyecto. */
+  ids?: string[];
   titulo?: { es: string; en: string };
   className?: string;
   /** Cuántas tarjetas genéricas y sin enlace, para el muestrario del sistema. */
   muestra?: number;
 }) {
   const lang = useLang();
+  const lista = de ? relacionados(de) : (ids ?? []);
   // Un id que no existe se cae de la lista en vez de tirar la página abajo.
   const proyectos = muestra
     ? filaDeMuestra(muestra)
-    : ids.map(buscarProyecto).filter((p): p is NonNullable<typeof p> => p !== null);
+    : lista.map(buscarProyecto).filter((p): p is NonNullable<typeof p> => p !== null);
   if (!proyectos.length) return null;
 
   const enFila = proyectos.length <= 3;

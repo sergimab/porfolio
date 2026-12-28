@@ -22,7 +22,7 @@ export default function UiuxLanding() {
       {/* Y de vuelta a la marca, que es de donde sale todo esto: la textura del
           escáner que llevan estas pantallas es la misma de los carteles. */}
       <section className="am-seccion">
-        <Recomendados ids={["b3"]} />
+        <Recomendados de="u3" />
       </section>
     </ArteMiedo>
   );

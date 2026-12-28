@@ -67,7 +67,7 @@ export default function IconografiaLanding() {
             fondo oscuro; la galería elige la variante según el tema activo. */}
         <IconosGaleria iconos={listarSvg("svg")} conBlanco={listarSvg("svg-oscuro")} />
 
-        <Recomendados ids={["i5", "i1", "i3"]} />
+        <Recomendados de="i4" />
       </div>
     </main>
   );

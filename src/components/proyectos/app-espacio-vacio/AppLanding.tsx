@@ -100,7 +100,7 @@ export default function AppLanding() {
             estrecha es la misma imagen recortada por el centro, donde está la
             construcción del isotipo. */}
         <hr className="ev-divisor" />
-        <Recomendados ids={["b1"]} />
+        <Recomendados de="u2" />
       </div>
     </main>
   );

@@ -59,7 +59,7 @@ export default function NewslettersLanding() {
           <PhoneMockup src="/proyectos/iberdrola/newsletters/nwl-20-08-es.html" title="Newsletter Iberdrola — verano" />
         </div>
 
-        <Recomendados ids={["i5", "i1", "i4"]} />
+        <Recomendados de="i3" />
       </div>
     </main>
   );

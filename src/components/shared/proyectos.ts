@@ -120,12 +120,33 @@ export type Proyecto = {
   cover?: string;
   resumen: string;
   resumenEn: string;
+  /**
+   * EL MISMO TRABAJO, VISTO DESDE OTRA DISCIPLINA. Varios proyectos del
+   * catálogo son en realidad uno solo partido en fichas: Espacio vacío es la
+   * campaña y la app, El Arte del Miedo es la identidad, la app y las piezas
+   * en movimiento, Elysium es el 3D, la web y el disco. Son fichas aparte
+   * porque cada una enseña una disciplina, pero quien termina de leer una
+   * quiere la de al lado antes que ninguna otra cosa.
+   *
+   * El parentesco se escribe a mano y no se deduce del `slug`: Elysium, la web
+   * de Elysium y Disco Elysium son la misma familia con tres direcciones
+   * distintas, y ningún parecido de texto habría dado con ello.
+   */
+  familia?: string;
+  /**
+   * Una ficha que existe en el catálogo pero cuya página todavía no está
+   * hecha: se abre en un «Próximamente». Sale en su categoría, pero no se
+   * recomienda al pie de otro proyecto, que sería mandar a alguien a una
+   * página vacía.
+   */
+  enObras?: boolean;
 };
 
 export const PROYECTOS: Record<string, Proyecto[]> = {
   motion: [
     {
       id: "m1",
+      familia: "yelmo",
       slug: "yelmo-cines",
       title: "Motion Yelmo Cines",
       titleEn: "Yelmo Cines motion",
@@ -137,6 +158,7 @@ export const PROYECTOS: Record<string, Proyecto[]> = {
     },
     {
       id: "m2",
+      familia: "arte-del-miedo",
       slug: "el-arte-del-miedo",
       title: "Motion El Arte del Miedo",
       titleEn: "The Art of Fear motion",
@@ -161,6 +183,7 @@ export const PROYECTOS: Record<string, Proyecto[]> = {
   branding: [
     {
       id: "b1",
+      familia: "espacio-vacio",
       slug: "espacio-vacio",
       title: "Espacio vacío",
       titleEn: "Empty space",
@@ -172,6 +195,7 @@ export const PROYECTOS: Record<string, Proyecto[]> = {
     },
     {
       id: "b2",
+      familia: "yelmo",
       slug: "yelmo-cines",
       title: "Rebranding Yelmo Cines",
       titleEn: "Yelmo Cines rebranding",
@@ -183,6 +207,7 @@ export const PROYECTOS: Record<string, Proyecto[]> = {
     },
     {
       id: "b3",
+      familia: "arte-del-miedo",
       slug: "el-arte-del-miedo",
       title: "El Arte del Miedo",
       titleEn: "The Art of Fear",
@@ -207,6 +232,7 @@ export const PROYECTOS: Record<string, Proyecto[]> = {
   fotografia: [
     {
       id: "f1",
+      familia: "tokio",
       slug: "afiche-orquesta-tokio",
       title: "Afiche Orquesta Tokio",
       titleEn: "Orquesta Tokio poster",
@@ -218,6 +244,7 @@ export const PROYECTOS: Record<string, Proyecto[]> = {
     },
     {
       id: "f2",
+      familia: "tokio",
       slug: "galeria-orquesta-tokio",
       title: "Galería Orquesta Tokio",
       titleEn: "Orquesta Tokio gallery",
@@ -231,6 +258,7 @@ export const PROYECTOS: Record<string, Proyecto[]> = {
   iberdrola: [
     {
       id: "i2",
+      enObras: true,
       slug: "sistema-de-diseno",
       title: "Sistema de diseño",
       titleEn: "Design system",
@@ -285,6 +313,7 @@ export const PROYECTOS: Record<string, Proyecto[]> = {
   uiux: [
     {
       id: "u1",
+      familia: "elysium",
       slug: "web-de-elysium",
       title: "Web de Elysium",
       titleEn: "Elysium website",
@@ -296,6 +325,7 @@ export const PROYECTOS: Record<string, Proyecto[]> = {
     },
     {
       id: "u2",
+      familia: "espacio-vacio",
       slug: "espacio-vacio",
       title: "App Espacio vacío",
       titleEn: "Empty space app",
@@ -307,6 +337,7 @@ export const PROYECTOS: Record<string, Proyecto[]> = {
     },
     {
       id: "u3",
+      familia: "arte-del-miedo",
       slug: "el-arte-del-miedo",
       title: "App El Arte del Miedo",
       titleEn: "The Art of Fear app",
@@ -325,6 +356,7 @@ export const PROYECTOS: Record<string, Proyecto[]> = {
   "3d": [
     {
       id: "d1",
+      familia: "elysium",
       slug: "elysium",
       title: "Elysium",
       titleEn: "Elysium",
@@ -349,6 +381,7 @@ export const PROYECTOS: Record<string, Proyecto[]> = {
   editorial: [
     {
       id: "e1",
+      familia: "elysium",
       slug: "disco-elysium",
       title: "Disco Elysium",
       titleEn: "Disco Elysium",
@@ -394,6 +427,52 @@ export function buscarPorRuta(
   const p = PROYECTOS[categoria]?.find((x) => x.slug === slug);
   if (!p) return null;
   return { ...p, categoria, hue: cat.hue, claro: cat.claro };
+}
+
+/* ── QUÉ SE RECOMIENDA AL PIE DE UN PROYECTO ───────────────────────────────
+   POR CERCANÍA, Y EN ESE ORDEN.
+
+   Antes cada página llevaba su lista escrita a mano, y se notaba: unas tenían
+   cuatro proyectos y otras uno solo, que además salía gigante porque una
+   tarjeta sola se reparte el ancho entero de la página. Y la lista no se
+   actualizaba al entrar un proyecto nuevo, porque había que acordarse de
+   dieciocho sitios.
+
+   El orden sale de lo cerca que está cada proyecto del que se acaba de leer:
+
+   1. LA FAMILIA. El mismo trabajo contado desde otra disciplina. Quien termina
+      la app de Espacio vacío quiere la campaña, no otra app cualquiera.
+   2. LA CATEGORÍA. Lo que se parece en oficio, que es por lo que alguien está
+      en esa parte del sitio.
+   3. EL RESTO, empezando por el siguiente del catálogo y dando la vuelta. No
+      es un relleno al azar: así cada página termina con una cola distinta en
+      vez de las dieciocho con los mismos tres de siempre.
+
+   El mínimo son cinco porque de cuatro en adelante las tarjetas dejan de
+   repartirse el ancho y pasan a la tira que se arrastra, que es lo que
+   convierte el pie en algo que se recorre. */
+export function relacionados(id: string, minimo = 5): string[] {
+  const todos: (Proyecto & { categoria: string })[] = [];
+  for (const cat of CATEGORIAS)
+    for (const p of PROYECTOS[cat.id] ?? []) todos.push({ ...p, categoria: cat.id });
+
+  const yo = todos.find((p) => p.id === id);
+  // Un id que no existe no tira la página: se devuelve lo que haya.
+  const sirve = (p: (typeof todos)[number]) => p.id !== id && !p.enObras;
+
+  const familia = yo?.familia ? todos.filter((p) => sirve(p) && p.familia === yo.familia) : [];
+  const categoria = yo ? todos.filter((p) => sirve(p) && p.categoria === yo.categoria) : [];
+
+  // La vuelta empieza justo detrás del proyecto actual.
+  const desde = yo ? todos.indexOf(yo) + 1 : 0;
+  const vuelta = todos.slice(desde).concat(todos.slice(0, desde)).filter(sirve);
+
+  const elegidos: string[] = [];
+  for (const p of [...familia, ...categoria, ...vuelta]) {
+    if (elegidos.length >= minimo) break;
+    if (!elegidos.includes(p.id)) elegidos.push(p.id);
+  }
+  return elegidos;
 }
 
 /** Todas las direcciones, para que Next las genere por adelantado y de paso

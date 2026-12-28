@@ -169,7 +169,7 @@ export default function DiscoElysiumLanding() {
           ))}
         </div>
 
-        <Recomendados ids={["d1", "u1"]} />
+        <Recomendados de="e1" />
       </div>
     </main>
   );

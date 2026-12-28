@@ -121,7 +121,7 @@ export default function MareasLanding() {
           })}
         </div>
 
-        <Recomendados ids={["d1"]} />
+        <Recomendados de="d2" />
       </div>
     </main>
   );

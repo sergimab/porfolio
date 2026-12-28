@@ -166,7 +166,7 @@ export default function MotionLanding() {
 
       {/* ── El pie ─────────────────────────────────────────────────────── */}
       <section className="am-seccion">
-        <Recomendados ids={["u3", "b3"]} />
+        <Recomendados de="m2" />
       </section>
     </ArteMiedo>
   );

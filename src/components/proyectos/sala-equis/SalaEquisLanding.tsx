@@ -146,7 +146,7 @@ export default function SalaEquisLanding() {
           </div>
         </section>
 
-        <Recomendados ids={["b1", "b2", "b3"]} />
+        <Recomendados de="b4" />
       </div>
     </main>
   );

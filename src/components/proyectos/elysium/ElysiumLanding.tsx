@@ -192,7 +192,7 @@ export default function ElysiumLanding() {
         {/* ── Fin del bloque: creación del avatar ─────────────────────── */}
 
         {/* Cierre: las otras dos páginas del universo Elysium. */}
-        <Recomendados ids={["e1", "u1"]} />
+        <Recomendados de="d1" />
       </div>
     </main>
   );

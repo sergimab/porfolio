@@ -58,6 +58,9 @@ export default function SistemaLanding() {
 
         <Muestrario />
 
+        {/* A MANO, Y AQUÍ SÍ. Esta página es la del propio porfolio, cuya ficha
+            está escondida del catálogo, así que no hay proyecto desde el que
+            medir cercanías. Los tres que van son los de su categoría. */}
         <Recomendados ids={["u2", "u3", "u1"]} />
       </div>
     </main>
