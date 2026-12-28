@@ -322,14 +322,21 @@
     padding-bottom: 12px;
     scroll-snap-type: x proximity;
   }
+  /* CON TOPE, Y NO UN 78 % A SECAS. La portada es cuadrada, así que el ancho
+     de la tarjeta es también su alto: en un teléfono ese 78 % son 267 px y
+     está bien, pero en el límite de los 700 se iba a 509 y la tarjeta ocupaba
+     la pantalla entera de alto. El tope la deja donde empiezan las de
+     escritorio, para que al cruzar los 700 no dé un salto. */
   .rec-fila .rec-card {
-    flex: 0 0 78%;
+    flex: 0 0 clamp(240px, 78%, 280px);
     scroll-snap-align: start;
   }
   .rec-tira .rec-card {
-    flex: 0 0 78%;
+    flex: 0 0 clamp(240px, 78%, 280px);
   }
-  .rec-img {
-    height: 190px;
-  }
+  /* AQUÍ HABÍA UN ALTO FIJO DE 190 PX, y sobraba desde que la portada pasó a
+     ser cuadrada por proporción. Con los dos puestos manda la proporción: el
+     cuadrado se quedaba en 190 de lado dentro de una tarjeta de 267 y los 77
+     que faltaban se veían como una banda gris pegada a la derecha de cada
+     foto. Sin alto, el cuadrado lo marca el ancho de la tarjeta. */
 }

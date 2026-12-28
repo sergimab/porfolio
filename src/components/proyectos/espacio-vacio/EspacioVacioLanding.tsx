@@ -106,13 +106,10 @@ export default function EspacioVacioLanding() {
         <hr className="ev-divisor" />
         <Mockups />
 
-        {/* El diseño de la app tiene página propia, en UI/UX: aquí va la marca,
-            allí el producto. Se pasa de una a otra con la misma franja que
-            enlaza las páginas de Elysium.
-            La versión estrecha es la MISMA imagen recortada por el centro, como
-            las de Elysium: a ancho de móvil, la franja entera se queda en 48 px
-            de alto y los dos aparatos no se distinguen. */}
-        <hr className="ev-divisor" />
+        {/* Sin filete delante: los recomendados traen el suyo, y los dos
+            juntos dejaban dos rayas con un palmo de nada entre medias. La app
+            es ahora la primera tarjeta de la tira, que era lo que aquella
+            franja hacía a mano. */}
         <Recomendados de="b1" />
       </div>
     </main>

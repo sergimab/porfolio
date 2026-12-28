@@ -96,10 +96,10 @@ export default function AppLanding() {
 
         <Apartados />
 
-        {/* Y de vuelta a la marca, que es de donde sale todo esto. La versión
-            estrecha es la misma imagen recortada por el centro, donde está la
-            construcción del isotipo. */}
-        <hr className="ev-divisor" />
+        {/* Sin filete delante: los recomendados traen el suyo, y los dos
+            juntos dejaban dos rayas con un palmo de nada entre medias. El
+            comentario que había aquí hablaba de una franja hacia la marca que
+            ya no existe. */}
         <Recomendados de="u2" />
       </div>
     </main>
