@@ -108,6 +108,10 @@ function ModuleFrame({ slug, lang, size }: { slug: string; lang: "es" | "en"; si
   const ref = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(600);
   const [cargando, setCargando] = useState(true);
+  // La dirección del módulo, en una sola variable: es a la vez lo que se le
+  // pide al marco y la vara de medir para saber si lo que hay dentro ya es
+  // este módulo o todavía el anterior.
+  const ruta = `/proyectos/iberdrola/infografias/${slug}/index_${lang === "en" ? "EN" : "ES"}.html`;
 
   // FUERA DE PANTALLA NO SE MUEVE NADA. La infografía está al final de una
   // página larga, y mientras se lee lo de arriba el navegador seguía
@@ -137,11 +141,18 @@ function ModuleFrame({ slug, lang, size }: { slug: string; lang: "es" | "en"; si
     );
     io.observe(iframe);
     return () => io.disconnect();
-  }, [slug, lang]);
+  }, [ruta]);
 
   useEffect(() => {
     const iframe = ref.current;
     if (!iframe) return;
+    // CADA MÓDULO QUE SE ELIGE ES UNA PÁGINA ENTERA que se carga de nuevo, así
+    // que se tapa el hueco hasta que esté. Se dice AQUÍ, en el mismo efecto
+    // que lo destapa, y no en uno aparte: en uno aparte corría después de
+    // este, y lo que ocurría es que el módulo terminaba de cargar, se destapaba
+    // y acto seguido se volvía a tapar para siempre. El marco se quedaba
+    // invisible y la infografía parecía no haber cargado.
+    setCargando(true);
     let ro: ResizeObserver | null = null;
     let roMarco: ResizeObserver | null = null;
     let soltarCarrusel: (() => void) | null = null;
@@ -159,6 +170,11 @@ function ModuleFrame({ slug, lang, size }: { slug: string; lang: "es" | "en"; si
     const attach = () => {
       const doc = iframe.contentDocument;
       if (!doc?.body) return;
+      // ¿ES YA EL MÓDULO NUEVO? Al cambiar de infografía, el marco tarda un
+      // momento en soltar la anterior, y durante ese momento aquí dentro
+      // todavía está la de antes. Medirla sería dar por buena una página que
+      // está a punto de desaparecer.
+      if (decodeURI(doc.location?.pathname ?? "") !== ruta) return;
       const fit = () => {
         ajustarAncho(doc);
         setHeight(doc.body.scrollHeight);
@@ -190,12 +206,7 @@ function ModuleFrame({ slug, lang, size }: { slug: string; lang: "es" | "en"; si
       roMarco?.disconnect();
       soltarCarrusel?.();
     };
-  }, [slug, lang]);
-
-  // Cada módulo que se elige es una página entera que se vuelve a cargar, así
-  // que el hueco se queda un momento en blanco. Decirlo es mejor que dejar un
-  // agujero: el blanco se lee como que algo ha fallado.
-  useEffect(() => setCargando(true), [slug, lang]);
+  }, [ruta]);
 
   return (
     /* El ancho de cada grupo lo lleva AHORA LA CAJA y no el marco: la que se
@@ -209,7 +220,7 @@ function ModuleFrame({ slug, lang, size }: { slug: string; lang: "es" | "en"; si
       <iframe
         ref={ref}
         className="igv-frame"
-        src={`/proyectos/iberdrola/infografias/${slug}/index_${lang === "en" ? "EN" : "ES"}.html`}
+        src={ruta}
         title={slug}
         scrolling="no"
         allow="autoplay" /* los módulos con vídeo no arrancan en móvil sin esto */

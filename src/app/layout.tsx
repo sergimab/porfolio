@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import HoverTrail from "@/components/effects/HoverTrail";
+import PiezasCargando from "@/components/effects/PiezasCargando";
 import PixelBlastBackground from "@/components/effects/PixelBlastBackground";
 import ScrollSuave from "@/components/effects/ScrollSuave";
 import VeloAbajo from "@/components/effects/VeloAbajo";
@@ -113,6 +114,7 @@ export default function RootLayout({
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <ScrollSuave />
+        <PiezasCargando />
         <PixelBlastBackground />
         {EFFECTS.hover === "beam" && <HoverTrail />}
         {/* EL VELO VA DENTRO Y NO FUERA. La página entera vive en esta caja,

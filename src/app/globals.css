@@ -200,6 +200,49 @@ body {
    pegan a la pantalla mientras se baja. Se marcan con data-sin-zoom. */
 body:has([data-sin-zoom]) { zoom: 1; --zoom: 1; }
 
+/* ── LO QUE TODAVÍA NO HA LLEGADO ─────────────────────────────────────────
+   UN HUECO VACÍO NO SE LEE COMO UNA ESPERA, SE LEE COMO UNA AVERÍA. Mientras
+   una imagen o un vídeo viajan, su caja está ahí pero no pinta nada, así que
+   se ve el fondo de la página a través: un agujero del tamaño exacto de la
+   pieza. Quien lo mira no sabe si falta algo o si algo se ha roto.
+
+   Lo que se pone debajo es una mancha del color del texto, muy floja, que
+   respira despacio. Ocupa justo el sitio de la pieza —es el fondo del propio
+   elemento, así que hereda su tamaño y sus esquinas sin decirle nada— y
+   desaparece sola en cuanto hay algo que enseñar.
+
+   SE QUITA CON UNA MARCA, `data-listo`, QUE PONE PiezasCargando.tsx cuando el
+   archivo termina de cargar o cuando falla. Es al revés de lo habitual a
+   propósito: así ninguna pieza puede quedarse sin esqueleto por un descuido, y
+   el día que el guion no corra lo peor que pasa es que la mancha se quede
+   debajo de una imagen, nunca que tape una.
+
+   LA MANCHA LA PONE LA PROPIA ANIMACIÓN, Y CON RETRASO. Fuera de ella el fondo
+   es transparente, así que una pieza que llega en menos de medio segundo no
+   enseña nada: ni un parpadeo gris en cada imagen de la caché. El esqueleto
+   aparece solo cuando la espera se nota, que es cuando sirve de algo.
+
+   Lo que respira es el color del fondo y no la opacidad, porque la opacidad se
+   llevaría por delante a la imagen al aparecer; el fondo solo toca a lo de
+   debajo. */
+@keyframes pieza-respira {
+  0%, 100% { background-color: color-mix(in srgb, var(--foreground) 4%, transparent); }
+  50%      { background-color: color-mix(in srgb, var(--foreground) 15%, transparent); }
+}
+img:not([data-listo]),
+video:not([data-listo]) {
+  animation: pieza-respira 2s ease-in-out 0.45s infinite;
+}
+/* Sin movimiento, la mancha sigue estando: quieta y de un tono medio. Lo que
+   sobra es el latido, no el aviso de que ahí falta algo por llegar. */
+@media (prefers-reduced-motion: reduce) {
+  img:not([data-listo]),
+  video:not([data-listo]) {
+    animation: none;
+    background-color: color-mix(in srgb, var(--foreground) 10%, transparent);
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

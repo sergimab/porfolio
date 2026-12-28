@@ -218,8 +218,10 @@
 .igv-hueco[data-cargando="true"] .igv-frame {
   opacity: 0;
 }
-/* Una barra que recorre el hueco, del color del texto y muy floja: lo justo
-   para que se vea que algo está pasando sin convertirlo en un espectáculo. */
+/* Un bloque del tamaño exacto del módulo, del color del texto y muy flojo,
+   con una barra que lo recorre: lo justo para que se vea que ahí hay algo en
+   camino sin convertirlo en un espectáculo. El bloque importa tanto como la
+   barra; con la barra sola, un módulo alto seguía siendo sobre todo hueco. */
 .igv-cargando {
   position: absolute;
   inset: 0;
@@ -227,10 +229,11 @@
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s ease;
-  background: linear-gradient(
+  background-color: color-mix(in srgb, var(--foreground) 8%, transparent);
+  background-image: linear-gradient(
     100deg,
     transparent 20%,
-    color-mix(in srgb, var(--foreground) 7%, transparent) 50%,
+    color-mix(in srgb, var(--foreground) 10%, transparent) 50%,
     transparent 80%
   );
   background-size: 220% 100%;
