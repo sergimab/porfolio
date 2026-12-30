@@ -143,6 +143,31 @@
   outline-offset: var(--foco-hueco);
 }
 
+/* ── EL TINTE AL CAMBIAR DE MODO ─────────────────────────────────────────────
+   De serie, el navegador cruza las dos fotos de una transición de vistas con un
+   fundido: la de antes se desvanece mientras la de después aparece. Eso aquí
+   estorba de dos maneras. Una, que el fundido y el círculo corren a la vez y el
+   color sale lavado por el camino. Y otra, que mientras las dos fotos son
+   medio transparentes se ven superpuestas, así que el texto se dobla.
+
+   Apagando las dos animaciones, la foto de después se queda opaca y quieta
+   encima, y lo único que se mueve es el recorte en círculo que le pone el
+   interruptor. El apilado es explícito porque el orden importa: la de después
+   TIENE que ir encima para que el círculo descubra el modo nuevo sobre el
+   viejo.
+
+   `[data-tinte]` lo pone y lo quita quien lanza la transición: así esto vale
+   solo para el cambio de modo y no para cualquier otra transición de vistas que
+   el sitio pueda tener algún día. Ver tinte-de-tema.ts. */
+:root[data-tinte]::view-transition-old(root),
+:root[data-tinte]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root[data-tinte]::view-transition-old(root) { z-index: 0; }
+:root[data-tinte]::view-transition-new(root) { z-index: 1; }
+
 /* ── LA ESCALA EN PANTALLAS GRANDES ──────────────────────────────────────────
    En un monitor de 2560 sin escalado del sistema, un sitio diseñado para 1024
    se ve diminuto: no porque esté mal compuesto, sino porque el mismo píxel mide

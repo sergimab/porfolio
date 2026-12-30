@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import Giro from "@/components/shared/Giro";
+import { cambiarTemaConTinte } from "@/lib/tinte-de-tema";
 import Link from "next/link";
 import MenuHamburguesa from "./MenuHamburguesa";
 import "./Header.css";
@@ -112,8 +114,18 @@ export default function Header() {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
 
+  // TODO EL CAMBIO, EN UN SOLO FOTOGRAMA. Quien lanza el tinte hace una foto de
+  // la página justo después de llamar aquí, así que lo que no haya cambiado
+  // para entonces saldría en la foto con el modo viejo: el logo al revés, la
+  // bolita en el lado que no es, el fondo animado del otro color.
+  //
+  // De ahí el `flushSync`, que obliga a React a repintar ahora mismo en vez de
+  // cuando le venga bien, y de ahí que el atributo se escriba aquí a mano
+  // aunque el efecto de arriba ya lo haga: ese efecto corre después del
+  // repintado, que para esto es tarde.
   const changeTheme = (t: "light" | "dark") => {
-    setTheme(t);
+    flushSync(() => setTheme(t));
+    document.documentElement.setAttribute("data-theme", t);
     localStorage.setItem("theme", t);
     window.dispatchEvent(new CustomEvent("themechange", { detail: t }));
   };
@@ -225,7 +237,15 @@ export default function Header() {
         {/* Theme + language toggles grouped */}
         <div className="header-toggles">
           <button
-            onClick={() => changeTheme(theme === "light" ? "dark" : "light")}
+            /* El círculo del tinte sale del centro del propio interruptor, así
+               que hay que medirlo en el momento del clic: su sitio cambia con el
+               ancho de la ventana y en el móvil vive dentro del menú. */
+            onClick={e => {
+              const sitio = e.currentTarget.getBoundingClientRect();
+              cambiarTemaConTinte(sitio, () =>
+                changeTheme(theme === "light" ? "dark" : "light"),
+              );
+            }}
             aria-label="Cambiar tema"
             style={{ background: "none", border: "none", cursor: "pointer", padding: 0, display: "flex", alignItems: "center" }}
           >
